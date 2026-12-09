@@ -37,10 +37,11 @@ describe('Frozen Design Tokens — Dual Contrast Gate (WCAG 2.2 AA + APCA)', () 
       }
     });
 
-    it(`${mode}: brand accent and semantic status inks pass dual contrast on primary surfaces`, () => {
+    it(`${mode}: brand accents and semantic status inks pass dual contrast on primary surfaces`, () => {
       for (const bg of [t.bg.canvas, t.bg.surface]) {
         for (const [label, fg] of Object.entries({
-          accent: t.accent.primary,
+          accentPrimary: t.accent.primary,
+          accentSpark: t.accent.spark,
           ...t.semantic,
         })) {
           const wcag = wcagContrastRatio(fg, bg);
