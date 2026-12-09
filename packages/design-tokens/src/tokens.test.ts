@@ -7,37 +7,39 @@ import {
   apcaContrastLc,
 } from './index';
 
-describe('Frozen Design Tokens — Dual Contrast Gate (WCAG 2.2 AA + APCA)', () => {
-  for (const [mode, t] of Object.entries(themes)) {
+describe('Frozen Multi-Theme Daylight Glass Tokens — Dual Contrast Gate (WCAG 2.2 AA + APCA)', () => {
+  for (const [themeId, t] of Object.entries(themes)) {
     const surfaces = [t.bg.canvas, t.bg.surface, t.bg.subtle];
 
-    it(`${mode}: primary ink passes WCAG >= 4.5 and APCA Lc >= 75 across all surfaces`, () => {
+    it(`${themeId}: heading & primary prose chromatic inks pass WCAG >= 4.5 and APCA Lc >= 75 across all surfaces`, () => {
       for (const bg of surfaces) {
-        const wcag = wcagContrastRatio(t.ink.primary, bg);
-        const lc = apcaContrastLc(t.ink.primary, bg);
-        expect(wcag, `${mode} primary ink on ${bg} WCAG`).toBeGreaterThanOrEqual(
-          contrastThresholds.wcagNormalTextMin
-        );
-        expect(lc, `${mode} primary ink on ${bg} APCA Lc`).toBeGreaterThanOrEqual(
-          contrastThresholds.apcaBodyProseMinLc
-        );
+        for (const [role, fg] of Object.entries({ heading: t.ink.heading, primary: t.ink.primary })) {
+          const wcag = wcagContrastRatio(fg, bg);
+          const lc = apcaContrastLc(fg, bg);
+          expect(wcag, `${themeId} ${role} on ${bg} WCAG`).toBeGreaterThanOrEqual(
+            contrastThresholds.wcagNormalTextMin
+          );
+          expect(lc, `${themeId} ${role} on ${bg} APCA Lc`).toBeGreaterThanOrEqual(
+            contrastThresholds.apcaBodyProseMinLc
+          );
+        }
       }
     });
 
-    it(`${mode}: secondary ink passes WCAG >= 4.5 and APCA Lc >= 60 across all surfaces`, () => {
+    it(`${themeId}: secondary ink passes WCAG >= 4.5 and APCA Lc >= 60 across all surfaces`, () => {
       for (const bg of surfaces) {
         const wcag = wcagContrastRatio(t.ink.secondary, bg);
         const lc = apcaContrastLc(t.ink.secondary, bg);
-        expect(wcag, `${mode} secondary ink on ${bg} WCAG`).toBeGreaterThanOrEqual(
+        expect(wcag, `${themeId} secondary ink on ${bg} WCAG`).toBeGreaterThanOrEqual(
           contrastThresholds.wcagNormalTextMin
         );
-        expect(lc, `${mode} secondary ink on ${bg} APCA Lc`).toBeGreaterThanOrEqual(
+        expect(lc, `${themeId} secondary ink on ${bg} APCA Lc`).toBeGreaterThanOrEqual(
           contrastThresholds.apcaSecondaryMetaMinLc
         );
       }
     });
 
-    it(`${mode}: brand accents and semantic status inks pass dual contrast on primary surfaces`, () => {
+    it(`${themeId}: learning accent & semantic colors pass dual contrast on primary surfaces`, () => {
       for (const bg of [t.bg.canvas, t.bg.surface]) {
         for (const [label, fg] of Object.entries({
           accentPrimary: t.accent.primary,
@@ -46,17 +48,17 @@ describe('Frozen Design Tokens — Dual Contrast Gate (WCAG 2.2 AA + APCA)', () 
         })) {
           const wcag = wcagContrastRatio(fg, bg);
           const lc = apcaContrastLc(fg, bg);
-          expect(wcag, `${mode} ${label} on ${bg} WCAG`).toBeGreaterThanOrEqual(
+          expect(wcag, `${themeId} ${label} on ${bg} WCAG`).toBeGreaterThanOrEqual(
             contrastThresholds.wcagNormalTextMin
           );
-          expect(lc, `${mode} ${label} on ${bg} APCA Lc`).toBeGreaterThanOrEqual(
+          expect(lc, `${themeId} ${label} on ${bg} APCA Lc`).toBeGreaterThanOrEqual(
             contrastThresholds.apcaSemanticTextMinLc
           );
         }
       }
     });
 
-    it(`${mode}: accent button text passes WCAG >= 4.5 and APCA Lc >= 60`, () => {
+    it(`${themeId}: accent button text passes WCAG >= 4.5 and APCA Lc >= 60`, () => {
       expect(wcagContrastRatio(t.accent.onPrimary, t.accent.primary)).toBeGreaterThanOrEqual(4.5);
       expect(apcaContrastLc(t.accent.onPrimary, t.accent.primary)).toBeGreaterThanOrEqual(60);
     });
