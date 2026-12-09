@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "sys-design-consistent-hashing",
+  "title": "System Design: Consistent Hashing & Virtual Nodes",
+  "domain": "system_design",
+  "origin": "flagship",
+  "verifiedAtIso": "2026-12-09T10:00:00.000Z",
+  "freshnessTtlDays": 365,
+  "concepts": [
+    {
+      "id": "consistent-hash-ring",
+      "title": "Consistent Hash Ring & Key Remapping Bounds",
+      "prerequisites": [],
+      "crossDomainBridges": [
+        {
+          "targetDomain": "dsa",
+          "targetConceptId": "binary-search-successor",
+          "bridgeNote": "Finding the next clockwise node on a hash ring is an O(log N) binary search upper-bound query over sorted ring positions."
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "m-modulo-scaling",
+          "brokenModel": "Modulo hashing hash(key) % N only moves keys belonging to the added or removed server.",
+          "whyTempting": "Only one server changed, so intuition suggests only 1/N keys should move.",
+          "diagnosticCounterExample": "Changing N from 4 to 5 remaps ~80% of all keys simultaneously, triggering a catastrophic cache stampede against the primary database."
+        },
+        {
+          "id": "m-ring-uniform",
+          "brokenModel": "Placing each physical server once on the hash ring guarantees even load distribution.",
+          "whyTempting": "A cryptographic hash looks uniform over large counts, hiding small-sample variance.",
+          "diagnosticCounterExample": "With 4 physical nodes placed once on a ring, random clustering can assign 50%+ of the keyspace arc to a single hot shard without virtual nodes."
+        }
+      ],
+      "reviewSeeds": [
+        {
+          "id": "r-cache-stampede",
+          "scenario": "Adding 1 Redis node to a 10-node cluster caused DB CPU to spike from 20% to 98%. What routing flaw happened?",
+          "expectedInvariants": ["hash(key) % N remapped ~90% of keys", "Consistent hashing bounds remapping to ~1/N"]
+        },
+        {
+          "id": "r-vnode-skew",
+          "scenario": "A 6-shard consistent hash ring shows one shard serving 3x traffic despite uniform key access. How do you fix skew?",
+          "expectedInvariants": ["Virtual nodes (vnodes) per physical host", "Smooths arc variance"]
+        }
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "l-hash-ring",
+      "title": "Why Adding One Cache Server Can Melt Your Database",
+      "coreConceptId": "consistent-hash-ring",
+      "estimatedMinutes": 10,
+      "blocks": [
+        {
+          "kind": "prose",
+          "id": "p-sd-open",
+          "text": "Traffic doubles, so you add a 5th Redis cache node to relieve your primary database. Seconds later, cache hit rate plunges from 96% to 18% and the database falls over. Why did adding capacity cause an outage?"
+        },
+        {
+          "kind": "prediction_checkpoint",
+          "id": "pred-sd-1",
+          "prompt": "Using hash(key) % N, roughly what fraction of cached keys remap when N increases from 4 to 5?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Roughly 80% of all keys remap to different servers",
+              "isCorrect": true,
+              "diagnosticFeedback": "Correct: changing the modulus shifts almost every remainder, invalidating the cache fleet at once."
+            },
+            {
+              "id": "b",
+              "label": "Only 20% (1/5) of keys move to the new node",
+              "isCorrect": false,
+              "misconceptionId": "m-modulo-scaling",
+              "diagnosticFeedback": "That is the ideal bound—modulo hashing breaks it because k % 4 != k % 5 for 4 out of every 5 integers."
+            }
+          ]
+        },
+        {
+          "kind": "visual_scene",
+          "id": "vis-ring",
+          "scene": {
+            "id": "scene-ring",
+            "archetype": "consistent_hash_ring",
+            "title": "Consistent Hash Ring With Virtual Nodes",
+            "activeNodeCount": 4,
+            "spatialLabelsEmbedded": true,
+            "config": { "physicalNodes": 4, "vnodesPerNode": 32 }
+          }
+        },
+        {
+          "kind": "depth_explanation",
+          "id": "exp-ring",
+          "heading": "Circular Keyspace & Virtual Node Smoothing",
+          "layers": {
+            "foundational": "Map both servers and keys onto the same circular dial. Each key walks clockwise to the first server it hits—so adding a server only intercepts keys on its immediate arc.",
+            "applied": "Maintain a sorted array of node hashes (with R virtual replicas per physical host). Route keys via bisect_right wrap-around in O(log(N*R)) time, bounding key movement to ~K/N.",
+            "systems": "Choosing R = 100-200 virtual nodes per host cuts load standard deviation below 5% while keeping routing table memory trivial (~few KB) and enabling heterogeneous hardware weights."
+          }
+        },
+        {
+          "kind": "lab_exercise",
+          "id": "lab-ring-py",
+          "lab": {
+            "id": "hash-ring-lookup",
+            "scaffoldingRung": "debug_repair",
+            "runtime": "python",
+            "prompt": "Fix clockwise wrap-around lookup so keys hashed past the highest node position wrap back to index 0 instead of raising IndexError.",
+            "starterCode": "import bisect\ndef route_key(sorted_positions, key_hash):\n    idx = bisect.bisect_right(sorted_positions, key_hash)\n    return sorted_positions[idx]",
+            "referenceCode": "import bisect\ndef route_key(sorted_positions, key_hash):\n    idx = bisect.bisect_right(sorted_positions, key_hash)\n    if idx == len(sorted_positions):\n        idx = 0\n    return sorted_positions[idx]",
+            "tests": [
+              {
+                "name": "standard_clockwise",
+                "assertionCode": "assert route_key([10, 40, 90], 25) == 40"
+              },
+              {
+                "name": "wrap_around_past_max",
+                "assertionCode": "assert route_key([10, 40, 90], 95) == 10"
+              }
+            ],
+            "constraints": ["O(log N) lookup", "Handles ring wrap-around"]
+          }
+        },
+        {
+          "kind": "transfer_check",
+          "id": "tc-sd-1",
+          "prompt": "Explain why virtual nodes are required on a consistent hash ring when running 5 physical cache shards with heterogeneous RAM sizes.",
+          "requiredInvariants": ["reduces random arc skew", "allows proportional virtual node weights"]
+        }
+      ]
+    }
+  ]
+}

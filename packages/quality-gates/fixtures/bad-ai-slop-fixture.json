@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "bad-ai-slop-course",
+  "title": "Bad Generic AI Slop Example",
+  "domain": "ai_engineering",
+  "origin": "user_ingested",
+  "verifiedAtIso": "2026-12-09T10:00:00.000Z",
+  "freshnessTtlDays": 90,
+  "concepts": [
+    {
+      "id": "c1",
+      "title": "Cyclic Concept A",
+      "prerequisites": ["c2"],
+      "crossDomainBridges": [],
+      "misconceptions": [
+        { "id": "m1", "brokenModel": "Some broken mental model one", "whyTempting": "Seems intuitive enough", "diagnosticCounterExample": "Fails on concrete input A" },
+        { "id": "m2", "brokenModel": "Some broken mental model two", "whyTempting": "Seems intuitive enough", "diagnosticCounterExample": "Fails on concrete input B" }
+      ],
+      "reviewSeeds": [
+        { "id": "r1", "scenario": "Test scenario one with enough words", "expectedInvariants": ["inv1"] },
+        { "id": "r2", "scenario": "Test scenario two with enough words", "expectedInvariants": ["inv2"] }
+      ]
+    },
+    {
+      "id": "c2",
+      "title": "Cyclic Concept B",
+      "prerequisites": ["c1"],
+      "crossDomainBridges": [],
+      "misconceptions": [
+        { "id": "m3", "brokenModel": "Some broken mental model three", "whyTempting": "Seems intuitive enough", "diagnosticCounterExample": "Fails on concrete input C" },
+        { "id": "m4", "brokenModel": "Some broken mental model four", "whyTempting": "Seems intuitive enough", "diagnosticCounterExample": "Fails on concrete input D" }
+      ],
+      "reviewSeeds": [
+        { "id": "r3", "scenario": "Test scenario three with enough words", "expectedInvariants": ["inv3"] },
+        { "id": "r4", "scenario": "Test scenario four with enough words", "expectedInvariants": ["inv4"] }
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "l-slop",
+      "title": "What Is RAG?",
+      "coreConceptId": "c1",
+      "estimatedMinutes": 10,
+      "blocks": [
+        {
+          "kind": "prose",
+          "id": "p-slop",
+          "text": "In today's fast-paced world, Retrieval-Augmented Generation plays a crucial role and is a total game-changer. Let's dive in! word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word.",
+          "citations": []
+        },
+        {
+          "kind": "depth_explanation",
+          "id": "exp-too-early",
+          "heading": "Formal Explanation Before Prediction",
+          "layers": {
+            "foundational": "Foundational explanation that comes too early before asking the learner.",
+            "applied": "Applied explanation that comes too early before asking the learner.",
+            "systems": "Systems explanation that comes too early before asking the learner."
+          }
+        },
+        {
+          "kind": "prediction_checkpoint",
+          "id": "pred-too-late",
+          "prompt": "Asked AFTER showing the answer already",
+          "options": [
+            { "id": "a", "label": "Option A", "isCorrect": true, "diagnosticFeedback": "Feedback for option A." },
+            { "id": "b", "label": "Option B", "isCorrect": false, "diagnosticFeedback": "Feedback for option B." }
+          ]
+        }
+      ]
+    }
+  ]
+}

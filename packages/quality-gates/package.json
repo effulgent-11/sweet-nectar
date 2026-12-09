@@ -1,0 +1,16 @@
+{
+  "name": "@nectar/quality-gates",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "gate:course": "tsx src/cli.ts fixtures"
+  },
+  "dependencies": {
+    "@nectar/schema": "workspace:*"
+  }
+}

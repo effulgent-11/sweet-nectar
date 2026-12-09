@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "dsa-sliding-window-invariants",
+  "title": "DSA: Sliding Window Invariants & Monotonic Shrink",
+  "domain": "dsa",
+  "origin": "flagship",
+  "verifiedAtIso": "2026-12-09T10:00:00.000Z",
+  "freshnessTtlDays": 365,
+  "concepts": [
+    {
+      "id": "sliding-window-invariant",
+      "title": "Sliding Window Monotonicity Invariant",
+      "prerequisites": [],
+      "crossDomainBridges": [
+        {
+          "targetDomain": "system_design",
+          "targetConceptId": "sliding-window-rate-limiter",
+          "bridgeNote": "Sliding-window API rate limiters maintain the exact same amortized O(1) pointer eviction invariant over request timestamps."
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "m-nested-while-is-n2",
+          "brokenModel": "A while loop nested inside a for loop always makes time complexity O(N^2).",
+          "whyTempting": "Syntactic nesting visually looks like quadratic loops.",
+          "diagnosticCounterExample": "Because the left pointer only moves forward and never resets, both pointers advance at most N times total -> O(2N) = O(N)."
+        },
+        {
+          "id": "m-works-with-negatives",
+          "brokenModel": "Variable-size sliding window works for finding subarray sums with negative numbers.",
+          "whyTempting": "The code compiles and passes positive-only sample inputs.",
+          "diagnosticCounterExample": "Negative entries break monotonicity: shrinking left can increase the sum, causing valid windows to be skipped (prefix-sum + hashmap is required instead)."
+        }
+      ],
+      "reviewSeeds": [
+        {
+          "id": "r-negative-array",
+          "scenario": "An interview problem asks for longest subarray summing to K where elements can be negative. Can you use a sliding window? Why or why not?",
+          "expectedInvariants": ["No — negative values break monotonicity", "Use prefix sum + hash map"]
+        },
+        {
+          "id": "r-amortized-bound",
+          "scenario": "Defend why a sliding window containing an inner while loop runs in O(N) instead of O(N^2).",
+          "expectedInvariants": ["Left pointer moves monotonically", "Each element enters and leaves window at most once"]
+        }
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "l-sliding-window",
+      "title": "Why a Nested While Loop Can Still Run in Linear Time",
+      "coreConceptId": "sliding-window-invariant",
+      "estimatedMinutes": 8,
+      "blocks": [
+        {
+          "kind": "prose",
+          "id": "p-dsa-open",
+          "text": "Every brute-force subarray scan takes O(N^2) because it throws away work when advancing the start index. A sliding window keeps a nested while loop—yet drops runtime on 100,000 items from 10 billion ops to 200,000."
+        },
+        {
+          "kind": "prediction_checkpoint",
+          "id": "pred-dsa-1",
+          "prompt": "Which property MUST hold for a variable-size sliding window to safely discard subarrays when shrinking the left pointer?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Monotonicity: expanding strictly worsens or maintains the constraint, shrinking strictly repairs it",
+              "isCorrect": true,
+              "diagnosticFeedback": "Precisely—monotonicity guarantees you never need to move the left pointer backward."
+            },
+            {
+              "id": "b",
+              "label": "The input array must already be sorted in ascending order",
+              "isCorrect": false,
+              "misconceptionId": "m-works-with-negatives",
+              "diagnosticFeedback": "The elements don't need to be sorted—positive numbers in any order yield a monotonic running sum."
+            }
+          ]
+        },
+        {
+          "kind": "visual_scene",
+          "id": "vis-ptr",
+          "scene": {
+            "id": "scene-ptr",
+            "archetype": "memory_pointer_trace",
+            "title": "Dual-Pointer Monotonic Trace Over Contiguous Array",
+            "activeNodeCount": 6,
+            "spatialLabelsEmbedded": true,
+            "config": { "array": [2, 3, 1, 2, 4, 3], "target": 7 }
+          }
+        },
+        {
+          "kind": "depth_explanation",
+          "id": "exp-sw",
+          "heading": "Amortized Pointer Accounting",
+          "layers": {
+            "foundational": "Instead of restarting from scratch at every index, stretch the right edge until your rule breaks, then pull the left edge forward just enough to heal it.",
+            "applied": "Maintain invariant P(left..right). Increment right each iteration; shrink left in an inner while loop while P is violated. Total pointer increments <= 2N -> O(N) time, O(1) extra space.",
+            "systems": "When negative weights violate monotonicity, replace the two-pointer window with prefix sums indexed in a hash map (or a monotonic deque for range-min queries over prefix sums)."
+          }
+        },
+        {
+          "kind": "lab_exercise",
+          "id": "lab-sw-js",
+          "lab": {
+            "id": "min-subarray-len-js",
+            "scaffoldingRung": "debug_repair",
+            "runtime": "javascript",
+            "prompt": "Fix minSubArrayLen so it shrinks the window as far as possible and returns 0 when no valid window exists.",
+            "starterCode": "function minSubArrayLen(target, nums) {\n  let left = 0, sum = 0, best = Infinity;\n  for (let right = 0; right < nums.length; right++) {\n    sum += nums[right];\n    if (sum >= target) {\n      best = Math.min(best, right - left + 1);\n      sum -= nums[left++];\n    }\n  }\n  return best;\n}",
+            "referenceCode": "function minSubArrayLen(target, nums) {\n  let left = 0, sum = 0, best = Infinity;\n  for (let right = 0; right < nums.length; right++) {\n    sum += nums[right];\n    while (sum >= target) {\n      best = Math.min(best, right - left + 1);\n      sum -= nums[left++];\n    }\n  }\n  return best === Infinity ? 0 : best;\n}",
+            "tests": [
+              {
+                "name": "shrinks_multiple_steps",
+                "assertionCode": "if (minSubArrayLen(7, [2, 3, 1, 2, 4, 3]) !== 2) throw new Error('Expected 2');"
+              },
+              {
+                "name": "handles_impossible_target",
+                "assertionCode": "if (minSubArrayLen(100, [1, 2, 3]) !== 0) throw new Error('Expected 0');"
+              }
+            ],
+            "constraints": ["O(N) time", "O(1) space"]
+          }
+        },
+        {
+          "kind": "transfer_check",
+          "id": "tc-dsa-1",
+          "prompt": "Why does replacing 'while' with 'if' fail on [1, 1, 1, 10] with target = 10, and why does a negative number break the algorithm entirely?",
+          "requiredInvariants": ["if only evicts one element per step", "negatives violate monotonic window sum"]
+        }
+      ]
+    }
+  ]
+}

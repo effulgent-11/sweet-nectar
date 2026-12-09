@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "ai-eng-retrieval-integrity",
+  "title": "AI Engineering: Semantic Geometry & Retrieval Integrity",
+  "domain": "ai_engineering",
+  "origin": "flagship",
+  "verifiedAtIso": "2026-12-09T10:00:00.000Z",
+  "freshnessTtlDays": 90,
+  "concepts": [
+    {
+      "id": "hybrid-retrieval-rrf",
+      "title": "Chunk Boundary Integrity & Reciprocal Rank Fusion",
+      "prerequisites": [],
+      "crossDomainBridges": [
+        {
+          "targetDomain": "system_design",
+          "targetConceptId": "scatter-gather-fanout",
+          "bridgeNote": "Parallel BM25 + HNSW vector search executes as a classic scatter-gather fan-out whose wall-clock latency equals max(t_bm25, t_vec)."
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "m-llm-reads-pdf",
+          "brokenModel": "Hallucinations in RAG mean the LLM ignored the context or temperature was too high.",
+          "whyTempting": "The faulty answer comes out of the LLM, hiding the severed chunk upstream.",
+          "diagnosticCounterExample": "A fixed 60-char chunk slices 'NOT' away from 'eligible for a refund', so temperature=0 still answers 'Yes'."
+        },
+        {
+          "id": "m-vector-catches-all",
+          "brokenModel": "Dense embeddings strictly dominate keyword search on every query.",
+          "whyTempting": "Neural embeddings handle paraphrases gracefully, creating overconfidence on exact codes.",
+          "diagnosticCounterExample": "Searching for exact error code ERR_409 scatters near ERR_404 and ERR_500 in cosine space, whereas BM25 pins the exact rare token."
+        }
+      ],
+      "reviewSeeds": [
+        {
+          "id": "r-sku-miss",
+          "scenario": "An e-commerce RAG bot fails whenever customers search exact SKU-99412 but succeeds on conceptual queries. Diagnose and propose the fusion formula.",
+          "expectedInvariants": ["BM25 exact token IDF", "Hybrid search with RRF 1/(k+r)"]
+        },
+        {
+          "id": "r-negation-split",
+          "scenario": "A legal contract assistant ignores an exclusion clause that sits immediately before a page break. What ingestion invariant was violated?",
+          "expectedInvariants": ["Structural boundary chunking", "Sliding overlap preserving qualifiers"]
+        }
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "l-semantic-geometry",
+      "title": "Why Retrieval Fails Before the Model Sees a Token",
+      "coreConceptId": "hybrid-retrieval-rrf",
+      "estimatedMinutes": 9,
+      "blocks": [
+        {
+          "kind": "prose",
+          "id": "p-opening",
+          "text": "Your retrieval index holds the exact sentence answering a customer's policy question—cosine similarity 0.86, Rank #1—yet the assistant asserts the exact opposite. Before tuning the prompt, inspect what happened 40 milliseconds earlier during document slicing."
+        },
+        {
+          "kind": "prediction_checkpoint",
+          "id": "pred-1",
+          "prompt": "A fixed-character splitter sliced an enterprise refund policy. Why did temperature=0 still output 'Yes, eligible for a refund'?",
+          "options": [
+            {
+              "id": "opt-a",
+              "label": "The chunk boundary severed 'NOT' from 'eligible for a refund'",
+              "isCorrect": true,
+              "diagnosticFeedback": "Exact diagnosis: the prompt received a high-similarity slice whose truth value was inverted before generation began."
+            },
+            {
+              "id": "opt-b",
+              "label": "The LLM randomly hallucinated despite accurate context",
+              "isCorrect": false,
+              "misconceptionId": "m-llm-reads-pdf",
+              "diagnosticFeedback": "Even at temperature=0, the model faithfully followed the truncated passage handed to it by the retriever."
+            }
+          ]
+        },
+        {
+          "kind": "visual_scene",
+          "id": "vis-embed-2d",
+          "scene": {
+            "id": "scene-embed-space",
+            "archetype": "embedding_space_2d",
+            "title": "2D Semantic Geometry: Vector Neighborhoods vs. Exact Token Anchors",
+            "activeNodeCount": 5,
+            "spatialLabelsEmbedded": true,
+            "config": { "metric": "cosine", "clusters": ["payment_errors", "idempotency", "refund_policy"] }
+          }
+        },
+        {
+          "kind": "depth_explanation",
+          "id": "exp-rrf",
+          "heading": "Boundary Integrity & Reciprocal Rank Fusion",
+          "layers": {
+            "foundational": "Preserve complete propositions by splitting along sentence or heading boundaries with overlap, then pair exact word search (BM25) with meaning search (vectors) so neither exact codes nor paraphrases slip through.",
+            "applied": "Split recursively along structural headings with 15-25% overlap. Execute BM25 and dense HNSW retrieval in parallel, merging ordinal ranks via RRF(d) = 1/(k + r_bm25) + 1/(k + r_vec) with k = 60.",
+            "systems": "Chunk size balances centroid dilution against discourse severance. RRF avoids brittle score-scale calibration across lexical and cosine spaces while adding under 1ms merge overhead after ~25ms parallel fan-out."
+          }
+        },
+        {
+          "kind": "lab_exercise",
+          "id": "lab-rrf-py",
+          "lab": {
+            "id": "rrf-fusion-py",
+            "scaffoldingRung": "debug_repair",
+            "runtime": "python",
+            "prompt": "Repair rrf_score so documents ranked strongly in BOTH BM25 and Vector beat a document ranked #1 in only one index.",
+            "starterCode": "def rrf_score(bm25_rank, vec_rank, k=60):\n    # BUG: takes only vector rank, ignoring BM25 lexical anchor\n    return 1.0 / (k + vec_rank)",
+            "referenceCode": "def rrf_score(bm25_rank, vec_rank, k=60):\n    return (1.0 / (k + bm25_rank)) + (1.0 / (k + vec_rank))",
+            "tests": [
+              {
+                "name": "dual_top2_beats_single_top1",
+                "assertionCode": "assert rrf_score(2, 2) > rrf_score(100, 1), 'Consensus #2/#2 must outrank vector-only #1'"
+              },
+              {
+                "name": "exact_formula_k60",
+                "assertionCode": "assert abs(rrf_score(1, 1, 60) - (2.0 / 61.0)) < 1e-9"
+              }
+            ],
+            "constraints": ["O(1) per candidate", "Zero external dependencies"]
+          }
+        },
+        {
+          "kind": "transfer_check",
+          "id": "tc-1",
+          "prompt": "An internal engineering assistant misses exact Jira ticket IDs (INFRA-4412) and contradicts exception clauses. State the two upstream retrieval parameters you audit first.",
+          "requiredInvariants": ["structural chunking with overlap", "hybrid BM25 + dense vector RRF"]
+        }
+      ]
+    }
+  ]
+}

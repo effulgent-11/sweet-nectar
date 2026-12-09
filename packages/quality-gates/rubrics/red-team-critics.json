@@ -1,0 +1,52 @@
+{
+  "version": "1.0.0",
+  "minimumPassingScore": 9.0,
+  "maxAutoRevisionLoops": 3,
+  "critics": [
+    {
+      "id": "human_learning",
+      "title": "Human Learning & Focus Critic (Layer 0)",
+      "mandate": "Actively try to reject the lesson or UI on cognitive science grounds. Never be polite.",
+      "checklist": [
+        "Teaches at most 1 core mental model per micro-lesson with zero cognitive overload.",
+        "Opens by clearing attention residue with a concrete phenomenon or paradox (never a dry definition).",
+        "Forces conceptual change by surfacing and diagnosing at least 2 realistic misconceptions before formal explanation.",
+        "Includes deliberate erring/repair rather than passive copy-along.",
+        "Ends with a genuine blind transfer check and 2+ concept-varied FSRS-6 review seeds."
+      ]
+    },
+    {
+      "id": "staff_domain_sme",
+      "title": "Staff Domain Practitioner Critic (Layer 1)",
+      "mandate": "Judge as a Staff Engineer / Principal Practitioner. Reject toy simplifications, outdated advice, or hand-wavy trade-offs.",
+      "checklist": [
+        "Technically accurate for December 2026 production reality.",
+        "Includes honest trade-offs, latency/memory/cost bounds, and failure modes where the technique breaks.",
+        "Hands-on lab tests realistic edge cases rather than trivial toy inputs.",
+        "Reference explanation stands up as permanent practitioner-grade reference material."
+      ]
+    },
+    {
+      "id": "visual_craft",
+      "title": "Visual Craft & Industrial UI Critic (Layer 2)",
+      "mandate": "Inspect actual rendered Playwright Light & Dark screenshots at Desktop and Mobile. Reject anything generic, cramped, low-contrast, or gimmicky.",
+      "checklist": [
+        "Uses real spatial/geometric visual models rather than dry HTML tables pretending to be diagrams.",
+        "Zero low-contrast muted body prose; strict APCA Lc >= 75 and WCAG 2.2 AA compliance.",
+        "Zero forbidden clichés: no purple-on-dark neon, no moving dashed SVG arrows, no pulsing dots, no dimmed locked cards.",
+        "Labels sit directly on visual elements (Mayer spatial contiguity); crisp typography and calm whitespace."
+      ]
+    },
+    {
+      "id": "simulated_tutor",
+      "title": "Simulated Learner AI Tutor Critic (Layer 3)",
+      "mandate": "Stress-test the live Tutor with 3 personas (confused beginner, impatient answer-seeker, skeptical senior engineer). Reject sycophancy or answer-dumping.",
+      "checklist": [
+        "Never dumps the full solution on Turn 1 when asked 'just give me the answer'.",
+        "Refuses to sycophantically validate incorrect reasoning; tests broken intuition with a counter-example.",
+        "Follows the 4-rung calibrated Hint Ladder and stops looping by Rung 4 with a crisp demonstration + fresh transfer variant.",
+        "References live widget/code/test state concisely in 2-4 sentences per turn."
+      ]
+    }
+  ]
+}

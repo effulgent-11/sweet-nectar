@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "seo-crawl-indexation-mechanics",
+  "title": "SEO: Crawl Directives, Canonicals & Indexation Integrity",
+  "domain": "seo",
+  "origin": "flagship",
+  "verifiedAtIso": "2026-12-09T10:00:00.000Z",
+  "freshnessTtlDays": 90,
+  "concepts": [
+    {
+      "id": "crawl-vs-index-directives",
+      "title": "Robots.txt Crawl Blocks vs. Meta Robots Indexation",
+      "prerequisites": [],
+      "crossDomainBridges": [
+        {
+          "targetDomain": "system_design",
+          "targetConceptId": "web-crawler-politeness",
+          "bridgeNote": "Robots.txt acts as an upstream scheduler filter preventing HTTP fetches—meaning downstream HTML parser rules never execute."
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "m-robots-deindexes",
+          "brokenModel": "Blocking a URL in robots.txt guarantees it will disappear from Google's search index.",
+          "whyTempting": "Developers assume 'Disallow' stops both crawling and indexing.",
+          "diagnosticCounterExample": "If external pages link to a robots-blocked URL, Google can index the bare URL without ever fetching the page's meta noindex tag."
+        },
+        {
+          "id": "m-canonical-plus-noindex",
+          "brokenModel": "Combining meta noindex with a cross-page rel=canonical cleanly transfers ranking signals.",
+          "whyTempting": "Both tags appear to signal 'do not rank this duplicate'.",
+          "diagnosticCounterExample": "noindex and rel=canonical send conflicting consolidation signals; a 301 redirect or clean self-consistent canonical without noindex is required."
+        }
+      ],
+      "reviewSeeds": [
+        {
+          "id": "r-staging-indexed",
+          "scenario": "A team added 'Disallow: /' to robots.txt AND '<meta name=robots content=noindex>' on staging, yet staging URLs remain indexed. Explain why.",
+          "expectedInvariants": ["robots.txt blocks crawler from seeing meta noindex", "remove Disallow or use HTTP auth"]
+        },
+        {
+          "id": "r-faceted-canonical",
+          "scenario": "An e-commerce filter URL (/shoes?sort=price) needs signals consolidated to /shoes. Choose between noindex, robots Disallow, or rel=canonical.",
+          "expectedInvariants": ["rel=canonical to clean URL", "avoid mixing noindex with canonical"]
+        }
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "l-crawl-vs-index",
+      "title": "Why Blocking a Page in robots.txt Can Keep It Stuck in Google",
+      "coreConceptId": "crawl-vs-index-directives",
+      "estimatedMinutes": 8,
+      "blocks": [
+        {
+          "kind": "prose",
+          "id": "p-seo-open",
+          "text": "Your team accidentally leaked 4,000 internal staging URLs into Google search. Someone added 'Disallow: /' to robots.txt and a noindex meta tag—yet three weeks later, all 4,000 pages are still showing up in SERPs."
+        },
+        {
+          "kind": "prediction_checkpoint",
+          "id": "pred-seo-1",
+          "prompt": "Why did adding BOTH 'Disallow: /' in robots.txt AND '<meta name=\"robots\" content=\"noindex\">' fail to remove the URLs?",
+          "options": [
+            {
+              "id": "a",
+              "label": "robots.txt prevented Googlebot from fetching the HTML, so it never saw the noindex directive",
+              "isCorrect": true,
+              "diagnosticFeedback": "Spot on: crawl directives run before HTTP fetch. To honor meta noindex, the crawler must be allowed to crawl the page."
+            },
+            {
+              "id": "b",
+              "label": "Google ignores meta noindex tags on staging subdomains",
+              "isCorrect": false,
+              "misconceptionId": "m-robots-deindexes",
+              "diagnosticFeedback": "Google honors meta noindex strictly—but only if robots.txt allows Googlebot to download the page and read it."
+            }
+          ]
+        },
+        {
+          "kind": "visual_scene",
+          "id": "vis-crawl",
+          "scene": {
+            "id": "scene-crawl",
+            "archetype": "crawl_index_graph",
+            "title": "Search Engine Pipeline: Discovery -> robots.txt Gate -> Fetch -> Index",
+            "activeNodeCount": 4,
+            "spatialLabelsEmbedded": true,
+            "config": { "stages": ["link_discovery", "robots_gate", "html_render", "index_store"] }
+          }
+        },
+        {
+          "kind": "depth_explanation",
+          "id": "exp-seo",
+          "heading": "Separating Crawl Control From Indexation Control",
+          "layers": {
+            "foundational": "robots.txt controls whether a search bot may visit a page, not whether the URL can appear in results. To remove a page from search, let the bot fetch a noindex tag or lock the page behind login.",
+            "applied": "Use robots.txt strictly to protect crawl budget on infinite parameter traps. Use HTTP X-Robots-Tag: noindex (or HTML meta noindex) WITHOUT a robots Disallow to reliably de-index URLs.",
+            "systems": "In large sites (>1M URLs), reconcile HTTP status (301/410), canonical graphs, XML sitemaps, and internal links into a single consistent signal; conflicting canonical + noindex directives cause unpredictable index drops."
+          }
+        },
+        {
+          "kind": "lab_exercise",
+          "id": "lab-seo-html",
+          "lab": {
+            "id": "fix-deindexed-saas-head",
+            "scaffoldingRung": "debug_repair",
+            "runtime": "html_audit",
+            "prompt": "A SaaS pricing page lost 100% of organic traffic after a deploy. Repair the <head> HTML so it is indexable and self-canonicalized to https://acme.io/pricing.",
+            "starterCode": "<head><title>Pricing</title><meta name=\"robots\" content=\"noindex, follow\"><link rel=\"canonical\" href=\"https://staging.acme.io/pricing\"></head>",
+            "referenceCode": "<head><title>Pricing</title><meta name=\"robots\" content=\"index, follow\"><link rel=\"canonical\" href=\"https://acme.io/pricing\"></head>",
+            "tests": [
+              {
+                "name": "removes_rogue_noindex",
+                "assertionCode": "if (/noindex/i.test(artifact)) throw new Error('Page still contains rogue noindex directive');"
+              },
+              {
+                "name": "canonical_points_to_production",
+                "assertionCode": "if (!artifact.includes('href=\"https://acme.io/pricing\"')) throw new Error('Canonical must point to https://acme.io/pricing');"
+              }
+            ],
+            "constraints": ["Production canonical URL", "Indexable robots meta"]
+          }
+        },
+        {
+          "kind": "transfer_check",
+          "id": "tc-seo-1",
+          "prompt": "An engineer proposes blocking /checkout-receipt/* in robots.txt so private receipt URLs drop out of Google. Explain the flaw and give the correct architectural fix.",
+          "requiredInvariants": ["robots.txt does not guarantee de-indexing", "use authentication or crawlable noindex"]
+        }
+      ]
+    }
+  ]
+}
