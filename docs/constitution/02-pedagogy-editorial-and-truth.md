@@ -11,11 +11,12 @@ Every domain obeys its own native mastery loop. Courses must use domain-authenti
 - **DSA:** Invariant discovery, synchronized memory/pointer/graph state tracing, pattern recognition under constraints, adversarial edge-case coding.
 - **SEO:** Search-engine crawl/render/index mechanics, live HTML/robots/canonical/schema auditing, search-intent modeling, internal link graph & growth strategy.
 
-## 2. Motivated Exposition & Editorial Standard
-- **Earn Every Abstraction:** Never introduce formal jargon or formulas before the learner has felt the concrete problem that forced the invention.
-- **3-Tier Canonical Depth:** Every core explanation ships cleanly at `foundational` (clear intuition + grounded example), `applied` (production mechanism + clean code), and `systems` (math/complexity/latency budgets/failure modes).
-- **Zero AI Slop `[CI-GATE]`:** Automated linter rejects filler clichés (*"In today's fast-paced world"*, *"Let's dive in"*, *"Unlock the power"*, *"Crucial role"*, *"Game-changer"*).
-- **Dual Utility:** Every lesson reads smoothly as active guided inquiry AND stands up cleanly as a permanent, shareable Interactive Reference Book.
+## 2. Publishable-Work Exposition & Editorial Standard
+- **Publishable Book Standard:** Every lesson must read like a landmark published work (think *The Feynman Lectures*, *Stripe Press*, or *Designing Data-Intensive Applications*)—lucid, graceful, deeply clear, and intellectually rigorous. Never overcomplicate with academic stiffness, and never dumb concepts down.
+- **Earn Every Abstraction:** Never introduce formal jargon or formulas before the learner has encountered the concrete problem that forced the invention.
+- **3-Tier Canonical Depth:** Every core explanation ships cleanly at `foundational` (lucid mental model + grounded example), `applied` (production mechanism + clean code), and `systems` (math/complexity/latency budgets/failure modes).
+- **Zero AI Slop & Zero UI Buzzwords `[CI-GATE]`:** Automated linter rejects filler clichés (*"In today's fast-paced world"*, *"Let's dive in"*, *"Unlock the power"*, *"Crucial role"*, *"Game-changer"*). Never display robotic AI labels in the UI; the personal tutor is named **Nandini**.
+- **Dual Utility:** Every lesson reads seamlessly as active guided inquiry AND stands up cleanly as a permanent, shareable Interactive Book.
 
 ## 3. Project Scaffolding Ladder
 Every module culminates in applied synthesis following progressive fading:
