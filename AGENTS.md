@@ -17,11 +17,11 @@ Full specification: `docs/constitution/01-human-learning-and-focus.md`
 
 ## 2. Non-Negotiable Editorial, Truth & Visual Craft Laws
 Full specification: `docs/constitution/02-pedagogy-editorial-and-truth.md` and `docs/benchmarks/golden-taste-anchors.md`
-1. **Banned AI Clichés:** Never output filler openings (*"In today's fast-paced world"*, *"Let's dive in"*, *"It is important to note"*, *"Unlock the power of"*).
-2. **Progressive Depth:** Every core concept supports `foundational`, `applied`, and `systems` depth layers cleanly without talking down to the reader.
-3. **Dual Contrast Mandate:** Every UI surface/text pair MUST pass BOTH **WCAG 2.2 AA** (≥4.5:1 normal text, ≥3.0:1 UI/large text) AND **APCA perceptual contrast** (`Lc ≥ 75` body prose, `Lc ≥ 60` metadata, `Lc ≥ 90` code/tables). Never use gray-on-gray muted body text.
+1. **Plain Clarity First & Zero AI Buzzwords:** Write in effortless, crystal-clear everyday English before introducing technical notation—never overcomplicate. Never output filler openings (*"In today's fast-paced world"*, *"Let's dive in"*, *"It is important to note"*, *"Unlock the power of"*) and NEVER put clunky AI buzzword labels in the UI (*"Socratic AI Tutor"*, *"Active Companion"*, *"AI-Native Studio"*). Use calm, understated human labels (e.g., **"Guide"**).
+2. **Progressive Depth:** Every core concept supports `foundational`, `applied`, and `systems` depth layers cleanly without talking down or burying the reader in jargon.
+3. **Reading-First Nature Elegance & Dual Contrast Mandate:** Light-first, nature-inspired palettes balancing editorial reading comfort with subtle modern frosted glass and deep chromatic inks (avoid flat-black monotony). Every UI surface/text pair MUST pass BOTH **WCAG 2.2 AA** (≥4.5:1 normal text, ≥3.0:1 UI/large text) AND **APCA perceptual contrast** (`Lc ≥ 75` body prose, `Lc ≥ 60` metadata, `Lc ≥ 90` code/tables). Never use gray-on-gray muted body text.
 4. **Forbidden Visual Gimmicks:**
-   - NO purple-on-dark AI clichés, NO neon glowing borders, NO gradient headline text, NO background grid/particle meshes.
+   - NO purple-on-dark AI clichés, NO neon glowing borders, NO gradient headline text, NO background grid/particle meshes, NO third-party logos.
    - NO moving dashed SVG arrows, NO pulsing status dots, NO decorative bounce animations.
    - NO dry HTML tables standing in for genuine spatial/physical interactive visuals.
 5. **Epistemic Integrity:** Every code snippet and exercise MUST execute deterministically in CI (reference solution passes, starter fails). Every user-ingested course claim MUST link to a verified source citation anchor.
