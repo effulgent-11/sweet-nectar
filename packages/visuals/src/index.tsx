@@ -5,12 +5,18 @@ import type { VisualScene } from '@nectar/schema';
 import { SemanticVectorExplorer, type VectorHighlightToken } from './SemanticVectorExplorer';
 import { EmbeddingNeighborhoodCanvas } from './EmbeddingNeighborhoodCanvas';
 import { ExecutionFrameTrace } from './ExecutionFrameTrace';
+import { AiSystemMapAndStepper } from './AiSystemMapAndStepper';
+import { BpeTokenizerExplorer } from './BpeTokenizerExplorer';
+import { ModelLifecycleExplorer } from './ModelLifecycleExplorer';
 
 export type { VisualScene, VectorHighlightToken };
 
 export { SemanticVectorExplorer, computeVectorMetrics } from './SemanticVectorExplorer';
 export { EmbeddingNeighborhoodCanvas, rankCorpus } from './EmbeddingNeighborhoodCanvas';
 export { ExecutionFrameTrace } from './ExecutionFrameTrace';
+export { AiSystemMapAndStepper, computeSoftmaxProbs } from './AiSystemMapAndStepper';
+export { BpeTokenizerExplorer, splitSubwordTokens } from './BpeTokenizerExplorer';
+export { ModelLifecycleExplorer } from './ModelLifecycleExplorer';
 
 export interface VisualSceneRendererProps {
   scene: VisualScene;
@@ -28,6 +34,18 @@ export function VisualSceneRenderer({
   highlightedToken = null,
   onStateChange,
 }: VisualSceneRendererProps) {
+  if (scene.archetype === 'distributed_topology' && scene.config.mode === 'ai_system_and_stepper') {
+    return <AiSystemMapAndStepper title={scene.title} onStateChange={onStateChange} />;
+  }
+
+  if (scene.archetype === 'parameter_curve' && scene.config.mode === 'bpe_tokenizer') {
+    return <BpeTokenizerExplorer title={scene.title} onStateChange={onStateChange} />;
+  }
+
+  if (scene.archetype === 'attention_matrix' && scene.config.mode === 'training_and_attention') {
+    return <ModelLifecycleExplorer title={scene.title} onStateChange={onStateChange} />;
+  }
+
   if (scene.archetype === 'embedding_space_2d') {
     const mode = scene.config.mode === 'neighborhood' ? 'neighborhood' : 'polar';
     if (mode === 'neighborhood') {

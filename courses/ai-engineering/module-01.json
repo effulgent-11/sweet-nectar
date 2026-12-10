@@ -1,428 +1,462 @@
 {
   "schemaVersion": "1.0.0",
   "id": "ai-engineering-module-01",
-  "title": "AI Engineering · Module 1: Semantic Geometry, Retrieval Integrity & Production Evals",
+  "title": "AI Engineering · Module 01: The Big Picture & How LLMs Actually Work",
   "domain": "ai_engineering",
   "origin": "flagship",
-  "verifiedAtIso": "2026-12-09T23:25:00.000Z",
+  "verifiedAtIso": "2026-12-10T11:20:00.000Z",
   "freshnessTtlDays": 90,
   "concepts": [
     {
-      "id": "cosine-boundary-integrity",
-      "title": "Cosine Direction & Structural Chunk Boundaries",
+      "id": "ai-system-next-token-prediction",
+      "title": "The 5-Layer AI System & Next-Token Prediction",
       "prerequisites": [],
       "crossDomainBridges": [
         {
-          "targetDomain": "programming_languages",
-          "targetConceptId": "python-mutable-defaults",
-          "bridgeNote": "Just as Python's runtime semantics matter more than surface syntax, retrieval pipelines fail at data-structure boundaries long before prompt wording matters."
+          "targetDomain": "system_design",
+          "targetConceptId": "gateway-pipeline",
+          "bridgeNote": "An AI application is a layered software pipeline around a probabilistic inference engine, not a single monolithic model call."
         }
       ],
       "misconceptions": [
         {
-          "id": "m-temp-zero-stops-hallucination",
-          "brokenModel": "Setting LLM temperature to 0 prevents factual contradictions in a RAG system.",
-          "whyTempting": "The contradictory answer emerges from the language model, masking the truncated passage delivered upstream by the retriever.",
-          "diagnosticCounterExample": "When a fixed-width character splitter severs 'NOT' from 'eligible for a refund', temperature=0 deterministically outputs 'Yes, eligible for a refund' from the broken slice."
+          "id": "mis-llm-database-lookup",
+          "brokenModel": "A language model stores facts in a private database and looks up answers verbatim when prompted.",
+          "whyTempting": "Fluent answers to trivia questions feel identical to retrieving saved records from a search engine.",
+          "diagnosticCounterExample": "Ask a raw LLM about an internal company refund policy it never saw during training: instead of returning empty results, it smoothly predicts plausible-sounding fake policy terms."
         },
         {
-          "id": "m-cosine-measures-length",
-          "brokenModel": "Cosine similarity penalizes longer documents and guarantees high semantic fidelity whenever the score exceeds 0.85.",
-          "whyTempting": "Engineers equate a score near 1.0 with logical truth, forgetting that cosine compares only angular direction while normalizing away vector magnitude.",
-          "diagnosticCounterExample": "Two sentences sharing nearly identical vocabulary except a severed negation word point almost along the same direction (cos θ ≈ 0.86) while asserting opposite claims."
+          "id": "mis-temperature-truth-knob",
+          "brokenModel": "Setting temperature to 0 makes a language model factually truthful and eliminates hallucinations.",
+          "whyTempting": "Temperature 0 produces consistent, confident outputs without wild phrasing variations.",
+          "diagnosticCounterExample": "Temperature only sharpens the probability distribution over candidate tokens; if the missing fact is absent from context, greedy decoding simply picks the single most probable guess every time."
         }
       ],
       "reviewSeeds": [
         {
-          "id": "r-legal-exclusion-split",
-          "scenario": "A contract review assistant quotes a coverage paragraph verbatim yet misses an exclusion sentence sitting 12 words earlier across a chunk cut. Which two ingestion invariants failed?",
-          "expectedInvariants": ["structural sentence or heading boundaries", "sliding chunk overlap preserving qualifiers"]
+          "id": "rev-ai-1-1-a",
+          "scenario": "A teammate says setting temperature to 0.0 will stop your customer support bot from inventing fake shipping fees. Explain why that fails and which layer of the 5-part AI system actually fixes it.",
+          "expectedInvariants": [
+            "next-token prediction",
+            "temperature only reshapes probabilities",
+            "Layer 2 context and retrieval supplies real source facts"
+          ]
         },
         {
-          "id": "r-cosine-magnitude-blindness",
-          "scenario": "Scaling an embedding vector by 3x leaves its cosine similarity to a query unchanged at 0.91. Explain geometrically why cosine did not move while Euclidean distance grew sharply.",
-          "expectedInvariants": ["cosine measures angle only", "L2 normalization divides out vector length"]
+          "id": "rev-ai-1-1-b",
+          "scenario": "Trace a user asking 'Did my refund clear today?' through all 5 layers of a production AI application and name what fails if Layer 4 (Tools) is missing.",
+          "expectedInvariants": [
+            "static context cannot see live account state",
+            "tools fetch real-time database records",
+            "guardrails verify output before replying"
+          ]
         }
       ]
     },
     {
-      "id": "hybrid-retrieval-rrf",
-      "title": "Dense vs. Lexical Signals & Reciprocal Rank Fusion",
-      "prerequisites": ["cosine-boundary-integrity"],
+      "id": "subword-tokenization-budget",
+      "title": "Subword Tokens, BPE Splits & Cost/Context Budgets",
+      "prerequisites": ["ai-system-next-token-prediction"],
+      "crossDomainBridges": [
+        {
+          "targetDomain": "programming_languages",
+          "targetConceptId": "string-encoding",
+          "bridgeNote": "Just as UTF-8 bytes differ from visible characters, subword token IDs differ sharply from English word counts."
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "mis-character-vision",
+          "brokenModel": "Language models read text one individual letter at a time just like humans spelling aloud.",
+          "whyTempting": "Models write clean prose and correctly spell thousands of common words.",
+          "diagnosticCounterExample": "The word 'strawberry' splits into integer subword chunks like ['str', 'aw', 'berry']; the model never sees raw character arrays unless it explicitly spells or runs code."
+        },
+        {
+          "id": "mis-one-word-one-token",
+          "brokenModel": "One English word always equals one token for billing and context-window limits.",
+          "whyTempting": "Simple prose averages roughly 0.75 words per token, hiding wide variance on code, numbers, and non-English scripts.",
+          "diagnosticCounterExample": "JSON punctuation, long identifiers, and non-Latin scripts often consume 2x to 4x more tokens per word, silently blowing past context limits and API budgets."
+        }
+      ],
+      "reviewSeeds": [
+        {
+          "id": "rev-ai-1-2-a",
+          "scenario": "Your prompt budget estimates 1,000 tokens for a 1,000-word JSON log payload, yet the API rejects it at 2,800 tokens. Explain the tokenization cause.",
+          "expectedInvariants": [
+            "subword BPE splits punctuation and rare keys",
+            "tokens are not words",
+            "count with real tokenizer not whitespace split"
+          ]
+        },
+        {
+          "id": "rev-ai-1-2-b",
+          "scenario": "Why can a frontier model write an entire sorting algorithm effortlessly yet miscount the letter 'r' in an unfamiliar compound word?",
+          "expectedInvariants": [
+            "input arrives as integer subword token IDs",
+            "characters inside a single token are opaque",
+            "code execution or explicit character splitting bypasses the blind spot"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "model-training-and-attention-window",
+      "title": "Pre-Training, Post-Training, Reasoning & Finite Context Attention",
+      "prerequisites": ["subword-tokenization-budget"],
       "crossDomainBridges": [
         {
           "targetDomain": "system_design",
-          "targetConceptId": "scatter-gather-fanout",
-          "bridgeNote": "Parallel BM25 and dense HNSW retrieval execute as a classic scatter-gather fan-out whose latency tracks max(t_bm25, t_vector) plus sub-millisecond rank fusion."
+          "targetConceptId": "working-memory-budget",
+          "bridgeNote": "A model's context window behaves like bounded RAM with attention dilution, not an infinite lossless hard drive."
         }
       ],
       "misconceptions": [
         {
-          "id": "m-dense-beats-keywords-always",
-          "brokenModel": "Modern neural embeddings strictly dominate lexical BM25 keyword search on every query type.",
-          "whyTempting": "Embeddings handle synonyms and paraphrases effortlessly, hiding how poorly they isolate rare alphanumeric identifiers.",
-          "diagnosticCounterExample": "Querying exact error code ERR_409 places the query vector nearly equidistant from ERR_404 and ERR_500, whereas BM25's inverse document frequency pins ERR_409 to Rank #1."
+          "id": "mis-bigger-window-free-recall",
+          "brokenModel": "Because a model advertises a 200k-token context window, dumping every company document into the prompt guarantees accurate recall.",
+          "whyTempting": "API calls succeed without throwing context-length errors as long as input fits below the maximum ceiling.",
+          "diagnosticCounterExample": "Every token inside the window competes for finite attention weight; burying a critical constraint in the middle of 100k tokens degrades recall ('lost in the middle') while multiplying latency and cost."
         },
         {
-          "id": "m-add-raw-scores",
-          "brokenModel": "Combining BM25 and vector search by adding raw similarity scores produces balanced hybrid rankings.",
-          "whyTempting": "Weighted sums feel simple, but BM25 scores are unbounded (0 to 40+) while cosine scores sit tightly in [-1, 1], letting BM25 drown out semantic matches.",
-          "diagnosticCounterExample": "A raw BM25 score of 18.4 swamps a cosine difference between 0.88 and 0.62, whereas ordinal Reciprocal Rank Fusion 1/(k + rank) merges incompatible scales cleanly."
+          "id": "mis-base-vs-assistant",
+          "brokenModel": "Pre-training on internet text automatically teaches a neural network to answer questions politely and follow instructions.",
+          "whyTempting": "Public chat interfaces only expose post-trained assistants, hiding the raw base model underneath.",
+          "diagnosticCounterExample": "A raw pre-trained base model given 'What is the capital of France?' often continues with more exam questions ('What is the capital of Spain?') until post-training (SFT and RL) shapes assistant behavior."
         }
       ],
       "reviewSeeds": [
         {
-          "id": "r-sku-hybrid-miss",
-          "scenario": "A support search engine answers conceptual billing questions well but fails whenever users paste exact invoice codes like INV-8831. Diagnose the geometric blind spot and write the fusion rule.",
-          "expectedInvariants": ["rare identifier dilution in dense space", "hybrid BM25 + vector merged via RRF 1/(k+r)"]
+          "id": "rev-ai-1-3-a",
+          "scenario": "An engineer stops using search/RAG because a new model supports a 1M-token context window, then notices answer accuracy dropping and latency spiking 8x. Diagnose why.",
+          "expectedInvariants": [
+            "context attention is a finite budget",
+            "irrelevant tokens dilute attention and inflate prefill latency",
+            "selective context beats raw dumping"
+          ]
         },
         {
-          "id": "r-rrf-k-constant",
-          "scenario": "Why does Reciprocal Rank Fusion include the smoothing constant k=60 in 1/(k + rank) instead of using 1/rank directly?",
-          "expectedInvariants": ["prevents rank #1 in one list from overpowering strong consensus across both lists", "smooths rank sensitivity across heterogeneous retrievers"]
-        }
-      ]
-    },
-    {
-      "id": "retrieval-eval-harness",
-      "title": "Deterministic Retrieval Evals (Recall@k & MRR)",
-      "prerequisites": ["hybrid-retrieval-rrf"],
-      "crossDomainBridges": [
-        {
-          "targetDomain": "dsa",
-          "targetConceptId": "sliding-window-invariants",
-          "bridgeNote": "Computing Recall@k and Mean Reciprocal Rank over ranked lists enforces strict invariant checks before downstream probabilistic generation runs."
-        }
-      ],
-      "misconceptions": [
-        {
-          "id": "m-vibe-check-prompting",
-          "brokenModel": "Inspecting five sample chat answers manually is sufficient to judge whether a new chunking or embedding change improved RAG quality.",
-          "whyTempting": "Fluent prose from a frontier model looks authoritative even when top-k recall quietly dropped on rare edge cases.",
-          "diagnosticCounterExample": "Tightening chunk size improves two clean prose queries while dropping Recall@3 on error-code lookups from 0.92 to 0.58—invisible without a golden retrieval suite."
-        },
-        {
-          "id": "m-recall-alone-sufficient",
-          "brokenModel": "If Recall@10 equals 1.0, the retriever is optimal because the right document appears somewhere in the top ten.",
-          "whyTempting": "Finding the right document feels like success, ignoring context-window dilution and lost-in-the-middle attention decay when the answer sits at Rank #9.",
-          "diagnosticCounterExample": "Two retrievers both achieve Recall@5 = 1.0, yet Retriever A places gold evidence at Rank #1 (MRR = 1.0) while Retriever B buries it at Rank #5 (MRR = 0.20)."
-        }
-      ],
-      "reviewSeeds": [
-        {
-          "id": "r-separate-retrieval-generation",
-          "scenario": "Users report wrong answers after a pipeline deploy. Why should you measure Recall@k and MRR on the retriever before editing the system prompt?",
-          "expectedInvariants": ["isolate upstream retrieval misses from downstream synthesis", "deterministic zero-LLM-cost regression signal"]
-        },
-        {
-          "id": "r-mrr-vs-recall",
-          "scenario": "Explain a production case where Recall@5 remains steady at 0.90 while MRR drops from 0.84 to 0.41, and describe its impact on answer quality.",
-          "expectedInvariants": ["gold passages slipped lower in rank", "MRR captures rank position sensitivity"]
+          "id": "rev-ai-1-3-b",
+          "scenario": "Distinguish what pre-training, supervised post-training (SFT), and reinforcement learning (RL) each contribute to a modern reasoning model.",
+          "expectedInvariants": [
+            "pre-training compresses broad world knowledge into next-token prediction",
+            "post-training SFT teaches helpful assistant format",
+            "RL and test-time compute teach step-by-step verification on hard tasks"
+          ]
         }
       ]
     }
   ],
   "lessons": [
     {
-      "id": "l1-semantic-geometry",
-      "title": "Why High Cosine Similarity Still Retrieves the Wrong Answer",
-      "coreConceptId": "cosine-boundary-integrity",
-      "estimatedMinutes": 9,
-      "blocks": [
-        {
-          "kind": "prose",
-          "id": "p1-opening",
-          "text": "Your retrieval index contains the exact sentence answering a customer's policy question—cosine similarity 0.86, Rank #1—yet the assistant asserts the exact opposite. Before blaming the model or lowering temperature, inspect what happened forty milliseconds earlier when the document was sliced into fixed character windows."
-        },
-        {
-          "kind": "prediction_checkpoint",
-          "id": "pred-l1",
-          "prompt": "A fixed-character splitter sliced an enterprise refund policy right before the word 'eligible'. Even at temperature=0, the assistant replied 'Yes, annual plans are eligible for a refund.' Why?",
-          "options": [
-            {
-              "id": "opt-boundary",
-              "label": "The chunk cut severed 'NOT' into the previous slice, inverting the retrieved passage's truth value",
-              "isCorrect": true,
-              "diagnosticFeedback": "Exact diagnosis: the language model followed the retrieved passage faithfully—the error was introduced upstream when a naive character cut destroyed a sentence boundary."
-            },
-            {
-              "id": "opt-hallucination",
-              "label": "The language model hallucinated despite receiving accurate policy context",
-              "isCorrect": false,
-              "misconceptionId": "m-temp-zero-stops-hallucination",
-              "diagnosticFeedback": "At temperature=0 the model is deterministic. Inspect the retrieved text itself: when 'NOT' sits in Chunk #4 and 'eligible for a refund' sits in Chunk #5, the model never sees the negation."
-            },
-            {
-              "id": "opt-magnitude",
-              "label": "The policy document was too long, shrinking its cosine similarity score",
-              "isCorrect": false,
-              "misconceptionId": "m-cosine-measures-length",
-              "diagnosticFeedback": "Cosine similarity divides out vector magnitude and compares angle alone—a severed slice can still score 0.86 because it shares almost identical vocabulary with the query."
-            }
-          ]
-        },
-        {
-          "kind": "visual_scene",
-          "id": "vis-polar-cosine",
-          "scene": {
-            "id": "scene-polar-cosine",
-            "archetype": "embedding_space_2d",
-            "title": "Semantic Geometry: Why Cosine Measures Direction, Never Length or Logical Negation",
-            "activeNodeCount": 3,
-            "spatialLabelsEmbedded": true,
-            "config": {
-              "mode": "polar",
-              "initialAngleA": 22,
-              "initialAngleB": 53,
-              "initialMagA": 0.88,
-              "initialMagB": 0.72,
-              "labelA": "Query Vector A",
-              "labelB": "Chunk Vector B"
-            }
-          }
-        },
-        {
-          "kind": "depth_explanation",
-          "id": "exp-cosine-chunking",
-          "heading": "Angular Proximity & Structural Boundary Integrity",
-          "layers": {
-            "foundational": "Embeddings map text into directions in high-dimensional space. Cosine similarity measures only the angle between two vectors: a small angle signals overlapping vocabulary and topic, not logical agreement. When a fixed-size splitter cuts across a sentence, the surviving fragment still points in nearly the same direction while losing the qualifier that governed its meaning.",
-            "applied": "Replace fixed character cuts with recursive structural splitting—breaking first on headings, then paragraphs, then complete sentences—and retain 15–25% sliding overlap between neighboring chunks. That single invariant keeps qualifiers like 'except', 'unless', and 'NOT' bound to the clause they modify before embedding.",
-            "systems": "Cosine similarity cos(θ) = (A·B)/(‖A‖‖B‖) projects every vector onto the unit hypersphere S^(d-1), making scoring invariant to ‖v‖. Chunk sizing trades centroid dilution (large windows averaging distinct topics) against discourse severance (small windows splitting propositions). Production pipelines enforce sentence-aligned windows (256–512 tokens, 1-sentence overlap) and validate boundary integrity with regression tests."
-          }
-        },
-        {
-          "kind": "lab_exercise",
-          "id": "lab-sentence-chunker",
-          "lab": {
-            "id": "sentence-boundary-chunker-py",
-            "scaffoldingRung": "faded",
-            "runtime": "python",
-            "prompt": "Repair chunk_sentences so chunks split strictly on complete sentences without ever cutting inside a sentence, while preserving a 1-sentence overlap between adjacent chunks when a document spans multiple chunks.",
-            "starterCode": "def chunk_sentences(text, max_chars=90):\n    # BUG: fixed character slicing cuts straight through words and negations\n    return [text[i:i + max_chars].strip() for i in range(0, len(text), max_chars)]",
-            "referenceCode": "def chunk_sentences(text, max_chars=90):\n    sentences = [s.strip() for s in text.split('.') if s.strip()]\n    sentences = [s + '.' for s in sentences]\n    chunks = []\n    current = []\n    for sent in sentences:\n        candidate = ' '.join(current + [sent])\n        if current and len(candidate) > max_chars:\n            chunks.append(' '.join(current))\n            current = [current[-1], sent]\n        else:\n            current.append(sent)\n    if current:\n        chunks.append(' '.join(current))\n    return chunks",
-            "tests": [
-              {
-                "name": "keeps_negation_intact",
-                "assertionCode": "policy = 'Enterprise orders renew annually. Annual plans are NOT eligible for a partial refund. Monthly plans cancel anytime.'\nchunks = chunk_sentences(policy, max_chars=95)\nassert any('NOT eligible for a partial refund.' in c for c in chunks), f'Negation severed in chunks: {chunks}'"
-              },
-              {
-                "name": "no_mid_sentence_cuts",
-                "assertionCode": "policy = 'Enterprise orders renew annually. Annual plans are NOT eligible for a partial refund. Monthly plans cancel anytime.'\nchunks = chunk_sentences(policy, max_chars=95)\nassert all(c.endswith('.') for c in chunks), f'Found incomplete sentence fragment: {chunks}'"
-              },
-              {
-                "name": "preserves_sentence_overlap",
-                "assertionCode": "policy = 'Enterprise orders renew annually. Annual plans are NOT eligible for a partial refund. Monthly plans cancel anytime.'\nchunks = chunk_sentences(policy, max_chars=95)\nassert len(chunks) >= 2 and 'Annual plans are NOT eligible for a partial refund.' in chunks[-1], f'Missing sliding overlap across adjacent chunks: {chunks}'"
-              }
-            ],
-            "constraints": ["Zero mid-sentence splits", "Preserve 1-sentence overlap between consecutive chunks"],
-            "idiomChecks": ["no_fixed_char_slice"]
-          }
-        },
-        {
-          "kind": "transfer_check",
-          "id": "tc-l1",
-          "prompt": "A medical dosage assistant retrieves an accurate passage (cosine 0.89) yet misses a contraindication printed in the immediately preceding sentence. Explain why raising the cosine threshold to 0.92 will not fix the bug, and name the upstream invariant you change instead.",
-          "requiredInvariants": ["cosine angle cannot restore omitted context", "sentence or structural boundary chunking with overlap"]
-        }
-      ]
-    },
-    {
-      "id": "l2-hybrid-rrf",
-      "title": "When Meaning Misses Exact Identifiers — Hybrid Search & RRF",
-      "coreConceptId": "hybrid-retrieval-rrf",
+      "id": "l1-ai-system-and-prediction",
+      "title": "What Actually Happens When You Talk to an AI?",
+      "coreConceptId": "ai-system-next-token-prediction",
       "estimatedMinutes": 10,
       "blocks": [
         {
           "kind": "prose",
-          "id": "p2-opening",
-          "text": "Once your chunk boundaries are clean, conceptual policy questions work effortlessly. Then an on-call engineer searches for ERR_409. Pure dense vector search returns ERR_404 and ERR_500 ahead of the exact incident runbook—because in embedding space, HTTP error codes live in the same tight cluster."
+          "id": "p-l1-tension",
+          "text": "You wire up a state-of-the-art language model for your company's help desk, set temperature to 0.0 for maximum safety, and ask about your annual refund rule. Three seconds later it replies with polished confidence: 'Annual plans qualify for a 90-day refund.' Your actual policy is 30 days—and the model never saw your handbook. Before blaming the prompt, look closely at what a language model actually does when you press Enter."
         },
         {
           "kind": "prediction_checkpoint",
-          "id": "pred-l2",
-          "prompt": "You have BM25 lexical scores (range 0–35) and dense cosine scores (range 0–1) for the same documents. What fails if you simply rank by bm25_score + cosine_score?",
+          "id": "pred-l1-hallucination",
+          "prompt": "Why did the raw model invent a 90-day refund rule even at temperature 0.0?",
           "options": [
             {
-              "id": "opt-scale-swamp",
-              "label": "Unbounded BM25 scores numerically overwhelm bounded cosine differences, breaking semantic recall",
+              "id": "opt-db",
+              "label": "It queried an outdated copy of our company database.",
+              "isCorrect": false,
+              "misconceptionId": "mis-llm-database-lookup",
+              "diagnosticFeedback": "A raw LLM has no live connection to your private database. It does not look up records—it predicts likely next pieces of text from patterns absorbed during training."
+            },
+            {
+              "id": "opt-temp",
+              "label": "Temperature 0.0 only reduces randomness—it cannot supply missing facts, so the model greedily predicted the most plausible policy text.",
               "isCorrect": true,
-              "diagnosticFeedback": "Precisely right: adding uncalibrated scores from incomparable distributions lets whichever scale has larger variance dominate the ranking."
+              "diagnosticFeedback": "Exactly right. An LLM is a next-token predictor inside a 5-layer software system. Without Layer 2 (Context & Memory) placing your real 30-day policy inside the prompt, temperature 0 simply locks onto the model's single most probable guess."
             },
             {
-              "id": "opt-drop-bm25",
-              "label": "BM25 is unnecessary—upgrading to a larger embedding model solves rare code lookups automatically",
+              "id": "opt-bug",
+              "label": "Temperature should be raised to 1.0 so the model can think harder and refuse.",
               "isCorrect": false,
-              "misconceptionId": "m-dense-beats-keywords-always",
-              "diagnosticFeedback": "Larger embeddings still group sibling error codes, SKUs, and ticket IDs into overlapping neighborhoods. Exact-token IDF matching remains structurally complementary."
-            },
-            {
-              "id": "opt-raw-sum-works",
-              "label": "Raw score addition works reliably because both metrics increase with relevance",
-              "isCorrect": false,
-              "misconceptionId": "m-add-raw-scores",
-              "diagnosticFeedback": "Monotonicity is not scale compatibility: a 12-point jump in BM25 completely erases a decisive cosine jump from 0.61 to 0.89."
+              "misconceptionId": "mis-temperature-truth-knob",
+              "diagnosticFeedback": "Higher temperature flattens token probabilities, making replies more varied and more likely to invent unexpected details—not more truthful."
             }
           ]
         },
         {
           "kind": "visual_scene",
-          "id": "vis-embed-neighborhood",
+          "id": "vis-l1-system-stepper",
           "scene": {
-            "id": "scene-embed-neighborhood",
-            "archetype": "embedding_space_2d",
-            "title": "2D Retrieval Neighborhood: Drag the Query Across Dense, BM25 & Hybrid RRF",
+            "id": "scene-ai-system-stepper",
+            "archetype": "distributed_topology",
+            "title": "The 5-Layer AI System Map & Live Next-Token Stepper",
             "activeNodeCount": 5,
             "spatialLabelsEmbedded": true,
             "config": {
-              "mode": "neighborhood",
-              "queryText": "ERR_409 idempotency conflict",
-              "k": 60
+              "mode": "ai_system_and_stepper"
             }
           }
         },
         {
           "kind": "depth_explanation",
-          "id": "exp-hybrid-rrf",
-          "heading": "Why Ordinal Rank Fusion Outperforms Raw Score Blending",
+          "id": "depth-l1-mechanism",
+          "heading": "How a Next-Token Predictor Fits Inside Real Software",
           "layers": {
-            "foundational": "Dense embeddings capture meaning across paraphrases; BM25 captures exact rare tokens like error codes, SKUs, and function names. Instead of wrestling with incompatible raw scores, Reciprocal Rank Fusion looks only at each document's position in both ranked lists and rewards consensus.",
-            "applied": "Run BM25 and dense vector retrieval concurrently, then score every candidate document by RRF(d) = 1/(k + r_bm25) + 1/(k + r_vec) with k = 60. A document ranked #2 in both indexes scores 2/62 (0.0323), beating a document ranked #1 in only one index and #100 in the other (0.0226).",
-            "systems": "In production scatter-gather architectures, parallel lexical + HNSW fan-out bounds retrieval latency to max(t_bm25, t_hnsw) (~15–30ms), while RRF merges top-100 candidate lists in O(N log N) under 1ms with zero learned calibration weights to drift across corpora."
+            "foundational": "Traditional software runs fixed if/else rules where identical inputs always return identical outputs. AI Engineering places a pre-trained foundation model inside a 5-layer system: (1) User Input, (2) Context & Memory (instructions plus your private documents), (3) the Foundation Model predicting one token at a time, (4) Tools that check live databases, and (5) Guardrails & Evals that verify quality before the reply reaches your user. Every module ahead builds one of these five layers.",
+            "applied": "During generation, the model outputs raw scores (logits) across its entire vocabulary for the very next token, divides each logit by temperature T, and converts scores into probabilities via softmax. At T = 0, decoding is greedy (always picks argmax). Low T (0.1–0.3) suits extraction and code; moderate T (0.6–0.9) suits open drafting. Because generation is purely conditioned on the context window, grounding facts belongs in Layer 2 (context and retrieval), never in temperature tuning.",
+            "systems": "Numerically, softmax_i = exp((z_i - max(z)) / T) / sum_j exp((z_j - max(z)) / T). Subtracting max(z) prevents float64 overflow when logits scale up at small T. As T -> 0+, probability mass collapses onto the argmax indicator vector; as T -> infinity, the distribution approaches uniform entropy. Autoregressive decoding repeats one full forward pass per emitted token, making output token count the dominant latency driver explored in Module 09."
           }
         },
         {
           "kind": "lab_exercise",
-          "id": "lab-rrf-merge",
+          "id": "lab-l1-sampler",
           "lab": {
-            "id": "hybrid-rrf-fusion-py",
+            "id": "temperature-softmax-sampler-py",
             "scaffoldingRung": "debug_repair",
             "runtime": "python",
-            "prompt": "Repair fuse_rankings(bm25_ids, vector_ids, k=60) so it merges both 1-indexed ranked document lists via Reciprocal Rank Fusion and returns document IDs sorted from highest RRF score to lowest.",
-            "starterCode": "def fuse_rankings(bm25_ids, vector_ids, k=60):\n    # BUG: ignores BM25 entirely and returns raw dense vector order\n    return list(vector_ids)",
-            "referenceCode": "def fuse_rankings(bm25_ids, vector_ids, k=60):\n    scores = {}\n    for rank, doc_id in enumerate(bm25_ids, start=1):\n        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)\n    for rank, doc_id in enumerate(vector_ids, start=1):\n        scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (k + rank)\n    return sorted(scores.keys(), key=lambda d: (-scores[d], d))",
+            "prompt": "Repair softmax_probs(logits, temperature) so temperature == 0 returns greedy 1.0 on the maximum logit without dividing by zero, and positive temperatures scale logits cleanly with max-shift stability.",
+            "starterCode": "import math\n\ndef softmax_probs(logits, temperature):\n    # Bug: ignores temperature scaling and fails greedy T == 0\n    exps = [math.exp(x) for x in logits]\n    total = sum(exps)\n    return [e / total for e in exps]\n",
+            "referenceCode": "import math\n\ndef softmax_probs(logits, temperature):\n    if temperature <= 0:\n        best = max(logits)\n        return [1.0 if x == best else 0.0 for x in logits]\n    scaled = [x / temperature for x in logits]\n    top = max(scaled)\n    exps = [math.exp(x - top) for x in scaled]\n    total = sum(exps)\n    return [e / total for e in exps]\n",
             "tests": [
               {
-                "name": "dual_consensus_beats_single_list_top1",
-                "assertionCode": "bm25 = ['err_409', 'idempotency_guide', 'err_404']\nvec = ['err_500', 'idempotency_guide', 'err_409']\nranked = fuse_rankings(bm25, vec, k=60)\nassert ranked[0] in ('err_409', 'idempotency_guide') and set(ranked[:2]) == {'err_409', 'idempotency_guide'}, f'Expected dual-consensus top-2, got {ranked}'"
+                "name": "Probabilities sum cleanly to 1.0 at T = 1.0",
+                "assertionCode": "p = softmax_probs([4.0, 2.0, 1.0], 1.0)\nassert abs(sum(p) - 1.0) < 1e-6, f'Expected sum 1.0, got {sum(p)}'"
               },
               {
-                "name": "exact_err_409_rescued_above_vector_only_err_500",
-                "assertionCode": "bm25 = ['err_409', 'billing_retry', 'refund_policy']\nvec = ['err_500', 'err_404', 'err_409']\nranked = fuse_rankings(bm25, vec, k=60)\nassert ranked[0] == 'err_409', f'ERR_409 must rank #1 via hybrid consensus, got {ranked}'"
+                "name": "Lower temperature sharpens confidence vs higher temperature",
+                "assertionCode": "p_low = softmax_probs([4.0, 2.0], 0.5)[0]\np_high = softmax_probs([4.0, 2.0], 2.0)[0]\nassert p_low > 0.95 and p_high < 0.78, f'Expected sharpening, got low={p_low:.3f}, high={p_high:.3f}'"
               },
               {
-                "name": "includes_union_of_both_retrievers",
-                "assertionCode": "ranked = fuse_rankings(['a', 'b'], ['c', 'a'], k=60)\nassert ranked[0] == 'a' and set(ranked) == {'a', 'b', 'c'}, f'Missing candidates in union: {ranked}'"
+                "name": "Greedy T = 0.0 puts 100% on best score without crashing",
+                "assertionCode": "p_zero = softmax_probs([2.0, 6.2, 1.9], 0.0)\nassert p_zero == [0.0, 1.0, 0.0], f'Expected [0.0, 1.0, 0.0], got {p_zero}'"
               }
             ],
-            "constraints": ["1-indexed ordinal ranks", "Default smoothing constant k=60", "Deterministic tie-breaking"],
-            "idiomChecks": ["uses_enumerate_start_1"]
+            "constraints": [
+              "Must not raise ZeroDivisionError when temperature == 0.0",
+              "Must subtract max(scaled) before math.exp to avoid overflow"
+            ],
+            "idiomChecks": []
           }
         },
         {
           "kind": "transfer_check",
-          "id": "tc-l2",
-          "prompt": "A developer documentation search engine handles natural-language architecture questions cleanly but misses exact CLI flags like --no-verify-ssl. Explain why RRF with k=60 fixes this without fragile score tuning.",
-          "requiredInvariants": ["BM25 anchors exact rare CLI flag token", "rank-based RRF merges incompatible score scales cleanly"]
+          "id": "transfer-l1-hallucination",
+          "prompt": "In 1–2 sentences, explain to a product manager why lowering temperature to 0 will not stop a support bot from fabricating private company policies, and name which layer of the 5-part AI system actually solves it.",
+          "requiredInvariants": [
+            "predicts plausible next tokens from training data",
+            "temperature only reduces randomness not missing facts",
+            "context and memory layer supplies real policy documents"
+          ]
         }
       ]
     },
     {
-      "id": "l3-retrieval-evals",
-      "title": "Evaluating Retrieval Before Touching Prompts",
-      "coreConceptId": "retrieval-eval-harness",
-      "estimatedMinutes": 9,
+      "id": "l2-tokens-and-subwords",
+      "title": "Tokens, Subwords & Why Models Miscount Letters",
+      "coreConceptId": "subword-tokenization-budget",
+      "estimatedMinutes": 10,
       "blocks": [
         {
           "kind": "prose",
-          "id": "p3-opening",
-          "text": "Your team tweaks chunk overlap from 20% to 5% to cut vector database storage in half. Five manual spot-checks look fluent and persuasive—yet customer ticket escalations quietly climb 18% the next morning. Fluency hides silent retrieval regressions unless you measure Recall@k and MRR deterministically."
+          "id": "p-l2-tension",
+          "text": "An AI model that can debug distributed Go code in seconds stumbles on a first-grade question: 'How many r's are in strawberry?' Meanwhile, your team's API invoice comes back 2.6x higher than your word-count estimate on JSON payloads. Both surprises trace back to the exact same boundary sitting before the neural network ever sees your prompt: the subword tokenizer."
         },
         {
           "kind": "prediction_checkpoint",
-          "id": "pred-l3",
-          "prompt": "Retriever A places the gold answer at Rank #1 on 4 queries and misses 1. Retriever B places the gold answer at Rank #5 on all 5 queries. Both look strong in casual demos—which metric exposes the ranking collapse immediately?",
+          "id": "pred-l2-tokenizer",
+          "prompt": "What does a modern LLM actually receive as input when you send the single English word 'strawberry'?",
           "options": [
             {
-              "id": "opt-mrr",
-              "label": "Mean Reciprocal Rank (MRR): Retriever A scores 0.80 while Retriever B collapses to 0.20",
+              "id": "opt-chars",
+              "label": "Ten separate characters: ['s','t','r','a','w','b','e','r','r','y'].",
+              "isCorrect": false,
+              "misconceptionId": "mis-character-vision",
+              "diagnosticFeedback": "Character-level input would make sequences 4x longer and far more expensive for attention. Modern LLMs compress common letter clusters into subword IDs instead."
+            },
+            {
+              "id": "opt-subwords",
+              "label": "A short list of integer subword chunk IDs—such as ['str', 'aw', 'berry']—so individual letters inside each chunk are fused together.",
               "isCorrect": true,
-              "diagnosticFeedback": "Right on target: Recall@5 says Retriever B is 1.00 (perfect), hiding that every gold passage was buried at Rank #5 where context noise degrades generation. MRR exposes rank quality instantly."
+              "diagnosticFeedback": "Spot on. Byte Pair Encoding (BPE) merges frequent byte sequences into subword tokens. Because 'berry' arrives as one opaque integer ID, counting letters inside it requires memorized spelling rather than direct visual counting."
             },
             {
-              "id": "opt-recall-5",
-              "label": "Recall@5 alone proves Retriever B is strictly superior in production",
+              "id": "opt-one-word",
+              "label": "Always one single token per word, regardless of punctuation or formatting.",
               "isCorrect": false,
-              "misconceptionId": "m-recall-alone-sufficient",
-              "diagnosticFeedback": "Recall@5 treats Rank #1 and Rank #5 identically. In real context windows, burying the evidence at Rank #5 increases latency, token spend, and distraction."
-            },
-            {
-              "id": "opt-prompt-tune",
-              "label": "Rewriting the system prompt fixes both retrievers without measuring ranks",
-              "isCorrect": false,
-              "misconceptionId": "m-vibe-check-prompting",
-              "diagnosticFeedback": "Prompt wording cannot conjure missing evidence or reliably overcome low-ranked noisy context. Always benchmark retrieval before editing prompts."
+              "misconceptionId": "mis-one-word-one-token",
+              "diagnosticFeedback": "Rare words, numbers, JSON punctuation, and non-English scripts split into multiple subword tokens—which is why whitespace word counts severely underestimate real token cost."
             }
           ]
         },
         {
           "kind": "visual_scene",
-          "id": "vis-eval-trace",
+          "id": "vis-l2-tokenizer",
           "scene": {
-            "id": "scene-eval-trace",
-            "archetype": "execution_frame_trace",
-            "title": "Deterministic Eval Trace: Watching a Chunk Regression Shift Recall@3 and MRR",
-            "activeNodeCount": 4,
+            "id": "scene-bpe-tokenizer",
+            "archetype": "parameter_curve",
+            "title": "Live Subword Tokenizer (BPE) & Cost Multiplier Explorer",
+            "activeNodeCount": 6,
             "spatialLabelsEmbedded": true,
             "config": {
-              "mode": "eval_trace",
-              "title": "Golden Suite Regression Trace (4 Queries)"
+              "mode": "bpe_tokenizer"
             }
           }
         },
         {
           "kind": "depth_explanation",
-          "id": "exp-eval-metrics",
-          "heading": "Separating Retrieval Failure from Generation Failure",
+          "id": "depth-l2-mechanism",
+          "heading": "Why Byte Pair Encoding Shapes Accuracy, Latency & Price",
           "layers": {
-            "foundational": "Never debug a whole RAG pipeline by guessing at prompts. Build a small golden list of real user queries paired with the exact document ID that answers each query. Before generating a single LLM token, check whether the retriever found that document (Recall@k) and how near the top it landed (MRR).",
-            "applied": "For each query q with gold document g, Recall@k is 1 if g appears within the top k results else 0; Reciprocal Rank is 1/rank(g) if g appears in top k else 0. Averaging across 50–200 realistic queries runs in milliseconds at zero LLM cost and blocks regressions directly in CI.",
-            "systems": "Decomposing end-to-end error into P(retrieve) × P(synthesize | retrieved) isolates engineering ownership cleanly. Pair Recall@k (ceiling for downstream accuracy) with MRR or nDCG@k (rank-position sensitivity) and gate every index, splitter, or embedding model change on non-regression thresholds."
+            "foundational": "Neural networks only process numbers, not raw text. Before a model reads your message, a tokenizer slices text into frequent building blocks called subword tokens—whole common words like 'refund', prefixes like 'un', or pieces like 'str' + 'aw' + 'berry'—and swaps each piece for an integer ID from a fixed dictionary (50k–200k entries). Every API bill and context limit counts these tokens, not words.",
+            "applied": "Byte Pair Encoding (BPE) builds its vocabulary by repeatedly merging the most frequent adjacent byte pairs in training data. Leading spaces attach to words (' Paris' differs from 'Paris'), numbers often split into 1–3 digit chunks, and dense JSON syntax burns tokens rapidly. Always measure prompt budgets with the model's real tokenizer (e.g., tiktoken) rather than len(text.split()), and delegate exact character counting or arithmetic to Python tools.",
+            "systems": "Tokenization sets the compression ratio (bytes per token) across every language and modality. Because Transformer self-attention scales super-linearly with sequence length N during prefill and grows KV-cache memory linearly per token during decode, a 2.5x token-inflation factor on poorly formatted JSON or non-Latin scripts directly multiplies both Time-to-First-Token (TTFT) and GPU memory footprint."
           }
         },
         {
           "kind": "lab_exercise",
-          "id": "lab-eval-harness",
+          "id": "lab-l2-tokenizer",
           "lab": {
-            "id": "retrieval-eval-metrics-py",
-            "scaffoldingRung": "milestone",
+            "id": "greedy-subword-tokenizer-py",
+            "scaffoldingRung": "debug_repair",
             "runtime": "python",
-            "prompt": "Implement evaluate_retrieval(cases, k=3) taking a list of (gold_doc_id, ranked_doc_ids) tuples and returning {'recall_at_k': float, 'mrr': float} computed strictly over the top-k results.",
-            "starterCode": "def evaluate_retrieval(cases, k=3):\n    # TODO: compute mean Recall@k and Mean Reciprocal Rank over top-k results\n    return {'recall_at_k': 0.0, 'mrr': 0.0}",
-            "referenceCode": "def evaluate_retrieval(cases, k=3):\n    if not cases:\n        return {'recall_at_k': 0.0, 'mrr': 0.0}\n    hits = 0\n    rr_total = 0.0\n    for gold_id, ranked in cases:\n        top_k = ranked[:k]\n        if gold_id in top_k:\n            hits += 1\n            rr_total += 1.0 / (top_k.index(gold_id) + 1)\n    n = len(cases)\n    return {'recall_at_k': hits / n, 'mrr': rr_total / n}",
+            "prompt": "Replace naive whitespace splitting in tokenize_subwords(text, vocab) with greedy longest-match subword tokenization so words like 'strawberry' split cleanly into ['str', 'aw', 'berry'] and unknown characters fall back to single-character tokens.",
+            "starterCode": "def tokenize_subwords(text, vocab):\n    # Bug: splits only on spaces, ignoring subword vocab pieces!\n    return text.split()\n",
+            "referenceCode": "def tokenize_subwords(text, vocab):\n    tokens = []\n    i = 0\n    vocab_set = set(vocab)\n    max_len = max((len(v) for v in vocab_set), default=1)\n    while i < len(text):\n        match = None\n        for size in range(min(max_len, len(text) - i), 0, -1):\n            piece = text[i : i + size]\n            if piece in vocab_set:\n                match = piece\n                break\n        if match is not None:\n            tokens.append(match)\n            i += len(match)\n        else:\n            tokens.append(text[i])\n            i += 1\n    return tokens\n",
             "tests": [
               {
-                "name": "computes_exact_recall_and_mrr",
-                "assertionCode": "cases = [\n    ('doc_a', ['doc_a', 'doc_b', 'doc_c']),\n    ('doc_x', ['doc_y', 'doc_x', 'doc_z']),\n    ('doc_m', ['doc_n', 'doc_p', 'doc_q', 'doc_m']),\n]\nres = evaluate_retrieval(cases, k=3)\nassert abs(res['recall_at_k'] - (2.0 / 3.0)) < 1e-6, f'Wrong Recall@3: {res}'\nassert abs(res['mrr'] - ((1.0 + 0.5 + 0.0) / 3.0)) < 1e-6, f'Wrong MRR@3: {res}'"
+                "name": "Splits 'strawberry' into subword pieces ['str', 'aw', 'berry']",
+                "assertionCode": "vocab = ['str', 'aw', 'berry', 'un', 'believ', 'able']\nassert tokenize_subwords('strawberry', vocab) == ['str', 'aw', 'berry']"
               },
               {
-                "name": "respects_top_k_cutoff",
-                "assertionCode": "res = evaluate_retrieval([('target', ['a', 'b', 'c', 'target'])], k=3)\nassert res['recall_at_k'] == 0.0 and res['mrr'] == 0.0, f'Must ignore matches beyond top-k: {res}'"
+                "name": "Handles prefix + root + suffix composition",
+                "assertionCode": "vocab = ['str', 'aw', 'berry', 'un', 'believ', 'able']\nassert tokenize_subwords('unbelievable', vocab) == ['un', 'believ', 'able']"
               },
               {
-                "name": "handles_empty_suite_cleanly",
-                "assertionCode": "assert evaluate_retrieval([], k=3) == {'recall_at_k': 0.0, 'mrr': 0.0}"
+                "name": "Falls back cleanly to single characters for punctuation/unknown symbols",
+                "assertionCode": "vocab = ['refund', '30']\nassert tokenize_subwords('refund:30!', vocab) == ['refund', ':', '30', '!']"
               }
             ],
-            "constraints": ["Zero LLM calls", "Strict top-k truncation", "Exact 1-indexed reciprocal rank"],
-            "idiomChecks": ["handles_empty_input"]
+            "constraints": [
+              "Always match the longest vocabulary piece starting at index i",
+              "Never infinite-loop on characters absent from vocab"
+            ],
+            "idiomChecks": []
           }
         },
         {
           "kind": "transfer_check",
-          "id": "tc-l3",
-          "prompt": "After switching embedding models, your golden suite shows Recall@5 unchanged at 0.94, but MRR drops from 0.88 to 0.49. Should you ship the change to production, and what specifically degraded?",
-          "requiredInvariants": ["do not ship regression", "gold documents dropped from top ranks toward rank 4-5"]
+          "id": "transfer-l2-tokens",
+          "prompt": "A teammate estimates API cost by multiplying English word count by $1 per million words, then gets surprised on a compact JSON dataset. Explain in 1–2 sentences why word count broke their budget.",
+          "requiredInvariants": [
+            "models bill and process subword tokens not whitespace words",
+            "punctuation keys and rare strings split into multiple tokens"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l3-training-and-attention-window",
+      "title": "How Models Are Born: Pre-Training, Post-Training & Context Attention",
+      "coreConceptId": "model-training-and-attention-window",
+      "estimatedMinutes": 12,
+      "blocks": [
+        {
+          "kind": "prose",
+          "id": "p-l3-tension",
+          "text": "Your team upgrades to a shiny new model advertising a 200,000-token context window and deletes its retrieval step—just paste the entire 120-page company wiki straight into every prompt! The API returns 200 OK, yet accuracy quietly plunges on rules buried on page 64 while response latency jumps 6x. Meanwhile, testing the raw open-weight base checkpoint produces endless Wikipedia-style continuations instead of helpful answers. Why?"
+        },
+        {
+          "kind": "prediction_checkpoint",
+          "id": "pred-l3-training-context",
+          "prompt": "Why does stuffing 120 pages of loosely related text into a 200k-token context window hurt accuracy even when the exact rule is inside the prompt?",
+          "options": [
+            {
+              "id": "opt-trunc",
+              "label": "The API secretly deletes everything past 4,000 tokens.",
+              "isCorrect": false,
+              "misconceptionId": "mis-bigger-window-free-recall",
+              "diagnosticFeedback": "The model reads all 120 pages—that is why latency jumps 6x! The failure is attention dilution, not silent truncation."
+            },
+            {
+              "id": "opt-dilution",
+              "label": "Every token in the window competes for finite attention weight, so irrelevant pages dilute focus on buried rules while inflating latency and cost.",
+              "isCorrect": true,
+              "diagnosticFeedback": "Exactly right. Context is a finite attention budget, not a lossless hard drive. Selecting crisp, relevant context (Modules 2 and 3) consistently beats dumping entire wikis."
+            },
+            {
+              "id": "opt-pretrain",
+              "label": "Pre-training alone was supposed to memorize the company wiki automatically.",
+              "isCorrect": false,
+              "misconceptionId": "mis-base-vs-assistant",
+              "diagnosticFeedback": "Pre-training only sees public internet data before the training cutoff—and turns out a raw text completer until post-training (SFT and RL) shapes assistant behavior."
+            }
+          ]
+        },
+        {
+          "kind": "visual_scene",
+          "id": "vis-l3-training-attention",
+          "scene": {
+            "id": "scene-training-attention",
+            "archetype": "attention_matrix",
+            "title": "3-Stage Model Lifecycle (Base -> Assistant -> Reasoning) & Context Attention Budget",
+            "activeNodeCount": 5,
+            "spatialLabelsEmbedded": true,
+            "config": {
+              "mode": "training_and_attention"
+            }
+          }
+        },
+        {
+          "kind": "depth_explanation",
+          "id": "depth-l3-mechanism",
+          "heading": "Three Training Stages & Finite Attention Economics",
+          "layers": {
+            "foundational": "Modern AI assistants are built in three distinct stages: (1) Pre-Training reads trillions of internet tokens to build a raw Base Model that predicts text continuations; (2) Post-Training (SFT) shows thousands of ideal human-assistant dialogues so it learns to follow instructions; (3) Reinforcement Learning (RL) rewards correct reasoning chains on hard math and coding tasks. At runtime, the model's Context Window works like active working memory—keeping it focused and concise beats dumping noise.",
+            "applied": "As an AI engineer, you almost never run pre-training; you choose between fast post-trained chat models and RL reasoning models (which trade extra thinking tokens for higher accuracy on multi-step problems). Always structure context intentionally: pin concise system rules at the top, keep retrieved evidence sharp and relevant, and compact or drop stale conversation turns before hitting budget ceilings.",
+            "systems": "Self-attention computes pairwise relevance weights softmax(QK^T / sqrt(d_k))V across active tokens. As context grows, irrelevant distractor keys steal probability mass from critical middle-context facts ('lost in the middle') while KV-cache memory scales O(L * H * N). Engineering clean context packing—preserving immutable system instructions and newest turns—protects both recall and p99 prefill latency."
+          }
+        },
+        {
+          "kind": "lab_exercise",
+          "id": "lab-l3-context-packer",
+          "lab": {
+            "id": "context-window-packer-py",
+            "scaffoldingRung": "debug_repair",
+            "runtime": "python",
+            "prompt": "Fix pack_context(system_msg, turns, max_tokens) so the system_msg is ALWAYS preserved first and the MOST RECENT conversation turns are kept in chronological order within max_tokens (where each message dict has 'role', 'text', and 'tokens').",
+            "starterCode": "def pack_context(system_msg, turns, max_tokens):\n    # Bug: keeps OLDEST turns instead of newest and can overflow max_tokens!\n    result = [system_msg]\n    for turn in turns:\n        result.append(turn)\n    return result\n",
+            "referenceCode": "def pack_context(system_msg, turns, max_tokens):\n    budget = max_tokens - system_msg['tokens']\n    kept_reversed = []\n    for turn in reversed(turns):\n        if turn['tokens'] <= budget:\n            kept_reversed.append(turn)\n            budget -= turn['tokens']\n    kept_reversed.reverse()\n    return [system_msg] + kept_reversed\n",
+            "tests": [
+              {
+                "name": "Always preserves system instructions at index 0",
+                "assertionCode": "sys_m = {'role': 'system', 'text': 'Cite policy.', 'tokens': 20}\nturns = [{'role': 'user', 'text': 'old', 'tokens': 50}, {'role': 'user', 'text': 'new', 'tokens': 40}]\nout = pack_context(sys_m, turns, 70)\nassert out[0]['role'] == 'system', 'System prompt must stay at index 0'"
+              },
+              {
+                "name": "Drops oldest turns first and keeps newest turns in chronological order",
+                "assertionCode": "sys_m = {'role': 'system', 'text': 'Rules', 'tokens': 20}\nturns = [\n  {'role': 'user', 'text': 't1', 'tokens': 40},\n  {'role': 'assistant', 'text': 't2', 'tokens': 30},\n  {'role': 'user', 'text': 't3', 'tokens': 35}\n]\nout = pack_context(sys_m, turns, 90)\nassert [m['text'] for m in out] == ['Rules', 't2', 't3'], f'Got {[m[\"text\"] for m in out]}'"
+              },
+              {
+                "name": "Never exceeds max_tokens ceiling",
+                "assertionCode": "sys_m = {'role': 'system', 'text': 'Rules', 'tokens': 25}\nturns = [{'role': 'user', 'text': f'm{i}', 'tokens': 30} for i in range(5)]\nout = pack_context(sys_m, turns, 100)\nassert sum(m['tokens'] for m in out) <= 100"
+              }
+            ],
+            "constraints": [
+              "System message must never be evicted",
+              "Surviving conversation turns must stay in chronological order"
+            ],
+            "idiomChecks": []
+          }
+        },
+        {
+          "kind": "transfer_check",
+          "id": "transfer-l3-context",
+          "prompt": "Explain in 1–2 sentences why a 200k-token context window does not eliminate the need for selective Context Engineering and RAG (Modules 2 and 3).",
+          "requiredInvariants": [
+            "attention is a finite budget diluted by irrelevant tokens",
+            "dumping extra context hurts recall and multiplies latency and cost"
+          ]
         }
       ]
     }

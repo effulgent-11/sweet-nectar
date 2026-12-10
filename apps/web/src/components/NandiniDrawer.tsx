@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   composeNandiniReply,
   TUTOR_IDENTITY,
@@ -18,6 +18,46 @@ interface ChatTurn {
   rung?: HintRung;
 }
 
+function getCuriosityPromptForConcept(concept: ConceptNode): { label: string; prompt: string } {
+  switch (concept.id) {
+    case 'ai-system-next-token-prediction':
+      return {
+        label: 'Why doesn’t T=0 stop hallucinations?',
+        prompt: 'Why does setting temperature to 0 still let a model invent fake policies?',
+      };
+    case 'subword-tokenization-budget':
+      return {
+        label: 'Why miss “r” in strawberry?',
+        prompt: 'Why do LLMs miscount the letter r in strawberry if they can write Python?',
+      };
+    case 'model-training-and-attention-window':
+      return {
+        label: 'Why not dump 200k context?',
+        prompt: 'Why not just paste every company document into a 200k-token context window?',
+      };
+    case 'cosine-boundary-integrity':
+      return {
+        label: 'Why does cosine ignore length?',
+        prompt: 'Why does cosine similarity ignore vector magnitude?',
+      };
+    case 'hybrid-retrieval-rrf':
+      return {
+        label: 'Why fuse ranks, not raw scores?',
+        prompt: 'Why does RRF combine ranks instead of adding BM25 and cosine scores directly?',
+      };
+    case 'python-mutable-defaults':
+      return {
+        label: 'Why does Python keep one list?',
+        prompt: 'Why does Python evaluate default arguments once at def time instead of per call?',
+      };
+    default:
+      return {
+        label: 'Curiosity detour',
+        prompt: `What real-world bug happens when engineers get ${concept.title} wrong?`,
+      };
+  }
+}
+
 export interface NandiniDrawerProps {
   open: boolean;
   onClose: () => void;
@@ -28,6 +68,7 @@ export interface NandiniDrawerProps {
   referenceSnippet?: string;
   queuedPrompt?: string | null;
   onConsumedPrompt?: () => void;
+  variant?: 'rail' | 'drawer';
 }
 
 export function NandiniDrawer({
@@ -40,30 +81,44 @@ export function NandiniDrawer({
   referenceSnippet,
   queuedPrompt,
   onConsumedPrompt,
+  variant = 'drawer',
 }: NandiniDrawerProps) {
   const { state, updateProfile } = useLearner();
   const [hintRung, setHintRung] = useState<HintRung>(0);
   const [input, setInput] = useState('');
   const [showPrefs, setShowPrefs] = useState(false);
-  const [turns, setTurns] = useState<ChatTurn[]>([
-    {
-      id: 'welcome',
-      sender: 'nandini',
-      text: `I'm following your progress on ${concept.title}. Ask a question, test an intuition, or ask me to quiz you blind.`,
-    },
-  ]);
+  const [undoSnapshot, setUndoSnapshot] = useState<ChatTurn[] | null>(null);
+  const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
 
-  // Reset welcome turn cleanly when navigating between concepts
+  const makeWelcome = (c: ConceptNode): ChatTurn[] => [
+    {
+      id: `welcome-${c.id}`,
+      sender: 'nandini',
+      text: `I’m following your work on ${c.title}. Ask a question, challenge an intuition, or test yourself blind.`,
+    },
+  ];
+
+  const [turns, setTurns] = useState<ChatTurn[]>(() => makeWelcome(concept));
+
+  // Reset welcome cleanly when navigating between concepts
   useEffect(() => {
     setHintRung(0);
-    setTurns([
-      {
-        id: `welcome-${concept.id}`,
-        sender: 'nandini',
-        text: `I'm following your progress on ${concept.title}. Ask a question, test an intuition, or ask me to quiz you blind.`,
-      },
-    ]);
+    setUndoSnapshot(null);
+    setTurns(makeWelcome(concept));
   }, [concept.id, concept.title]);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [turns]);
+
+  useEffect(() => {
+    return () => {
+      if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+    };
+  }, []);
 
   const sendPrompt = (message: string) => {
     const trimmed = message.trim();
@@ -84,6 +139,7 @@ export function NandiniDrawer({
     );
 
     setHintRung(reply.plan.nextHintRung);
+    setUndoSnapshot(null);
     setTurns((prev) => [
       ...prev,
       { id: `u-${Date.now()}`, sender: 'learner', text: trimmed },
@@ -109,6 +165,22 @@ export function NandiniDrawer({
 
   if (!open) return null;
 
+  const handleNewChat = () => {
+    if (turns.length <= 1) return;
+    setUndoSnapshot(turns);
+    setHintRung(0);
+    setTurns(makeWelcome(concept));
+    if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+    undoTimerRef.current = setTimeout(() => setUndoSnapshot(null), 6000);
+  };
+
+  const handleUndoClear = () => {
+    if (!undoSnapshot) return;
+    setTurns(undoSnapshot);
+    setUndoSnapshot(null);
+    if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+  };
+
   const toggleBackground = (bg: string) => {
     const has = state.profile.domainBackgrounds.includes(bg);
     updateProfile({
@@ -118,46 +190,67 @@ export function NandiniDrawer({
     });
   };
 
+  const curiosity = getCuriosityPromptForConcept(concept);
+  const isRail = variant === 'rail';
+
   return (
     <>
-      <div className="sn-drawer-backdrop" onClick={onClose} aria-hidden="true" />
-      <aside className="sn-nandini-drawer" aria-label={TUTOR_IDENTITY.name}>
+      {!isRail && <div className="sn-drawer-backdrop" onClick={onClose} aria-hidden="true" />}
+      <aside
+        className={isRail ? 'sn-nandini-rail' : 'sn-nandini-drawer'}
+        aria-label={TUTOR_IDENTITY.name}
+      >
         <div className="sn-drawer-head">
-          <div>
+          <div style={{ minWidth: 0 }}>
             <div className="sn-drawer-name">{TUTOR_IDENTITY.name}</div>
             <div className="sn-drawer-context">
               {failedTestNames.length > 0
-                ? `Observing failing check: ${failedTestNames[0]}`
-                : `Observing: ${activeWidgetSummary.slice(0, 78)}`}
+                ? `Watching failing check: ${failedTestNames[0]}`
+                : activeWidgetSummary.slice(0, 74)}
             </div>
           </div>
-          <div style={{ display: 'flex', gap: 4 }}>
+          <div className="sn-drawer-head-actions">
+            {turns.length > 1 && (
+              <button
+                type="button"
+                className="sn-btn-ghost sn-btn-xs"
+                onClick={handleNewChat}
+                title="Start a fresh thread"
+              >
+                New chat
+              </button>
+            )}
             <button
               type="button"
-              className="sn-btn-ghost"
+              className="sn-btn-ghost sn-btn-xs"
               onClick={() => setShowPrefs((v) => !v)}
               aria-expanded={showPrefs}
             >
               Pace
             </button>
-            <button type="button" className="sn-btn-ghost" onClick={onClose} aria-label="Close Nandini">
-              Close
+            <button
+              type="button"
+              className="sn-btn-ghost sn-btn-xs"
+              onClick={onClose}
+              aria-label="Close Nandini"
+              title="Close Nandini"
+            >
+              ×
             </button>
           </div>
         </div>
 
+        {undoSnapshot && (
+          <div className="sn-undo-bar" role="status">
+            <span>Thread cleared.</span>
+            <button type="button" className="sn-undo-btn" onClick={handleUndoClear}>
+              Undo
+            </button>
+          </div>
+        )}
+
         {showPrefs && (
-          <div
-            style={{
-              padding: '12px 20px',
-              borderBottom: '1px solid var(--glass-hairline)',
-              background: 'var(--bg-subtle)',
-              fontSize: 13,
-              display: 'flex',
-              flexDirection: 'column',
-              gap: 10,
-            }}
-          >
+          <div className="sn-nandini-prefs">
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
               <span className="sn-metric-label">Guidance Style</span>
               <div className="sn-depth-segmented">
@@ -197,7 +290,7 @@ export function NandiniDrawer({
           </div>
         )}
 
-        <div className="sn-drawer-body">
+        <div className="sn-drawer-body" ref={scrollRef}>
           {turns.map((t) => (
             <div
               key={t.id}
@@ -206,15 +299,7 @@ export function NandiniDrawer({
               {t.detourTitle && <div className="sn-detour-banner">{t.detourTitle} · 1-Click Return</div>}
               <div>{t.text}</div>
               {t.transferPrompt && (
-                <div
-                  style={{
-                    marginTop: 10,
-                    paddingTop: 10,
-                    borderTop: '1px solid var(--glass-hairline)',
-                    fontSize: 13.5,
-                    color: 'var(--ink-heading)',
-                  }}
-                >
+                <div className="sn-transfer-followup">
                   <strong>Verify transfer:</strong> {t.transferPrompt}
                 </div>
               )}
@@ -229,12 +314,8 @@ export function NandiniDrawer({
           <button type="button" className="sn-chip-btn" onClick={() => sendPrompt('Quiz me blind on this concept')}>
             Quiz me blind
           </button>
-          <button
-            type="button"
-            className="sn-chip-btn"
-            onClick={() => sendPrompt('Why does cosine ignore magnitude?')}
-          >
-            Curiosity detour
+          <button type="button" className="sn-chip-btn" onClick={() => sendPrompt(curiosity.prompt)}>
+            {curiosity.label}
           </button>
         </div>
 
@@ -249,7 +330,7 @@ export function NandiniDrawer({
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={`Ask ${TUTOR_IDENTITY.name}...`}
+            placeholder={`Ask ${TUTOR_IDENTITY.name}…`}
             aria-label={`Ask ${TUTOR_IDENTITY.name}`}
           />
           <button type="submit" className="sn-btn-primary">

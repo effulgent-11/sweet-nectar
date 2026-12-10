@@ -3,7 +3,14 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { computeLearningPath } from '@nectar/kernel';
-import { AI_ENGINEERING_COURSE, LIVE_COURSES, PYTHON_COURSE, UPCOMING_TRACKS } from '@/lib/courses';
+import {
+  AI_ENGINEERING_COURSE,
+  AI_ENGINEERING_CURRICULUM_10,
+  AI_ENGINEERING_MODULE_03,
+  LIVE_COURSES,
+  PYTHON_COURSE,
+  UPCOMING_TRACKS,
+} from '@/lib/courses';
 import { useLearner } from '@/lib/learner-store';
 import { AppShell } from '@/components/AppShell';
 import { NandiniDrawer } from '@/components/NandiniDrawer';
@@ -33,107 +40,96 @@ export default function HomePage() {
     ? AI_ENGINEERING_COURSE.concepts.find((c) => c.id === dueConceptId)
     : undefined;
 
-  const totalConcepts = AI_ENGINEERING_COURSE.concepts.length;
-  const masteredCount = aiPath.skippedMasteredIds.length;
-  const progressPct = Math.round((masteredCount / Math.max(1, totalConcepts)) * 100);
+  const emblemSrc =
+    state.theme === 'midnight' ? '/brand/hummingbird-dark.webp' : '/brand/hummingbird-light.webp';
 
   const handleUniversalSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = studyQuery.trim();
     if (!trimmed) return;
     if (/python|default|mutab|heap|list/i.test(trimmed)) {
-      setCompilerNotice('Ready to study now: open Python First Principles below.');
-    } else if (/rag|cosine|embed|rrf|bm25|eval|ai|llm|retrieval/i.test(trimmed)) {
-      setCompilerNotice('Ready to study now: open AI Engineering · Module 1 below.');
+      setCompilerNotice('Ready now: jump straight into Python First Principles below.');
+    } else if (/rag|cosine|embed|rrf|bm25|eval/i.test(trimmed)) {
+      setCompilerNotice('Ready now: open AI Engineering · Module 03 (Memory & Retrieval) in Curriculum.');
+    } else if (/ai|llm|token|prompt|agent|temperature|model/i.test(trimmed)) {
+      setCompilerNotice('Ready now: start AI Engineering · Module 01 below.');
     } else {
       setCompilerNotice(
-        `Study path preview queued for "${trimmed}" — automatic course generation from topics, PDFs, links, and repos lands next.`
+        `Drafting interactive path for "${trimmed}" — paste any topic, paper, link, or notes; automated course synthesis lands next.`
       );
     }
   };
 
   return (
-    <AppShell onOpenNandini={() => setNandiniOpen(true)}>
-      <div className="sn-page">
-        <section className="sn-hero" aria-label="Study workspace overview">
-          <div>
-            <h1>
-              Understand deeply.
-              <br />
-              <em style={{ fontStyle: 'italic', color: 'var(--accent-primary)' }}>Remember what matters.</em>
-            </h1>
-            <p className="sn-hero-lead">
-              A quiet space to master complex subjects—pairing clear, book-grade writing with
-              touchable visual models, real coding labs, spaced recall, and personal guidance from
-              Nandini.
-            </p>
-
-            <form className="sn-universal-bar" onSubmit={handleUniversalSubmit}>
-              <input
-                type="text"
-                value={studyQuery}
-                onChange={(e) => setStudyQuery(e.target.value)}
-                placeholder="What would you like to understand today? Topic, PDF, link, or repo..."
-                aria-label="Study topic input"
-              />
-              <button type="submit" className="sn-btn-primary">
-                Explore
-              </button>
-            </form>
-            {compilerNotice && <p className="sn-universal-note">{compilerNotice}</p>}
+    <AppShell nandiniOpen={nandiniOpen} onOpenNandini={() => setNandiniOpen((v) => !v)}>
+      <div className="sn-home-page">
+        <section className="sn-home-hero" aria-label="Sweet Nectar overview">
+          <div className="sn-home-brand-mark">
+            <img src={emblemSrc} alt="" width={40} height={40} className="sn-home-emblem" />
+            <span className="sn-eyebrow" style={{ marginBottom: 0 }}>
+              Sweet Nectar
+            </span>
           </div>
 
-          <div className="sn-glass-panel sn-resume-card">
-            <span className="sn-resume-meta">Continue</span>
-            <h2 style={{ fontSize: 27 }}>{activeLesson.title}</h2>
-            <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ink-secondary)' }}>
-              AI Engineering · {activeLesson.estimatedMinutes} min session
+          <h1 className="sn-home-title">Learn complex systems from first principles.</h1>
+          <p className="sn-home-lead">
+            Lucid, book-grade writing paired with interactive visual instruments, deterministic Python
+            labs, spaced recall, and one-on-one guidance from Nandini.
+          </p>
+
+          <form className="sn-universal-bar" onSubmit={handleUniversalSubmit}>
+            <input
+              type="text"
+              value={studyQuery}
+              onChange={(e) => setStudyQuery(e.target.value)}
+              placeholder="Paste a topic, paper, link, or notes to start a course…"
+              aria-label="Study topic or material"
+            />
+            <button type="submit" className="sn-btn-primary">
+              Start
+            </button>
+          </form>
+          {compilerNotice && <p className="sn-universal-note">{compilerNotice}</p>}
+        </section>
+
+        <section className="sn-continue-strip" aria-label="Resume studying">
+          <div>
+            <span className="sn-resume-meta">Continue Studying</span>
+            <h2 className="sn-continue-title">{activeLesson.title}</h2>
+            <p className="sn-continue-sub">
+              {activeCourse.id === PYTHON_COURSE.id
+                ? 'Python First Principles · Module 01'
+                : activeCourse.id === AI_ENGINEERING_MODULE_03.id
+                  ? 'AI Engineering · Module 03 (Memory & Retrieval)'
+                  : 'AI Engineering · Module 01 (The Big Picture & How LLMs Actually Work)'}{' '}
+              · {activeLesson.estimatedMinutes} min
             </p>
-            <div>
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  fontSize: 12.5,
-                  color: 'var(--ink-secondary)',
-                  marginBottom: 6,
-                }}
-              >
-                <span>Module 1 Progress</span>
-                <span className="sn-mono">
-                  {masteredCount}/{totalConcepts} concepts · {progressPct}%
-                </span>
-              </div>
-              <div className="sn-progress-track">
-                <div className="sn-progress-fill" style={{ width: `${Math.max(14, progressPct)}%` }} />
-              </div>
-            </div>
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
-              <Link
-                href={`/learn/${activeCourse.id}/${activeLesson.id}`}
-                id="continue-studying-link"
-                className="sn-btn-primary"
-              >
-                Resume Lesson →
-              </Link>
-              <Link href="/map" className="sn-btn-secondary">
-                Study Map
-              </Link>
-            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <Link
+              href={`/learn/${activeCourse.id}/${activeLesson.id}`}
+              id="continue-studying-link"
+              className="sn-btn-primary"
+            >
+              Resume Lesson →
+            </Link>
+            <Link href="/curriculum" className="sn-btn-secondary">
+              Curriculum
+            </Link>
           </div>
         </section>
 
         {dueConceptObj && !warmupDone && (
-          <section className="sn-glass-panel sn-warmup-card" aria-label="Quick recall check">
-            <div style={{ maxWidth: '60ch' }}>
+          <section className="sn-warmup-card" aria-label="Quick recall check">
+            <div style={{ maxWidth: '62ch' }}>
               <span className="sn-prediction-kicker" style={{ marginBottom: 4 }}>
                 Quick Recall · 2 min
               </span>
-              <span style={{ color: 'var(--ink-heading)', fontSize: 15.5, fontWeight: 500 }}>
+              <span style={{ color: 'var(--ink-heading)', fontSize: 15, fontWeight: 600 }}>
                 {dueConceptObj.title} is ready for a fresh check before memory fades.
               </span>
               {warmupOpen && dueConceptObj.reviewSeeds[0] && (
-                <div style={{ marginTop: 12, fontSize: 15, color: 'var(--ink-primary)' }}>
+                <div style={{ marginTop: 12, fontSize: 14.5, color: 'var(--ink-primary)' }}>
                   <p style={{ margin: '0 0 12px' }}>{dueConceptObj.reviewSeeds[0].scenario}</p>
                   <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                     <button
@@ -150,7 +146,7 @@ export default function HomePage() {
                       href={`/learn/${AI_ENGINEERING_COURSE.id}/${AI_ENGINEERING_COURSE.lessons[0]!.id}`}
                       className="sn-btn-secondary"
                     >
-                      Revisit Model
+                      Revisit Lesson
                     </Link>
                   </div>
                 </div>
@@ -158,111 +154,76 @@ export default function HomePage() {
             </div>
             {!warmupOpen && (
               <button type="button" className="sn-btn-secondary" onClick={() => setWarmupOpen(true)}>
-                Test Recall
+                Check Recall
               </button>
             )}
           </section>
         )}
 
         <div className="sn-section-header">
-          <h2>AI Engineering</h2>
-          <span className="sn-section-subtitle">
-            3 interactive lessons · Visual models · Live Python labs
-          </span>
+          <h2>Courses</h2>
+          <span className="sn-section-subtitle">Ground-up curricula · Zero passive videos</span>
         </div>
 
-        <section className="sn-glass-panel sn-featured-course" aria-label="AI Engineering Module 1">
-          <div className="sn-featured-top">
-            <div style={{ maxWidth: '60ch' }}>
-              <span className="sn-metric-label" style={{ color: 'var(--accent-primary)', marginBottom: 6 }}>
-                Module 1 · Ready to Study
-              </span>
-              <h3 style={{ fontFamily: 'var(--font-display), Georgia, serif', fontSize: 29, fontWeight: 400 }}>
-                Semantic Geometry, Retrieval Integrity &amp; Production Evals
-              </h3>
-              <p style={{ margin: '8px 0 0', fontSize: 15, color: 'var(--ink-secondary)' }}>
-                See why high cosine similarity still returns inverted answers, compare dense and
-                keyword retrieval interactively, and build a real Recall@k and MRR evaluation suite.
+        <div className="sn-courses-grid">
+          <article className="sn-course-card is-featured">
+            <div>
+              <div className="sn-course-card-top">
+                <span className="sn-badge-live">Live · Modules 01 &amp; 03</span>
+                <span className="sn-metric-label sn-mono">
+                  {AI_ENGINEERING_CURRICULUM_10.length} modules · 30 lessons
+                </span>
+              </div>
+              <h3 className="sn-course-title">AI Engineering</h3>
+              <p className="sn-course-desc">
+                Start from the 5-layer AI application map, next-token prediction, BPE tokenization,
+                and context attention—then build hybrid RAG, evals, MCP tools, agents, and security.
               </p>
             </div>
-            <Link
-              href={`/learn/${AI_ENGINEERING_COURSE.id}/${AI_ENGINEERING_COURSE.lessons[0]!.id}`}
-              className="sn-btn-primary"
-            >
-              Start Module →
-            </Link>
-          </div>
+            <div className="sn-course-foot">
+              <Link
+                href={`/learn/${AI_ENGINEERING_COURSE.id}/${AI_ENGINEERING_COURSE.lessons[0]!.id}`}
+                className="sn-btn-primary"
+              >
+                Start Lesson 1.1 →
+              </Link>
+              <Link href="/curriculum" className="sn-btn-ghost">
+                All 10 Modules
+              </Link>
+            </div>
+          </article>
 
-          <div className="sn-lesson-strip">
-            {AI_ENGINEERING_COURSE.lessons.map((lesson, idx) => {
-              const m = state.mastery[lesson.coreConceptId];
-              const pct = Math.round((m?.pMastery ?? 0.2) * 100);
-              return (
-                <Link
-                  key={lesson.id}
-                  href={`/learn/${AI_ENGINEERING_COURSE.id}/${lesson.id}`}
-                  className="sn-lesson-card"
-                >
-                  <div>
-                    <div className="sn-lesson-num sn-mono">0{idx + 1}</div>
-                    <div className="sn-lesson-card-title" style={{ marginTop: 6 }}>
-                      {lesson.title}
-                    </div>
-                  </div>
-                  <div className="sn-lesson-card-foot">
-                    <span>{lesson.estimatedMinutes} min · Python Lab</span>
-                    <span className="sn-mono">{pct}%</span>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-
-        <div className="sn-section-header">
-          <h2>More Subjects</h2>
-          <span className="sn-section-subtitle">Languages &amp; core systems</span>
-        </div>
-
-        <div className="sn-track-grid">
-          <article className="sn-glass-panel sn-track-card">
+          <article className="sn-course-card">
             <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
-                <span className="sn-badge-live">Available Now</span>
+              <div className="sn-course-card-top">
+                <span className="sn-badge-live">Live · Module 01</span>
                 <span className="sn-metric-label">Programming Language</span>
               </div>
-              <h3 style={{ fontFamily: 'var(--font-display), Georgia, serif', fontSize: 25, fontWeight: 400 }}>
-                Python First Principles
-              </h3>
-              <p style={{ margin: '8px 0 0', fontSize: 14.5, color: 'var(--ink-secondary)' }}>
-                Step directly through Python stack frames and heap bindings, fix subtle mutability
-                traps, and map concepts cleanly from languages you already know.
+              <h3 className="sn-course-title">Python First Principles</h3>
+              <p className="sn-course-desc">
+                Step directly through Python stack frames and heap bindings, repair subtle mutability
+                traps, and map idioms cleanly from languages you already know.
               </p>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-              <span className="sn-metric-label">Lesson 1 · Stack &amp; Heap Tracer</span>
+            <div className="sn-course-foot">
               <Link
                 href={`/learn/${PYTHON_COURSE.id}/${PYTHON_COURSE.lessons[0]!.id}`}
                 className="sn-btn-secondary"
               >
-                Open Lesson →
+                Open Lesson 1.1 →
               </Link>
             </div>
           </article>
 
           {UPCOMING_TRACKS.map((track) => (
-            <article key={track.id} className="sn-surface-card sn-track-card">
+            <article key={track.id} className="sn-course-card is-planned">
               <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                <div className="sn-course-card-top">
                   <span className="sn-badge-queued">Next Up</span>
-                  <span className="sn-metric-label">{track.domain}</span>
+                  <span className="sn-metric-label">{track.modulesMeta}</span>
                 </div>
-                <h3 style={{ fontFamily: 'var(--font-display), Georgia, serif', fontSize: 25, fontWeight: 400 }}>
-                  {track.title}
-                </h3>
-                <p style={{ margin: '8px 0 0', fontSize: 14.5, color: 'var(--ink-secondary)' }}>
-                  {track.summary}
-                </p>
+                <h3 className="sn-course-title">{track.title}</h3>
+                <p className="sn-course-desc">{track.summary}</p>
               </div>
               <span className="sn-metric-label">{track.firstModule}</span>
             </article>
@@ -271,10 +232,11 @@ export default function HomePage() {
       </div>
 
       <NandiniDrawer
+        variant="drawer"
         open={nandiniOpen}
         onClose={() => setNandiniOpen(false)}
         concept={activeConcept}
-        activeWidgetSummary="Library · Choosing next study focus"
+        activeWidgetSummary="Sweet Nectar Home · Choosing study focus"
         failedTestNames={[]}
       />
     </AppShell>

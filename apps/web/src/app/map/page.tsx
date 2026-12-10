@@ -3,77 +3,109 @@
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { computeLearningPath } from '@nectar/kernel';
-import type { LearnerProfile } from '@nectar/schema';
-import { AI_ENGINEERING_COURSE, PYTHON_COURSE } from '@/lib/courses';
+import {
+  AI_ENGINEERING_COURSE,
+  AI_ENGINEERING_CURRICULUM_10,
+  AI_ENGINEERING_MODULE_03,
+  PYTHON_COURSE,
+} from '@/lib/courses';
 import { useLearner } from '@/lib/learner-store';
 import { AppShell } from '@/components/AppShell';
 import { NandiniDrawer } from '@/components/NandiniDrawer';
-
-const GOALS: { id: LearnerProfile['activeGoal']; label: string; note: string }[] = [
-  { id: 'deep_mastery', label: 'Deep Understanding', note: 'Full sequence from first-principles intuition through live engineering labs.' },
-  { id: 'career_build', label: 'Build for Production', note: 'Focuses on applied patterns, failure modes, and clean code execution.' },
-  { id: 'interview_or_exam_sprint', label: 'Interview Prep', note: 'Surfaces high-frequency traps, trade-offs, and blind recall checks.' },
-  { id: 'quick_reference', label: 'Quick Review', note: 'Jump straight to core visual models and crisp invariants.' },
-];
 
 interface GraphNodeDef {
   id: string;
   courseId: string;
   lessonId: string;
   shortTitle: string;
-  track: string;
+  code: string;
   x: number;
   y: number;
 }
 
-const GRAPH_NODES: GraphNodeDef[] = [
+const AI_GRAPH_NODES: GraphNodeDef[] = [
+  {
+    id: 'ai-system-next-token-prediction',
+    courseId: AI_ENGINEERING_COURSE.id,
+    lessonId: 'l1-ai-system-and-prediction',
+    shortTitle: '5-Layer System & Prediction',
+    code: '1.1',
+    x: 118,
+    y: 96,
+  },
+  {
+    id: 'subword-tokenization-budget',
+    courseId: AI_ENGINEERING_COURSE.id,
+    lessonId: 'l2-tokens-and-subwords',
+    shortTitle: 'Tokens & Subwords',
+    code: '1.2',
+    x: 340,
+    y: 96,
+  },
+  {
+    id: 'model-training-and-attention-window',
+    courseId: AI_ENGINEERING_COURSE.id,
+    lessonId: 'l3-training-and-attention-window',
+    shortTitle: 'Training & Attention',
+    code: '1.3',
+    x: 562,
+    y: 96,
+  },
   {
     id: 'cosine-boundary-integrity',
-    courseId: AI_ENGINEERING_COURSE.id,
+    courseId: AI_ENGINEERING_MODULE_03.id,
     lessonId: 'l1-semantic-geometry',
     shortTitle: 'Cosine & Boundaries',
-    track: 'AI Engineering · 1.1',
+    code: '3.1',
     x: 118,
-    y: 120,
+    y: 248,
   },
   {
     id: 'hybrid-retrieval-rrf',
-    courseId: AI_ENGINEERING_COURSE.id,
+    courseId: AI_ENGINEERING_MODULE_03.id,
     lessonId: 'l2-hybrid-rrf',
     shortTitle: 'Hybrid Search & RRF',
-    track: 'AI Engineering · 1.2',
+    code: '3.2',
     x: 340,
-    y: 120,
+    y: 248,
   },
   {
     id: 'retrieval-eval-harness',
-    courseId: AI_ENGINEERING_COURSE.id,
+    courseId: AI_ENGINEERING_MODULE_03.id,
     lessonId: 'l3-retrieval-evals',
     shortTitle: 'Retrieval Evals',
-    track: 'AI Engineering · 1.3',
+    code: '3.3',
     x: 562,
-    y: 120,
+    y: 248,
   },
+];
+
+const AI_GRAPH_EDGES = [
+  { from: 'ai-system-next-token-prediction', to: 'subword-tokenization-budget' },
+  { from: 'subword-tokenization-budget', to: 'model-training-and-attention-window' },
+  { from: 'model-training-and-attention-window', to: 'cosine-boundary-integrity' },
+  { from: 'cosine-boundary-integrity', to: 'hybrid-retrieval-rrf' },
+  { from: 'hybrid-retrieval-rrf', to: 'retrieval-eval-harness' },
+];
+
+const PYTHON_GRAPH_NODES: GraphNodeDef[] = [
   {
     id: 'python-mutable-defaults',
     courseId: PYTHON_COURSE.id,
     lessonId: 'l1-python-mutable-defaults',
-    shortTitle: 'Python Object Model',
-    track: 'Python · 1.1',
-    x: 230,
-    y: 266,
+    shortTitle: 'Stack, Heap & Mutable Defaults',
+    code: '1.1',
+    x: 340,
+    y: 168,
   },
 ];
 
-const GRAPH_EDGES: { from: string; to: string; kind: 'prereq' | 'bridge' }[] = [
-  { from: 'cosine-boundary-integrity', to: 'hybrid-retrieval-rrf', kind: 'prereq' },
-  { from: 'hybrid-retrieval-rrf', to: 'retrieval-eval-harness', kind: 'prereq' },
-  { from: 'cosine-boundary-integrity', to: 'python-mutable-defaults', kind: 'bridge' },
-];
-
-export default function StudyMapPage() {
-  const { state, updateProfile } = useLearner();
-  const [selectedId, setSelectedId] = useState<string>('cosine-boundary-integrity');
+export default function CurriculumAndMapPage() {
+  const { state } = useLearner();
+  const [courseTab, setCourseTab] = useState<'ai' | 'python'>('ai');
+  const [viewMode, setViewMode] = useState<'curriculum' | 'map'>('curriculum');
+  const [expandedMods, setExpandedMods] = useState<Record<string, boolean>>({ '01': true, '03': true });
+  const [selectedId, setSelectedId] = useState<string>('ai-system-next-token-prediction');
   const [nandiniOpen, setNandiniOpen] = useState(false);
 
   const aiRec = useMemo(
@@ -81,240 +113,364 @@ export default function StudyMapPage() {
     [state.profile, state.mastery]
   );
 
-  const allConcepts = useMemo(
-    () => [...AI_ENGINEERING_COURSE.concepts, ...PYTHON_COURSE.concepts],
-    []
+  const activeNodes = courseTab === 'ai' ? AI_GRAPH_NODES : PYTHON_GRAPH_NODES;
+  const activeEdges = courseTab === 'ai' ? AI_GRAPH_EDGES : [];
+  const activeConcepts = useMemo(
+    () =>
+      courseTab === 'ai'
+        ? [...AI_ENGINEERING_COURSE.concepts, ...AI_ENGINEERING_MODULE_03.concepts]
+        : [...PYTHON_COURSE.concepts],
+    [courseTab]
   );
 
-  const selectedNode = GRAPH_NODES.find((n) => n.id === selectedId) ?? GRAPH_NODES[0]!;
-  const selectedConcept = allConcepts.find((c) => c.id === selectedNode.id) ?? allConcepts[0]!;
+  const selectedNode = activeNodes.find((n) => n.id === selectedId) ?? activeNodes[0]!;
+  const selectedConcept = activeConcepts.find((c) => c.id === selectedNode.id) ?? activeConcepts[0]!;
   const selectedMastery = state.mastery[selectedNode.id];
   const selectedPct = Math.round((selectedMastery?.pMastery ?? 0.2) * 100);
-  const activeGoalMeta = GOALS.find((g) => g.id === state.profile.activeGoal) ?? GOALS[0]!;
+  const nodeById = new Map(activeNodes.map((n) => [n.id, n]));
 
-  const nodeById = new Map(GRAPH_NODES.map((n) => [n.id, n]));
+  const toggleMod = (num: string) => {
+    setExpandedMods((prev) => ({ ...prev, [num]: !prev[num] }));
+  };
 
   return (
-    <AppShell onOpenNandini={() => setNandiniOpen(true)}>
+    <AppShell nandiniOpen={nandiniOpen} onOpenNandini={() => setNandiniOpen((v) => !v)}>
       <div className="sn-page">
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'flex-end',
-            justifyContent: 'space-between',
-            gap: 20,
-          }}
-        >
+        <div className="sn-curriculum-head">
           <div>
-            <h1>Study Map</h1>
-            <p className="sn-hero-lead" style={{ margin: '10px 0 0' }}>
-              Click any concept to inspect what it depends on, where learners commonly stumble, and
-              how strongly it is anchored in memory.
+            <span className="sn-eyebrow">
+              {courseTab === 'ai' ? 'AI Engineering · 10 Modules · 30 Lessons' : 'Python First Principles · Module 01'}
+            </span>
+            <h1>{courseTab === 'ai' ? 'AI Engineering' : 'Python First Principles'}</h1>
+            <p className="sn-home-lead" style={{ margin: '10px 0 0', textAlign: 'left' }}>
+              {courseTab === 'ai'
+                ? 'Every module builds cleanly on the last—starting from the 5-layer system map and next-token mechanics before diving into retrieval, evals, tools, agents, and production security.'
+                : 'Isolated Python curriculum focused on runtime mental models: stack frames, heap references, and safe idiomatic patterns.'}
             </p>
           </div>
-          <div className="sn-visual-presets" role="group" aria-label="Study goal">
-            {GOALS.map((g) => (
+
+          <div className="sn-curriculum-controls">
+            <div className="sn-depth-segmented" role="group" aria-label="Select course">
               <button
-                key={g.id}
                 type="button"
-                className={`sn-chip-btn ${state.profile.activeGoal === g.id ? 'is-active' : ''}`}
-                onClick={() => updateProfile({ activeGoal: g.id })}
+                className={`sn-depth-btn ${courseTab === 'ai' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setCourseTab('ai');
+                  setSelectedId('ai-system-next-token-prediction');
+                }}
               >
-                {g.label}
+                AI Engineering
               </button>
-            ))}
+              <button
+                type="button"
+                className={`sn-depth-btn ${courseTab === 'python' ? 'is-active' : ''}`}
+                onClick={() => {
+                  setCourseTab('python');
+                  setSelectedId('python-mutable-defaults');
+                }}
+              >
+                Python
+              </button>
+            </div>
+
+            <div className="sn-depth-segmented" role="group" aria-label="Curriculum view mode">
+              <button
+                type="button"
+                id="view-curriculum-btn"
+                className={`sn-depth-btn ${viewMode === 'curriculum' ? 'is-active' : ''}`}
+                onClick={() => setViewMode('curriculum')}
+              >
+                Curriculum
+              </button>
+              <button
+                type="button"
+                id="view-concept-map-btn"
+                className={`sn-depth-btn ${viewMode === 'map' ? 'is-active' : ''}`}
+                onClick={() => setViewMode('map')}
+              >
+                Concept Map
+              </button>
+            </div>
           </div>
         </div>
 
-        <div className="sn-study-map-layout">
-          <section className="sn-glass-panel sn-graph-stage" aria-label="Interactive concept graph">
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                marginBottom: 12,
-              }}
-            >
-              <span className="sn-metric-label">{activeGoalMeta.note}</span>
-              <span className="sn-metric-label sn-mono">4 connected concepts</span>
-            </div>
-
-            <div className="sn-svg-stage" style={{ padding: 18 }}>
-              <svg viewBox="0 0 680 340" className="sn-graph-svg" role="img" aria-label="Concept dependency graph">
-                {/* Quiet track band labels */}
-                <text x="24" y="42" fontSize="12" fontWeight="600" fill="var(--ink-secondary)">
-                  AI ENGINEERING · MODULE 1
-                </text>
-                <text x="24" y="210" fontSize="12" fontWeight="600" fill="var(--ink-secondary)">
-                  CONNECTED LANGUAGE TRACK · PYTHON
-                </text>
-
-                {/* Smooth Bezier prerequisite & bridge paths */}
-                {GRAPH_EDGES.map((edge) => {
-                  const a = nodeById.get(edge.from);
-                  const b = nodeById.get(edge.to);
-                  if (!a || !b) return null;
-                  const midX = (a.x + b.x) / 2;
-                  const pathD =
-                    edge.kind === 'prereq'
-                      ? `M ${a.x + 36} ${a.y} C ${midX} ${a.y}, ${midX} ${b.y}, ${b.x - 36} ${b.y}`
-                      : `M ${a.x} ${a.y + 36} C ${a.x} ${b.y - 40}, ${b.x - 40} ${b.y}, ${b.x - 36} ${b.y}`;
-                  return (
-                    <path
-                      key={`${edge.from}-${edge.to}`}
-                      d={pathD}
-                      fill="none"
-                      stroke={edge.kind === 'prereq' ? 'var(--accent-primary)' : 'var(--glass-strong)'}
-                      strokeWidth={edge.kind === 'prereq' ? 2 : 1.5}
-                      strokeOpacity={edge.kind === 'prereq' ? 0.55 : 0.7}
-                    />
-                  );
-                })}
-
-                {/* Interactive Concept Nodes with Radial Progress Rings */}
-                {GRAPH_NODES.map((node) => {
-                  const m = state.mastery[node.id];
-                  const pct = Math.round((m?.pMastery ?? 0.2) * 100);
-                  const isSelected = node.id === selectedNode.id;
-                  const isDue = aiRec.dueForReviewIds.includes(node.id);
-                  const r = 28;
-                  const circ = 2 * Math.PI * r;
-                  const dashOffset = circ * (1 - pct / 100);
-
-                  return (
-                    <g
-                      key={node.id}
-                      style={{ cursor: 'pointer' }}
-                      onClick={() => setSelectedId(node.id)}
+        {viewMode === 'curriculum' ? (
+          courseTab === 'ai' ? (
+            <div className="sn-module-stack">
+              {AI_ENGINEERING_CURRICULUM_10.map((mod) => {
+                const open = !!expandedMods[mod.num];
+                return (
+                  <section key={mod.num} className="sn-module-card">
+                    <button
+                      type="button"
+                      className="sn-module-card-head"
+                      aria-expanded={open}
+                      onClick={() => toggleMod(mod.num)}
                     >
-                      {isSelected && (
+                      <div className="sn-module-card-left">
+                        <span className="sn-module-num sn-mono">Module {mod.num}</span>
+                        <h2 className="sn-module-card-title">{mod.title}</h2>
+                      </div>
+                      <div className="sn-module-card-right">
+                        <span className={mod.status === 'live' ? 'sn-badge-live' : 'sn-badge-queued'}>
+                          {mod.status === 'live' ? 'Live' : 'Planned'}
+                        </span>
+                        <span className="sn-acc-caret" aria-hidden="true">
+                          {open ? '▾' : '▸'}
+                        </span>
+                      </div>
+                    </button>
+
+                    {open && (
+                      <div className="sn-module-card-body">
+                        <div className="sn-module-rationale">
+                          <div>
+                            <span className="sn-metric-label">Why this comes here</span>
+                            <p>{mod.why}</p>
+                          </div>
+                          <div>
+                            <span className="sn-metric-label">What you can build after</span>
+                            <p>{mod.outcome}</p>
+                          </div>
+                        </div>
+
+                        <ol className="sn-module-lesson-rows">
+                          {mod.lessons.map((item) => {
+                            const m = item.conceptId ? state.mastery[item.conceptId] : undefined;
+                            const pct = Math.round((m?.pMastery ?? 0.2) * 100);
+                            if (item.courseId && item.lessonId) {
+                              return (
+                                <li key={item.code}>
+                                  <Link
+                                    href={`/learn/${item.courseId}/${item.lessonId}`}
+                                    className="sn-module-lesson-link"
+                                  >
+                                    <span className="sn-mono sn-lesson-code">{item.code}</span>
+                                    <span className="sn-lesson-link-title">{item.title}</span>
+                                    <span className="sn-lesson-link-meta sn-mono">
+                                      {item.minutes} min · {pct}%
+                                    </span>
+                                  </Link>
+                                </li>
+                              );
+                            }
+                            return (
+                              <li key={item.code} className="sn-module-lesson-link is-planned">
+                                <span className="sn-mono sn-lesson-code">{item.code}</span>
+                                <span className="sn-lesson-link-title">{item.title}</span>
+                                <span className="sn-lesson-link-meta sn-mono">{item.minutes} min</span>
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      </div>
+                    )}
+                  </section>
+                );
+              })}
+            </div>
+          ) : (
+            <div className="sn-module-stack">
+              <section className="sn-module-card">
+                <div className="sn-module-card-head" style={{ cursor: 'default' }}>
+                  <div className="sn-module-card-left">
+                    <span className="sn-module-num sn-mono">Module 01</span>
+                    <h2 className="sn-module-card-title">Object Model, Stack/Heap &amp; Mutability Traps</h2>
+                  </div>
+                  <span className="sn-badge-live">Live</span>
+                </div>
+                <div className="sn-module-card-body">
+                  <ol className="sn-module-lesson-rows">
+                    {PYTHON_COURSE.lessons.map((l, idx) => (
+                      <li key={l.id}>
+                        <Link
+                          href={`/learn/${PYTHON_COURSE.id}/${l.id}`}
+                          className="sn-module-lesson-link"
+                        >
+                          <span className="sn-mono sn-lesson-code">1.{idx + 1}</span>
+                          <span className="sn-lesson-link-title">{l.title}</span>
+                          <span className="sn-lesson-link-meta sn-mono">{l.estimatedMinutes} min</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </section>
+            </div>
+          )
+        ) : (
+          <div className="sn-study-map-layout">
+            <section className="sn-surface-card sn-graph-stage" aria-label="Course concept dependency graph">
+              <div
+                style={{
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: 12,
+                }}
+              >
+                <span className="sn-metric-label">
+                  {courseTab === 'ai'
+                    ? 'AI Engineering · Live Modules 01 & 03 Dependency Graph'
+                    : 'Python First Principles · Live Module 01 Graph'}
+                </span>
+                <span className="sn-metric-label sn-mono">{activeNodes.length} live concepts</span>
+              </div>
+
+              <div className="sn-svg-stage" style={{ padding: 18 }}>
+                <svg viewBox="0 0 680 340" className="sn-graph-svg" role="img" aria-label="Concept graph">
+                  {courseTab === 'ai' && (
+                    <>
+                      <text x="20" y="34" fontSize="12" fontWeight="600" fill="var(--ink-secondary)">
+                        MODULE 01 · BIG PICTURE &amp; LLM MECHANICS
+                      </text>
+                      <text x="20" y="186" fontSize="12" fontWeight="600" fill="var(--ink-secondary)">
+                        MODULE 03 · MEMORY, RETRIEVAL &amp; EVALS
+                      </text>
+                    </>
+                  )}
+
+                  {activeEdges.map((edge) => {
+                    const a = nodeById.get(edge.from);
+                    const b = nodeById.get(edge.to);
+                    if (!a || !b) return null;
+                    const sameRow = Math.abs(a.y - b.y) < 10;
+                    const pathD = sameRow
+                      ? `M ${a.x + 34} ${a.y} L ${b.x - 34} ${b.y}`
+                      : `M ${a.x} ${a.y + 34} C ${a.x} ${a.y + 84}, ${b.x} ${b.y - 84}, ${b.x} ${b.y - 34}`;
+                    return (
+                      <path
+                        key={`${edge.from}-${edge.to}`}
+                        d={pathD}
+                        fill="none"
+                        stroke="var(--accent-primary)"
+                        strokeWidth={1.8}
+                        strokeOpacity={0.5}
+                      />
+                    );
+                  })}
+
+                  {activeNodes.map((node) => {
+                    const m = state.mastery[node.id];
+                    const pct = Math.round((m?.pMastery ?? 0.2) * 100);
+                    const isSelected = node.id === selectedNode.id;
+                    const isDue = aiRec.dueForReviewIds.includes(node.id);
+                    const r = 26;
+                    const circ = 2 * Math.PI * r;
+                    const dashOffset = circ * (1 - pct / 100);
+
+                    return (
+                      <g key={node.id} style={{ cursor: 'pointer' }} onClick={() => setSelectedId(node.id)}>
+                        {isSelected && (
+                          <circle
+                            cx={node.x}
+                            cy={node.y}
+                            r={34}
+                            fill="var(--accent-soft)"
+                            stroke="var(--accent-primary)"
+                            strokeWidth="1.5"
+                          />
+                        )}
                         <circle
                           cx={node.x}
                           cy={node.y}
-                          r={36}
-                          fill="var(--accent-soft)"
-                          stroke="var(--accent-primary)"
-                          strokeWidth="1.5"
+                          r={r}
+                          fill="var(--bg-surface)"
+                          stroke="var(--glass-hairline)"
+                          strokeWidth="4"
                         />
-                      )}
-                      <circle
-                        cx={node.x}
-                        cy={node.y}
-                        r={r}
-                        fill="var(--bg-surface)"
-                        stroke="var(--glass-hairline)"
-                        strokeWidth="4"
-                      />
-                      <circle
-                        cx={node.x}
-                        cy={node.y}
-                        r={r}
-                        fill="none"
-                        stroke={isDue ? 'var(--accent-spark)' : 'var(--accent-primary)'}
-                        strokeWidth="4"
-                        strokeDasharray={circ}
-                        strokeDashoffset={dashOffset}
-                        strokeLinecap="round"
-                        transform={`rotate(-90 ${node.x} ${node.y})`}
-                      />
-                      <text
-                        x={node.x}
-                        y={node.y + 4}
-                        fontSize="12.5"
-                        fontWeight="600"
-                        fill="var(--ink-heading)"
-                        textAnchor="middle"
-                        className="sn-mono"
-                      >
-                        {pct}%
-                      </text>
-                      <text
-                        x={node.x}
-                        y={node.y + 52}
-                        fontSize="13"
-                        fontWeight={isSelected ? '600' : '500'}
-                        fill="var(--ink-heading)"
-                        textAnchor="middle"
-                      >
-                        {node.shortTitle}
-                      </text>
-                      <text
-                        x={node.x}
-                        y={node.y + 69}
-                        fontSize="12"
-                        fill="var(--ink-secondary)"
-                        textAnchor="middle"
-                      >
-                        {node.track}
-                      </text>
-                    </g>
-                  );
-                })}
-              </svg>
-            </div>
-          </section>
-
-          <aside className="sn-glass-panel sn-inspector-panel" aria-label="Selected concept details">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span className="sn-metric-label" style={{ color: 'var(--accent-primary)' }}>
-                {selectedNode.track}
-              </span>
-              <span className="sn-badge-live">{selectedPct}% Understanding</span>
-            </div>
-
-            <h2 style={{ fontSize: 28 }}>{selectedConcept.title}</h2>
-
-            <div>
-              <div className="sn-outline-heading" style={{ marginBottom: 6 }}>
-                Common Mental Trap
+                        <circle
+                          cx={node.x}
+                          cy={node.y}
+                          r={r}
+                          fill="none"
+                          stroke={isDue ? 'var(--accent-spark)' : 'var(--accent-primary)'}
+                          strokeWidth="4"
+                          strokeDasharray={circ}
+                          strokeDashoffset={dashOffset}
+                          strokeLinecap="round"
+                          transform={`rotate(-90 ${node.x} ${node.y})`}
+                        />
+                        <text
+                          x={node.x}
+                          y={node.y + 4}
+                          fontSize="12"
+                          fontWeight="600"
+                          fill="var(--ink-heading)"
+                          textAnchor="middle"
+                          className="sn-mono"
+                        >
+                          {node.code}
+                        </text>
+                        <text
+                          x={node.x}
+                          y={node.y + 48}
+                          fontSize="12.5"
+                          fontWeight={isSelected ? '600' : '500'}
+                          fill="var(--ink-heading)"
+                          textAnchor="middle"
+                        >
+                          {node.shortTitle}
+                        </text>
+                      </g>
+                    );
+                  })}
+                </svg>
               </div>
-              <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ink-primary)', lineHeight: 1.62 }}>
-                {selectedConcept.misconceptions[0]?.brokenModel}
-              </p>
-            </div>
+            </section>
 
-            {selectedConcept.crossDomainBridges[0] && (
-              <div
-                style={{
-                  padding: '12px 14px',
-                  borderRadius: 11,
-                  background: 'var(--bg-subtle)',
-                  fontSize: 13.5,
-                  color: 'var(--ink-primary)',
-                  lineHeight: 1.58,
-                }}
-              >
-                <strong style={{ color: 'var(--ink-heading)' }}>Connected idea: </strong>
-                {selectedConcept.crossDomainBridges[0].bridgeNote}
+            <aside className="sn-surface-card sn-inspector-panel" aria-label="Selected concept details">
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <span className="sn-metric-label sn-mono" style={{ color: 'var(--accent-primary)' }}>
+                  Lesson {selectedNode.code}
+                </span>
+                <span className="sn-badge-live">{selectedPct}% Understanding</span>
               </div>
-            )}
 
-            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
-              <Link
-                href={`/learn/${selectedNode.courseId}/${selectedNode.lessonId}`}
-                className="sn-btn-primary"
-              >
-                Open Lesson →
-              </Link>
-              <button
-                type="button"
-                className="sn-btn-secondary"
-                onClick={() => setNandiniOpen(true)}
-              >
-                Quiz with Nandini
-              </button>
-            </div>
-          </aside>
-        </div>
+              <h2 style={{ fontSize: 22 }}>{selectedConcept.title}</h2>
+
+              <div>
+                <div className="sn-outline-heading" style={{ marginBottom: 6 }}>
+                  Common Misconception
+                </div>
+                <p style={{ margin: 0, fontSize: 14.5, color: 'var(--ink-primary)', lineHeight: 1.62 }}>
+                  {selectedConcept.misconceptions[0]?.brokenModel}
+                </p>
+              </div>
+
+              {selectedConcept.crossDomainBridges[0] && (
+                <div className="sn-bridge-callout">
+                  <strong style={{ color: 'var(--ink-heading)' }}>Connected idea: </strong>
+                  {selectedConcept.crossDomainBridges[0].bridgeNote}
+                </div>
+              )}
+
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 4 }}>
+                <Link
+                  href={`/learn/${selectedNode.courseId}/${selectedNode.lessonId}`}
+                  className="sn-btn-primary"
+                >
+                  Open Lesson →
+                </Link>
+                <button
+                  type="button"
+                  className="sn-btn-secondary"
+                  onClick={() => setNandiniOpen(true)}
+                >
+                  Quiz with Nandini
+                </button>
+              </div>
+            </aside>
+          </div>
+        )}
       </div>
 
       <NandiniDrawer
+        variant="drawer"
         open={nandiniOpen}
         onClose={() => setNandiniOpen(false)}
         concept={selectedConcept}
-        activeWidgetSummary={`Study Map · Inspecting ${selectedConcept.title}`}
+        activeWidgetSummary={`Curriculum · Inspecting ${selectedConcept.title}`}
         failedTestNames={[]}
       />
     </AppShell>

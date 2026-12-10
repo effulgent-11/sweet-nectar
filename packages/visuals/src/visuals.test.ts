@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { computeVectorMetrics } from './SemanticVectorExplorer';
 import { rankCorpus } from './EmbeddingNeighborhoodCanvas';
+import { computeSoftmaxProbs } from './AiSystemMapAndStepper';
+import { splitSubwordTokens } from './BpeTokenizerExplorer';
 
 describe('@nectar/visuals — Real Mathematical Computation Proof', () => {
   it('computes exact cosine invariance to vector scaling while Euclidean distance changes', () => {
@@ -21,4 +23,25 @@ describe('@nectar/visuals — Real Mathematical Computation Proof', () => {
     const hybrid = rankCorpus(63, 31, ['err_409', 'idempotency', 'conflict'], 'rrf');
     expect(hybrid[0]?.doc.id).toBe('err_409');
   });
+
+  it('computes stable temperature-scaled softmax and exact greedy argmax at T = 0', () => {
+    const greedy = computeSoftmaxProbs([2.0, 6.2, 1.9], 0.0);
+    expect(greedy).toEqual([0, 1, 0]);
+
+    const lowT = computeSoftmaxProbs([4.0, 2.0, 1.0], 0.5);
+    const highT = computeSoftmaxProbs([4.0, 2.0, 1.0], 2.0);
+    expect(lowT.reduce((a, b) => a + b, 0)).toBeCloseTo(1.0, 6);
+    expect(highT.reduce((a, b) => a + b, 0)).toBeCloseTo(1.0, 6);
+    expect(lowT[0]!).toBeGreaterThan(0.95);
+    expect(highT[0]!).toBeLessThan(0.75);
+  });
+
+  it('splits strawberry into subword tokens str | aw | berry and expands JSON tokens beyond word count', () => {
+    const straw = splitSubwordTokens('strawberry');
+    expect(straw.map((t) => t.piece)).toEqual(['str', 'aw', 'berry']);
+
+    const json = splitSubwordTokens('{"refund_days": 30, "status": "ok"}');
+    expect(json.length).toBeGreaterThan(8);
+  });
 });
+

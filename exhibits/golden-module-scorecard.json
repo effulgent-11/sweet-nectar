@@ -1,31 +1,31 @@
 {
-  "targetId": "phase2-golden-proof-v0.3",
-  "evaluatedAtIso": "2026-12-10T07:40:00.000Z",
+  "targetId": "phase2-golden-proof-v0.3-adr002",
+  "evaluatedAtIso": "2026-12-10T19:41:00.000Z",
   "deterministicGatesPassed": true,
   "critics": [
     {
       "critic": "human_learning",
-      "score": 9.4,
+      "score": 9.5,
       "blockingIssues": [],
-      "summary": "All 3 AI Engineering lessons and Python Lesson 1 enforce strictly 1 core mental model per lesson, open with concrete failure tension, require Ask-Before-Show prediction before formal depth, stay under 150 prose words per chunk, embed <= 6 visual nodes, and wire blind transfer + BKT/FSRS-6 scheduling."
+      "summary": "Rule 0 (Whole-System Orientation Before Sub-Mechanisms) anchors AI Engineering Module 01 via the 5-Layer AI System Map before drilling into next-token prediction, BPE tokenization, and context attention. All 7 live lessons across Module 01, preserved Module 03, and Python 1.1 strictly preserve the frozen 5-Beat Lesson Anatomy (Tension & Ask -> Visual Instrument -> Inline Foundational/Applied/Systems Exposition -> Live Python 3 Lab -> Blind Transfer Check) with zero ad-hoc checklist clutter, <= 150 words uninterrupted prose, <= 6 visual nodes, >= 2 misconceptions, and >= 2 FSRS-6 review seeds."
     },
     {
       "critic": "staff_domain_sme",
-      "score": 9.3,
+      "score": 9.4,
       "blockingIssues": [],
-      "summary": "AI Engineering Module 1 confronts real production retrieval bugs (negation boundary severance, dense vector blindness on ERR_409, deceptive Recall@3 vs MRR regressions) with deterministic Python 3 labs where every starter fails and every reference passes. Python Lesson 1 verifies CPython __defaults__ and `is None` identity checks with idiom feedback."
+      "summary": "The 10-Module / 30-Lesson AI Engineering syllabus is audited end-to-end against Chip Huyen (AI Engineering Ch. 1–10), Andrej Karpathy (Deep Dive into LLMs), Anthropic (Effective Context Engineering + Building Effective Agents & MCP), Hamel Husain & Shreya Shankar (AI Evals), and 2026 Multimodal + AI Security standards. Every live Python 3 lab across Module 01 (temperature_softmax_sampler, greedy_subword_tokenizer, context_window_packer), Module 03 (sentence_boundary_chunker, hybrid_rrf_merger, retrieval_eval_harness), and Python 1.1 (audit_log) is CI-verified: starter fails, reference passes 100%."
     },
     {
       "critic": "visual_craft",
-      "score": 9.3,
+      "score": 9.4,
       "blockingIssues": [],
-      "summary": "Real Chromium Playwright audit verified 0 console errors, 0 horizontal overflow across 1440px and 360px mobile, APCA Lc >= 75 prose & headings across Alabaster Sky, Botanical Mist, and Midnight Slate, Newsreader/Inter/JetBrains Mono hierarchy, subtle daylight frosted glass, zero forbidden UI buzzwords, and zero label clipping after visual inspection fixes."
+      "summary": "ADR-002 production port establishes Sweet Nectar with Nano Banana Hummingbird light/dark emblems, Warm Ivory default with visibly chromatic deep inks (Botanical Forest #114034, Prussian Indigo-Slate #1C324A, Warm Bronze-Umber #5D4B3B, Deep Emerald #134A3C — 21/21 WCAG 2.2 AA + APCA W3 passing across all 5 palettes), razor-slim 46px hairline topbar, collapsible 10-module left accordion with mathematically dead-center collapse (diffPx = 0.0), flush fixed right Nandini rail, and 9/9 Chromium Playwright visual + topbar-overlap + 360px mobile checks verified on rendered screenshots."
     },
     {
       "critic": "simulated_tutor",
-      "score": 9.2,
+      "score": 9.3,
       "blockingIssues": [],
-      "summary": "Nandini enforces Turn-1 anti-spoiler, caps guidance cleanly at Rung 4 with mandatory transfer variant, routes Curiosity Detours without burning hint rungs, supports 1-click blind recall quizzes, injects live widget/test context, and leverages learner domainBackgrounds for contrastive transfer."
+      "summary": "Nandini operates as a persistent, non-blocking flush right companion rail on desktop lessons (and clean slide-over drawer on Home/Curriculum/mobile) with New chat + 6s Undo, concept-tailored curiosity prompts, Turn-1 anti-spoiler, Rung-4 hint cap with mandatory blind transfer follow-up, live widget/failing-test context injection, and contrastive language-background adaptation."
     }
   ],
   "approvedForExhibition": true

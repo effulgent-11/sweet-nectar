@@ -1,165 +1,165 @@
 /**
- * Multi-Theme Visual Identity System — ADR-001 Refined Editorial + Nature Frosted Glass Standard
- * Light-first (4 luminous organic daylight themes + 1 calm evening theme).
- * Uses refined organic chromatic inks & bespoke petrol/viridian/indigo/iris accents
- * instead of harsh black monotony or default generic cobalt blue.
+ * Multi-Theme Visual Identity System — ADR-002 Visibly Chromatic Deep Ink + Nature Reading System
+ * Light-first (Warm Ivory default + 3 organic daylight themes + 1 calm evening theme).
+ * Uses unmistakably chromatic deep inks (Botanical Forest, Prussian Indigo-Slate, Maritime Navy,
+ * Deep Pine, Deep Mulberry, Warm Cream-Mint) instead of flat-black monotony.
  * Every ink/surface pair is mathematically verified in tokens.test.ts against BOTH WCAG 2.2 AA and APCA.
  */
 
 export const themes = {
+  atelier: {
+    name: 'Warm Ivory',
+    mode: 'light' as const,
+    bg: {
+      canvas: '#F6F2E9',
+      surface: '#FFFDF9',
+      subtle: '#F1EADE',
+    },
+    glass: {
+      panel: 'rgba(255, 253, 249, 0.90)',
+      elevated: 'rgba(255, 253, 249, 0.95)',
+      specularBorder: 'rgba(255, 255, 255, 0.96)',
+      hairline: 'rgba(17, 64, 52, 0.12)',
+      strong: 'rgba(17, 64, 52, 0.22)',
+    },
+    ink: {
+      heading: '#114034',   // Deep Botanical Forest (WCAG 11.44:1 · APCA Lc 95.4)
+      primary: '#1C324A',   // Prussian Indigo-Slate (WCAG 12.88:1 · APCA Lc 98.2)
+      secondary: '#5D4B3B', // Warm Bronze-Umber metadata (WCAG 8.15:1 · APCA Lc 87.5)
+    },
+    accent: {
+      primary: '#134A3C',   // Deep Forest Emerald (WCAG 9.97:1 · APCA Lc 96.1)
+      spark: '#A63C0E',     // Burnished Terracotta
+      onPrimary: '#FFFDF9',
+    },
+    semantic: {
+      success: '#0F5E45',   // Botanical Emerald
+      warning: '#8C4B04',   // Warm Honey-Ochre
+      error: '#9F1D1D',     // Archival Crimson
+    },
+  },
   alabaster: {
     name: 'Morning Sky',
     mode: 'light' as const,
     bg: {
-      canvas: '#F4F7FA',
+      canvas: '#ECF3FA',
       surface: '#FFFFFF',
-      subtle: '#EBF1F6',
+      subtle: '#EAF2FA',
     },
     glass: {
-      panel: 'rgba(255, 255, 255, 0.74)',
-      elevated: 'rgba(255, 255, 255, 0.86)',
-      specularBorder: 'rgba(255, 255, 255, 0.95)',
-      hairline: 'rgba(14, 42, 71, 0.09)',
-      strong: 'rgba(14, 42, 71, 0.20)',
+      panel: 'rgba(255, 255, 255, 0.90)',
+      elevated: 'rgba(255, 255, 255, 0.95)',
+      specularBorder: 'rgba(255, 255, 255, 0.96)',
+      hairline: 'rgba(16, 50, 92, 0.12)',
+      strong: 'rgba(16, 50, 92, 0.22)',
     },
     ink: {
-      heading: '#0E2A47',   // Deep Aegean Ink
-      primary: '#1E3A54',   // Coastal Slate prose ink
-      secondary: '#45617B', // Airy horizon metadata
+      heading: '#10325C',   // Deep Maritime Navy (WCAG 12.86:1 · APCA Lc 98.7)
+      primary: '#1C3958',   // Archival Navy-Slate (WCAG 11.83:1 · APCA Lc 97.0)
+      secondary: '#46607A', // Horizon Slate metadata
     },
     accent: {
-      primary: '#0F5C78',   // Deep Nordic Petrol
-      spark: '#B44B1E',     // Warm Terracotta-Ochre
+      primary: '#124472',   // Deep Ocean Cobalt
+      spark: '#B5360E',     // Warm Terracotta
       onPrimary: '#FFFFFF',
     },
     semantic: {
-      success: '#126B56',   // Mineral Jade
-      warning: '#99530A',   // Burnished Amber
-      error: '#B42828',     // Quiet Carmine
+      success: '#0A5E56',   // Mineral Jade
+      warning: '#944D08',   // Burnished Amber
+      error: '#A81D1D',     // Quiet Carmine
     },
   },
   botanical: {
     name: 'Sage Mist',
     mode: 'light' as const,
     bg: {
-      canvas: '#F2F6F3',
+      canvas: '#E9F3EE',
       surface: '#FFFFFF',
-      subtle: '#E6EFE9',
+      subtle: '#EBF4EF',
     },
     glass: {
-      panel: 'rgba(255, 255, 255, 0.74)',
-      elevated: 'rgba(255, 255, 255, 0.86)',
-      specularBorder: 'rgba(255, 255, 255, 0.95)',
-      hairline: 'rgba(16, 43, 34, 0.09)',
-      strong: 'rgba(16, 43, 34, 0.20)',
+      panel: 'rgba(255, 255, 255, 0.90)',
+      elevated: 'rgba(255, 255, 255, 0.95)',
+      specularBorder: 'rgba(255, 255, 255, 0.96)',
+      hairline: 'rgba(14, 66, 49, 0.12)',
+      strong: 'rgba(14, 66, 49, 0.22)',
     },
     ink: {
-      heading: '#102B22',   // Deep Botanical Pine
-      primary: '#203F35',   // Cedar-Slate prose
-      secondary: '#436055', // Calm eucalyptus metadata
+      heading: '#0E4231',   // Deep Pine (WCAG 11.40:1 · APCA Lc 96.0)
+      primary: '#1A4236',   // Forest Slate (WCAG 11.19:1 · APCA Lc 95.7)
+      secondary: '#3F6356', // Calm Eucalyptus metadata
     },
     accent: {
-      primary: '#166353',   // Deep Viridian
-      spark: '#AF5218',     // Warm Clay
+      primary: '#0F4F38',   // Deep Viridian
+      spark: '#A93D0D',     // Warm Clay
       onPrimary: '#FFFFFF',
     },
     semantic: {
-      success: '#146B45',   // Botanical Emerald
-      warning: '#924E0A',   // Warm Ochre
-      error: '#B2261C',     // Clean Vermilion
-    },
-  },
-  atelier: {
-    name: 'Sunlit Linen',
-    mode: 'light' as const,
-    bg: {
-      canvas: '#FAF7F1',
-      surface: '#FFFDF9',
-      subtle: '#F2ECE1',
-    },
-    glass: {
-      panel: 'rgba(255, 253, 249, 0.78)',
-      elevated: 'rgba(255, 253, 249, 0.90)',
-      specularBorder: 'rgba(255, 255, 255, 0.95)',
-      hairline: 'rgba(29, 35, 54, 0.09)',
-      strong: 'rgba(29, 35, 54, 0.20)',
-    },
-    ink: {
-      heading: '#1D2336',   // Deep Indigo-Ink
-      primary: '#2E3245',   // Warm Ink-Slate prose
-      secondary: '#524F4B', // Archival stone metadata
-    },
-    accent: {
-      primary: '#264985',   // Archival Slate-Indigo
-      spark: '#A64A16',     // Burnished Sienna
-      onPrimary: '#FFFDF9',
-    },
-    semantic: {
-      success: '#166547',   // Forest Sage
-      warning: '#8F4A0C',   // Golden Ochre
-      error: '#B2261C',     // Crimson Ink
+      success: '#0E5E40',   // Botanical Emerald
+      warning: '#8A4808',   // Warm Ochre
+      error: '#A8221A',     // Clean Vermilion
     },
   },
   dawn: {
-    name: 'Soft Quartz',
+    name: 'Soft Rose',
     mode: 'light' as const,
     bg: {
-      canvas: '#FAF5F7',
+      canvas: '#F4EBF0',
       surface: '#FFFFFF',
-      subtle: '#F3EBEF',
+      subtle: '#F4EAF0',
     },
     glass: {
-      panel: 'rgba(255, 255, 255, 0.78)',
-      elevated: 'rgba(255, 255, 255, 0.88)',
-      specularBorder: 'rgba(255, 255, 255, 0.95)',
-      hairline: 'rgba(37, 26, 54, 0.09)',
-      strong: 'rgba(37, 26, 54, 0.20)',
+      panel: 'rgba(255, 255, 255, 0.90)',
+      elevated: 'rgba(255, 255, 255, 0.95)',
+      specularBorder: 'rgba(255, 255, 255, 0.96)',
+      hairline: 'rgba(74, 21, 56, 0.12)',
+      strong: 'rgba(74, 21, 56, 0.22)',
     },
     ink: {
-      heading: '#251A36',   // Deep Aubergine-Ink
-      primary: '#352849',   // Refined Dusk-Slate prose
-      secondary: '#584B6B', // Soft graphite-plum metadata
+      heading: '#4A1538',   // Deep Mulberry (WCAG 14.43:1 · APCA Lc 100.7)
+      primary: '#352142',   // Plum Slate (WCAG 14.51:1 · APCA Lc 101.2)
+      secondary: '#664970', // Soft Plum-Stone metadata
     },
     accent: {
-      primary: '#45378C',   // Muted Iris-Indigo
-      spark: '#A6244F',     // Rosewood
+      primary: '#6E1D46',   // Rich Berry
+      spark: '#A31B45',     // Rosewood
       onPrimary: '#FFFFFF',
     },
     semantic: {
-      success: '#116B5D',   // Jade Teal
-      warning: '#994A08',   // Warm Amber
-      error: '#B42424',     // Clean Crimson
+      success: '#0B5D51',   // Jade Teal
+      warning: '#944708',   // Warm Amber
+      error: '#A81F1F',     // Clean Crimson
     },
   },
   midnight: {
-    name: 'Midnight Ocean',
+    name: 'Night',
     mode: 'dark' as const,
     bg: {
-      canvas: '#0C131C',
-      surface: '#131C28',
-      subtle: '#1B2736',
+      canvas: '#0B111A',
+      surface: '#0F1622',
+      subtle: '#182436',
     },
     glass: {
-      panel: 'rgba(19, 28, 40, 0.78)',
-      elevated: 'rgba(27, 39, 54, 0.88)',
+      panel: 'rgba(11, 17, 26, 0.92)',
+      elevated: 'rgba(19, 28, 43, 0.94)',
       specularBorder: 'rgba(255, 255, 255, 0.13)',
-      hairline: 'rgba(242, 245, 248, 0.10)',
-      strong: 'rgba(242, 245, 248, 0.22)',
+      hairline: 'rgba(216, 232, 246, 0.12)',
+      strong: 'rgba(216, 232, 246, 0.22)',
     },
     ink: {
-      heading: '#F2F5F8',   // Luminous Alabaster
-      primary: '#DDE6EF',   // Crisp Frost-Slate prose
-      secondary: '#B4C4D6', // Calm Silver-Mist metadata
+      heading: '#EBF7F2',   // Warm Cream-Mint (WCAG 16.51:1 · APCA Lc 99.8)
+      primary: '#D8E6F5',   // Soft Mist-Blue (WCAG 14.30:1 · APCA Lc 89.6)
+      secondary: '#B0C4D8', // Calm Silver-Mist metadata (APCA Lc >= 68)
     },
     accent: {
-      primary: '#7DC4E8',   // Glacial Mist
-      spark: '#E6B86A',     // Champagne Gold
-      onPrimary: '#09131F',
+      primary: '#58CFA6',   // Luminous Mint-Teal
+      spark: '#FFB085',     // Warm Apricot-Gold
+      onPrimary: '#0A1814',
     },
     semantic: {
-      success: '#62DFAD',   // Mineral Mint
-      warning: '#F4C558',   // Warm Amber
-      error: '#FF9A9A',     // Soft Coral
+      success: '#64E8BC',   // Mineral Mint
+      warning: '#F5C77A',   // Warm Amber
+      error: '#FF9494',     // Soft Coral
     },
   },
 } as const;
@@ -168,25 +168,25 @@ export type ThemeId = keyof typeof themes;
 
 export const typography = {
   fonts: {
-    display: '"Instrument Serif", Georgia, serif',
-    sans: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif',
-    mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, monospace',
+    display: '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", system-ui, sans-serif',
+    sans: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Plus Jakarta Sans", system-ui, sans-serif',
+    mono: '"JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, monospace',
   },
   scalePx: {
-    title: 40,
-    section: 26,
+    title: 34,
+    section: 22,
     body: 16.5,
-    ui: 14,
+    ui: 13.5,
     code: 13.5,
     captionMin: 12,
   },
   lineHeight: {
-    title: 1.12,
+    title: 1.14,
     section: 1.24,
-    body: 1.72,
+    body: 1.74,
     code: 1.58,
   },
-  maxProseMeasureCh: 64,
+  maxProseMeasureCh: 65,
 } as const;
 
 export const motion = {

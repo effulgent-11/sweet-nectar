@@ -7,6 +7,7 @@ const BASE_URL = process.env.BASE_URL || 'http://127.0.0.1:3000';
 const CHROME_PATH = process.env.CHROME_PATH || '/usr/bin/google-chrome';
 const SCREENSHOT_DIR = path.resolve(process.cwd(), '../../exhibits/screenshots');
 
+// ADR-002 forbidden UI strings: zero AI buzzwords, zero retired Forma/Library/Learning Studio labels
 const FORBIDDEN_UI_STRINGS = [
   'Socratic AI Tutor',
   'Active Companion',
@@ -16,7 +17,9 @@ const FORBIDDEN_UI_STRINGS = [
   'BKT Mastery',
   'FSRS-6',
   'Knowledge Constellation',
-  'Sweet Nectar',
+  'Learning Studio',
+  'Forma',
+  'By the end of this lesson',
 ];
 
 function rgbStringToHex(rgb: string): string | null {
@@ -33,7 +36,7 @@ async function auditPage(
   label: string,
   url: string,
   viewport: { width: number; height: number },
-  themeId: 'alabaster' | 'botanical' | 'midnight',
+  themeId: 'atelier' | 'alabaster' | 'botanical' | 'midnight',
   screenshotFile: string
 ) {
   await page.setViewportSize(viewport);
@@ -47,21 +50,35 @@ async function auditPage(
   page.on('pageerror', (err) => pageErrors.push(err.message));
 
   await page.goto(url, { waitUntil: 'networkidle' });
-  await page.click(`#theme-swatch-${themeId}`);
+  const swatch = page.locator(`#theme-swatch-${themeId}`);
+  if (await swatch.isVisible()) {
+    await swatch.click();
+  } else {
+    await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), themeId);
+  }
   await page.waitForTimeout(180);
 
   const metrics = await page.evaluate(() => {
     const doc = document.documentElement;
-    const bodyStyle = getComputedStyle(document.body);
+    const centerEl = document.querySelector('#sn-center-stage');
+    const bgEl = centerEl ?? document.body;
+    const bgStyle = getComputedStyle(bgEl);
     const proseEl =
       document.querySelector('.sn-prose-block p') ||
-      document.querySelector('.sn-hero-lead') ||
+      document.querySelector('.sn-home-lead') ||
       document.body;
     const proseStyle = getComputedStyle(proseEl);
     const h1El = document.querySelector('h1');
     const h1Style = h1El ? getComputedStyle(h1El) : proseStyle;
+    const topbarEl = document.querySelector('.sn-topbar');
+    const topbarHeight = topbarEl ? topbarEl.getBoundingClientRect().height : 0;
+    const brandEl = document.querySelector('.sn-brand');
+    const rightEl = document.querySelector('.sn-topbar-right');
+    const topbarOverlap =
+      brandEl && rightEl
+        ? brandEl.getBoundingClientRect().right > rightEl.getBoundingClientRect().left - 2
+        : false;
 
-    // Inspect minimum visible text size across key UI labels
     const labelSizes: number[] = [];
     document.querySelectorAll('p, a, button, span, label, text').forEach((el) => {
       const rect = el.getBoundingClientRect();
@@ -75,10 +92,12 @@ async function auditPage(
       overflowX: doc.scrollWidth > doc.clientWidth + 1,
       scrollWidth: doc.scrollWidth,
       clientWidth: doc.clientWidth,
-      bodyBg: bodyStyle.backgroundColor,
+      surfaceBg: bgStyle.backgroundColor,
       proseColor: proseStyle.color,
       proseFontSize: parseFloat(proseStyle.fontSize),
       h1Color: h1Style.color,
+      topbarHeight,
+      topbarOverlap,
       minLabelFontSize: labelSizes.length ? Math.min(...labelSizes) : 14,
       innerText: document.body.innerText,
     };
@@ -90,6 +109,12 @@ async function auditPage(
   if (metrics.overflowX) {
     failures.push(`Horizontal overflow detected: scrollWidth=${metrics.scrollWidth} > clientWidth=${metrics.clientWidth}`);
   }
+  if (metrics.topbarHeight < 40 || metrics.topbarHeight > 54) {
+    failures.push(`Slim 46px topbar violated: measured ${metrics.topbarHeight}px`);
+  }
+  if (metrics.topbarOverlap) {
+    failures.push(`Topbar brand collided with right action group at ${viewport.width}px`);
+  }
   if (metrics.proseFontSize < 16) {
     failures.push(`Body prose font size ${metrics.proseFontSize}px < 16px minimum`);
   }
@@ -98,12 +123,14 @@ async function auditPage(
   }
 
   for (const banned of FORBIDDEN_UI_STRINGS) {
-    if (metrics.innerText.toLowerCase().includes(banned.toLowerCase())) {
-      failures.push(`Forbidden UI buzzword rendered: "${banned}"`);
+    const escaped = banned.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(`\\b${escaped}\\b`, 'i');
+    if (re.test(metrics.innerText)) {
+      failures.push(`Forbidden UI string rendered: "${banned}"`);
     }
   }
 
-  const bgHex = rgbStringToHex(metrics.bodyBg);
+  const bgHex = rgbStringToHex(metrics.surfaceBg);
   const proseHex = rgbStringToHex(metrics.proseColor);
   const h1Hex = rgbStringToHex(metrics.h1Color);
   if (bgHex && proseHex && h1Hex) {
@@ -127,7 +154,7 @@ async function auditPage(
   }
 
   console.log(
-    `PASS  ${label} (${viewport.width}x${viewport.height}, theme=${themeId}, prose=${metrics.proseFontSize}px, overflow=0)`
+    `PASS  ${label} (${viewport.width}x${viewport.height}, theme=${themeId}, topbar=${metrics.topbarHeight}px, prose=${metrics.proseFontSize}px, overflow=0)`
   );
   return true;
 }
@@ -146,98 +173,137 @@ async function main() {
 
     const results: boolean[] = [];
 
-    // 1. Desktop Home — Alabaster Sky (Default)
-    results.push(
-      await auditPage(page, 'Home · Desktop · Alabaster Sky', `${BASE_URL}/`, { width: 1440, height: 900 }, 'alabaster', 'home-desktop-alabaster.png')
-    );
-
-    // 2. Desktop AI Engineering Lesson 1 — Alabaster Sky
+    // 1. Desktop Home — Warm Ivory Default (atelier)
     results.push(
       await auditPage(
         page,
-        'AI Eng Lesson 1 · Desktop · Alabaster Sky',
-        `${BASE_URL}/learn/ai-engineering-module-01/l1-semantic-geometry`,
+        'Home · Desktop · Warm Ivory',
+        `${BASE_URL}/`,
         { width: 1440, height: 900 },
-        'alabaster',
-        'lesson1-desktop-alabaster.png'
+        'atelier',
+        'home-desktop-ivory.png'
       )
     );
 
-    // 3. Scroll to Visual Instrument + Open Nandini + Capture Live Instrument & Drawer in Botanical Mist!
-    await page.click('#theme-swatch-botanical');
-    await page.click('#pred-pred-l1-opt-boundary');
-    await page.locator('.sn-visual-instrument').first().scrollIntoViewIfNeeded();
-    await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'lesson1-visual-botanical.png'), fullPage: false });
+    // 2. Desktop AI Engineering Module 01 Lesson 1.1 — Warm Ivory 3-Pane Workspace
+    results.push(
+      await auditPage(
+        page,
+        'AI Eng 1.1 · Desktop · Warm Ivory 3-Pane',
+        `${BASE_URL}/learn/ai-engineering-module-01/l1-ai-system-and-prediction`,
+        { width: 1440, height: 900 },
+        'atelier',
+        'lesson1-1-desktop-ivory.png'
+      )
+    );
 
-    // Open Nandini + Test Blind Quiz & Live Python Lab Execution!
+    // Verify fixed right Nandini rail + collapsible sidebar dead-center geometry (diffPx <= 2)
+    await page.click('#toggle-sidebar-btn');
+    await page.waitForTimeout(150);
+    const centerMetrics = await page.evaluate(() => {
+      const stage = document.querySelector('#sn-center-stage')?.getBoundingClientRect();
+      const col = document.querySelector('#sn-lesson-column')?.getBoundingClientRect();
+      const nandini = document.querySelector('.sn-nandini-rail')?.getBoundingClientRect();
+      const sidebar = document.querySelector('#sn-left-sidebar');
+      if (!stage || !col || !nandini) return { ok: false, diffPx: 999, sidebarGone: !sidebar, nandiniVisible: !!nandini };
+      const stageMid = stage.left + stage.width / 2;
+      const colMid = col.left + col.width / 2;
+      return {
+        ok: Math.abs(stageMid - colMid) <= 2 && !sidebar && nandini.width >= 300,
+        diffPx: Math.abs(stageMid - colMid),
+        sidebarGone: !sidebar,
+        nandiniVisible: nandini.width >= 300,
+      };
+    });
+    if (!centerMetrics.ok) {
+      console.error(`FAIL  Sidebar collapse centering failed: diffPx=${centerMetrics.diffPx.toFixed(1)}, sidebarGone=${centerMetrics.sidebarGone}`);
+      results.push(false);
+    } else {
+      console.log(`PASS  Sidebar collapse dead-center verified (diffPx=${centerMetrics.diffPx.toFixed(1)}, fixed right Nandini rail active)`);
+      await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'lesson1-1-collapsed-ivory.png'), fullPage: false });
+    }
+    // Re-open sidebar for visual instrument + live lab proof
+    await page.click('#toggle-sidebar-btn');
+    await page.waitForTimeout(120);
+
+    // 3. Interactive Prediction + 5-Layer Map & Next-Token Stepper + Inline Depth + Real Python 3 Lab + Fixed Nandini!
+    await page.click('#pred-pred-l1-hallucination-opt-temp');
+    await page.locator('.sn-visual-instrument').first().scrollIntoViewIfNeeded();
+    await page.click('#predict-next-token-btn');
+    await page.waitForTimeout(160);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'lesson1-1-visual-stepper.png'), fullPage: false });
+
     await page.locator('.sn-lab-workbench').first().scrollIntoViewIfNeeded();
-    await page.click('#lab-run-sentence-boundary-chunker-py');
+    await page.click('#lab-run-temperature-softmax-sampler-py');
     await page.waitForSelector('.sn-test-row.is-fail', { timeout: 6000 });
     await page.click('text=Compare Reference');
-    await page.click('#lab-apply-ref-sentence-boundary-chunker-py');
+    await page.click('#lab-apply-ref-temperature-softmax-sampler-py');
     await page.waitForSelector('.sn-badge-live:has-text("All 3 Tests Passed")', { timeout: 6000 });
-    await page.click('#open-nandini-btn');
-    await page.waitForSelector('.sn-nandini-drawer', { timeout: 4000 });
-    await page.click('.sn-nandini-drawer button:has-text("Quiz me blind")');
-    await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'lesson1-lab-nandini-botanical.png'), fullPage: false });
-    console.log('PASS  Interactive Live Python Lab (Starter FAIL -> Reference PASS) + Nandini Drawer verified');
+    await page.click('.sn-nandini-rail button:has-text("Quiz me blind")');
+    await page.waitForTimeout(180);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'lesson1-1-lab-nandini-ivory.png'), fullPage: false });
+    console.log('PASS  Live Python 3 Softmax Lab (Starter FAIL -> Reference PASS) + Fixed Right Nandini Rail verified');
 
-    // 4. Desktop AI Engineering Lesson 2 (2D Retrieval Neighborhood) — Midnight Slate Dark Mode
+    // 4. Desktop AI Engineering Lesson 1.2 (BPE Subword Tokenizer) — Night Mode (midnight)
     results.push(
       await auditPage(
         page,
-        'AI Eng Lesson 2 · Desktop · Midnight Slate',
-        `${BASE_URL}/learn/ai-engineering-module-01/l2-hybrid-rrf`,
+        'AI Eng 1.2 · Desktop · Night Mode',
+        `${BASE_URL}/learn/ai-engineering-module-01/l2-tokens-and-subwords`,
         { width: 1440, height: 900 },
         'midnight',
-        'lesson2-desktop-midnight.png'
+        'lesson1-2-bpe-midnight.png'
       )
     );
     await page.locator('.sn-visual-instrument').first().scrollIntoViewIfNeeded();
-    await page.click('text=Hybrid RRF (k=60)');
-    await page.waitForTimeout(200);
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'lesson2-neighborhood-midnight.png'), fullPage: false });
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'lesson1-2-bpe-visual-midnight.png'), fullPage: false });
 
-    // 5. Desktop Python Lesson 1 (ExecutionFrameTrace Stack/Heap) — Alabaster Sky
+    // 5. Desktop Preserved Module 03 Lesson 3.2 (Hybrid RRF Retrieval Neighborhood) — Morning Sky (alabaster)
     results.push(
       await auditPage(
         page,
-        'Python Lesson 1 · Desktop · Alabaster Sky',
+        'AI Eng 3.2 · Desktop · Morning Sky',
+        `${BASE_URL}/learn/ai-engineering-module-03/l2-hybrid-rrf`,
+        { width: 1440, height: 900 },
+        'alabaster',
+        'lesson3-2-rrf-sky.png'
+      )
+    );
+
+    // 6. Desktop Python Lesson 1.1 (Execution Frame Tracer) — Sage Mist (botanical)
+    results.push(
+      await auditPage(
+        page,
+        'Python 1.1 · Desktop · Sage Mist',
         `${BASE_URL}/learn/python-first-principles-module-01/l1-python-mutable-defaults`,
         { width: 1440, height: 900 },
-        'alabaster',
-        'python-lesson1-desktop.png'
+        'botanical',
+        'python-1-1-botanical.png'
       )
     );
-    await page.locator('.sn-visual-instrument').first().scrollIntoViewIfNeeded();
-    await page.click('text=Next Step →');
-    await page.click('text=Next Step →');
-    await page.waitForTimeout(180);
-    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'python-tracer-step3.png'), fullPage: false });
 
-    // 6. Desktop Knowledge Constellation (/map)
+    // 7. Desktop Curriculum & Concept Map Hub (/curriculum) — Warm Ivory
     results.push(
       await auditPage(
         page,
-        'Knowledge Constellation · Desktop · Alabaster Sky',
-        `${BASE_URL}/map`,
+        'Curriculum Hub · Desktop · Warm Ivory',
+        `${BASE_URL}/curriculum`,
         { width: 1440, height: 900 },
-        'alabaster',
-        'constellation-desktop.png'
+        'atelier',
+        'curriculum-desktop-ivory.png'
       )
     );
 
-    // 7. Mobile 360px Responsive Check (AI Eng Lesson 1)
+    // 8. Mobile 360px Responsive Check (AI Eng 1.1 — Warm Ivory)
     results.push(
       await auditPage(
         page,
-        'AI Eng Lesson 1 · Mobile 360px · Alabaster Sky',
-        `${BASE_URL}/learn/ai-engineering-module-01/l1-semantic-geometry`,
+        'AI Eng 1.1 · Mobile 360px · Warm Ivory',
+        `${BASE_URL}/learn/ai-engineering-module-01/l1-ai-system-and-prediction`,
         { width: 360, height: 800 },
-        'alabaster',
-        'lesson1-mobile-360.png'
+        'atelier',
+        'lesson1-1-mobile-360.png'
       )
     );
 
@@ -246,7 +312,7 @@ async function main() {
       process.exit(1);
     }
 
-    console.log('\nAll Playwright Visual, APCA, Mobile 360px, Live Python Lab & Nandini checks PASSED.');
+    console.log('\nAll Playwright Visual, APCA, Chromatic Ink, 3-Pane Centering, Live Python 3 Lab & Mobile 360px checks PASSED.');
   } finally {
     await browser.close();
   }

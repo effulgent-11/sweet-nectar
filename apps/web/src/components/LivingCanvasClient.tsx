@@ -6,6 +6,11 @@ import type { Course, Lesson } from '@nectar/schema';
 import type { ConceptNode } from '@nectar/ai-engine';
 import { VisualSceneRenderer, type VectorHighlightToken } from '@nectar/visuals';
 import type { SandboxRunResult } from '@nectar/sandbox';
+import {
+  AI_ENGINEERING_CURRICULUM_10,
+  AI_ENGINEERING_MODULE_03,
+  isAiEngineeringCourse,
+} from '@/lib/courses';
 import { useLearner } from '@/lib/learner-store';
 import { AppShell } from './AppShell';
 import { LabWorkbench } from './LabWorkbench';
@@ -32,11 +37,17 @@ export function LivingCanvasClient({
 }: LivingCanvasClientProps) {
   const { state, recordAttempt, addStudyNote, deleteStudyNote, markVisited } = useLearner();
 
+  const isAiTrack = isAiEngineeringCourse(course.id);
+  const activeModNum = course.id === AI_ENGINEERING_MODULE_03.id ? '03' : '01';
+  const lessonCodePrefix = isAiTrack ? `${Number(activeModNum)}.${lessonIndex + 1}` : `1.${lessonIndex + 1}`;
+  const breadcrumbCourseName = isAiTrack ? 'AI Engineering' : 'Python First Principles';
+
   const [depth, setDepth] = useState<DepthTier>(state.profile.defaultDepth);
-  const [bookMode, setBookMode] = useState(false);
-  const [nandiniOpen, setNandiniOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [nandiniOpen, setNandiniOpen] = useState(true);
+  const [openModules, setOpenModules] = useState<Record<string, boolean>>({ [activeModNum]: true });
   const [queuedPrompt, setQueuedPrompt] = useState<string | null>(null);
-  const [widgetSummary, setWidgetSummary] = useState(`${lesson.title}`);
+  const [widgetSummary, setWidgetSummary] = useState(lesson.title);
   const [failedTests, setFailedTests] = useState<string[]>([]);
   const [detectedMisconception, setDetectedMisconception] = useState<string | undefined>(undefined);
   const [highlightedToken, setHighlightedToken] = useState<VectorHighlightToken>(null);
@@ -51,6 +62,14 @@ export function LivingCanvasClient({
   const firstLab = lesson.blocks.find((b) => b.kind === 'lab_exercise');
   const referenceSnippet = firstLab?.kind === 'lab_exercise' ? firstLab.lab.referenceCode : undefined;
 
+  // Collapse side rails automatically on narrow viewports so mobile opens clean onto reading prose
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.innerWidth < 1060) {
+      setSidebarOpen(false);
+      setNandiniOpen(false);
+    }
+  }, []);
+
   useEffect(() => {
     markVisited(course.id, lesson.id);
     setSelectedPredictions({});
@@ -58,7 +77,8 @@ export function LivingCanvasClient({
     setTransferResult(null);
     setFailedTests([]);
     setDetectedMisconception(undefined);
-  }, [course.id, lesson.id, markVisited]);
+    setOpenModules({ [activeModNum]: true });
+  }, [course.id, lesson.id, activeModNum, markVisited]);
 
   const handleWidgetChange = useCallback((summary: string) => {
     setWidgetSummary(summary);
@@ -78,15 +98,27 @@ export function LivingCanvasClient({
     setNandiniOpen(true);
   };
 
+  const toggleModule = (modNum: string) => {
+    setOpenModules((prev) => ({ ...prev, [modNum]: !prev[modNum] }));
+  };
+
   const lessonNotes = state.studyNotes.filter(
     (n) => n.courseId === course.id && n.lessonId === lesson.id
   );
 
   const renderSyncedProse = (text: string) => {
-    const parts = text.split(/(cosine similarity|angle|Query Vector|ERR_409|Recall@k|MRR|bucket=\[\])/gi);
+    const parts = text.split(
+      /(cosine similarity|angle|Query Vector|ERR_409|Recall@k|MRR|bucket=\[\]|temperature|softmax|context window|subword|token)/gi
+    );
     return parts.map((part, idx) => {
       const low = part.toLowerCase();
-      if (low === 'cosine similarity' || low === 'angle') {
+      if (
+        low === 'cosine similarity' ||
+        low === 'angle' ||
+        low === 'softmax' ||
+        low === 'context window' ||
+        low === 'subword'
+      ) {
         return (
           <span
             key={idx}
@@ -98,7 +130,12 @@ export function LivingCanvasClient({
           </span>
         );
       }
-      if (low === 'query vector' || low === 'err_409' || low === 'bucket=[]') {
+      if (
+        low === 'query vector' ||
+        low === 'err_409' ||
+        low === 'bucket=[]' ||
+        low === 'temperature'
+      ) {
         return (
           <span
             key={idx}
@@ -134,348 +171,472 @@ export function LivingCanvasClient({
     recordAttempt(concept.id, missing.length === 0, missing.length === 0 ? 4 : 2);
   };
 
+  const workspaceClass = [
+    'sn-workspace-grid',
+    !sidebarOpen ? 'is-sidebar-closed' : '',
+    !nandiniOpen ? 'is-nandini-closed' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <AppShell onOpenNandini={() => setNandiniOpen(true)}>
-      <div className={`sn-canvas-shell ${bookMode ? 'is-book-mode' : ''}`}>
-        {!bookMode && (
-          <aside className="sn-glass-panel sn-outline-rail" aria-label="Module outline and study notes">
-            <div>
-              <div className="sn-outline-heading">Module Outline</div>
-              <ol className="sn-outline-list">
-                {course.lessons.map((l, idx) => {
-                  const m = state.mastery[l.coreConceptId];
-                  const mastered = (m?.pMastery ?? 0) >= 0.78;
-                  const isCurrent = l.id === lesson.id;
-                  return (
-                    <li key={l.id}>
-                      <Link
-                        href={`/learn/${course.id}/${l.id}`}
-                        className={`sn-outline-item ${isCurrent ? 'is-current' : ''}`}
-                      >
-                        <span
-                          className={`sn-mastery-dot ${mastered ? 'is-mastered' : isCurrent ? 'is-active' : ''}`}
-                        />
-                        <span>
-                          {idx + 1}. {l.title}
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ol>
+    <AppShell
+      workspaceMode
+      breadcrumbCourse={breadcrumbCourseName}
+      breadcrumbLesson={`${lessonCodePrefix} ${lesson.title}`}
+      showSidebarToggle
+      sidebarOpen={sidebarOpen}
+      onToggleSidebar={() => setSidebarOpen((v) => !v)}
+      nandiniOpen={nandiniOpen}
+      onOpenNandini={() => setNandiniOpen((v) => !v)}
+    >
+      <div className={workspaceClass}>
+        {sidebarOpen && (
+          <aside
+            id="sn-left-sidebar"
+            className="sn-left-rail"
+            aria-label="Course curriculum navigation"
+          >
+            <div className="sn-rail-header">
+              <div>
+                <div className="sn-rail-course">{breadcrumbCourseName}</div>
+                <div className="sn-rail-sub">
+                  {isAiTrack ? '10 modules · 30 lessons' : 'Module 01 · Object Model'}
+                </div>
+              </div>
+              <Link href="/curriculum" className="sn-rail-map-link">
+                Overview
+              </Link>
             </div>
 
-            <div style={{ borderTop: '1px solid var(--glass-hairline)', paddingTop: 14 }}>
-              <div className="sn-outline-heading">Personal Study Notes ({lessonNotes.length})</div>
-              {lessonNotes.length === 0 ? (
-                <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ink-secondary)', lineHeight: 1.5 }}>
-                  Click “Save note” below any passage to keep margin notes tied to this lesson.
-                </p>
+            <div className="sn-rail-scroll">
+              {isAiTrack ? (
+                <div className="sn-accordion-list">
+                  {AI_ENGINEERING_CURRICULUM_10.map((mod) => {
+                    const expanded = !!openModules[mod.num];
+                    const isCurrentMod = mod.num === activeModNum;
+                    return (
+                      <div key={mod.num} className={`sn-acc-group ${isCurrentMod ? 'is-current-mod' : ''}`}>
+                        <button
+                          type="button"
+                          className="sn-acc-trigger"
+                          aria-expanded={expanded}
+                          onClick={() => toggleModule(mod.num)}
+                        >
+                          <span className="sn-acc-num sn-mono">{mod.num}</span>
+                          <span className="sn-acc-title">{mod.title}</span>
+                          <span className="sn-acc-caret" aria-hidden="true">
+                            {expanded ? '▾' : '▸'}
+                          </span>
+                        </button>
+
+                        {expanded && (
+                          <ol className="sn-acc-lessons">
+                            {mod.lessons.map((item) => {
+                              const isCurrent =
+                                item.courseId === course.id && item.lessonId === lesson.id;
+                              const mastery = item.conceptId
+                                ? state.mastery[item.conceptId]
+                                : undefined;
+                              const mastered = (mastery?.pMastery ?? 0) >= 0.78;
+
+                              if (item.courseId && item.lessonId) {
+                                return (
+                                  <li key={item.code}>
+                                    <Link
+                                      href={`/learn/${item.courseId}/${item.lessonId}`}
+                                      className={`sn-rail-lesson ${isCurrent ? 'is-current' : ''}`}
+                                    >
+                                      <span
+                                        className={`sn-mastery-dot ${
+                                          mastered ? 'is-mastered' : isCurrent ? 'is-active' : ''
+                                        }`}
+                                      />
+                                      <span className="sn-rail-lesson-text">
+                                        <span className="sn-mono sn-rail-code">{item.code}</span>{' '}
+                                        {item.title}
+                                      </span>
+                                    </Link>
+                                  </li>
+                                );
+                              }
+
+                              return (
+                                <li key={item.code}>
+                                  <div className="sn-rail-lesson is-planned">
+                                    <span className="sn-mastery-dot" />
+                                    <span className="sn-rail-lesson-text">
+                                      <span className="sn-mono sn-rail-code">{item.code}</span>{' '}
+                                      {item.title}
+                                    </span>
+                                  </div>
+                                </li>
+                              );
+                            })}
+                          </ol>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               ) : (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {lessonNotes.map((n) => (
-                    <div
-                      key={n.id}
-                      style={{
-                        padding: 10,
-                        borderRadius: 10,
-                        background: 'var(--bg-surface)',
-                        border: '1px solid var(--glass-hairline)',
-                        fontSize: 13,
-                      }}
-                    >
-                      <div style={{ color: 'var(--ink-heading)', fontWeight: 500 }}>{n.note}</div>
-                      <button
-                        type="button"
-                        className="sn-note-trigger"
-                        onClick={() => deleteStudyNote(n.id)}
-                      >
-                        Remove
-                      </button>
+                <div className="sn-accordion-list">
+                  <div className="sn-acc-group is-current-mod">
+                    <div className="sn-acc-trigger" style={{ cursor: 'default' }}>
+                      <span className="sn-acc-num sn-mono">01</span>
+                      <span className="sn-acc-title">Object Model &amp; Mutability Traps</span>
                     </div>
-                  ))}
+                    <ol className="sn-acc-lessons">
+                      {course.lessons.map((l, idx) => {
+                        const m = state.mastery[l.coreConceptId];
+                        const mastered = (m?.pMastery ?? 0) >= 0.78;
+                        const isCurrent = l.id === lesson.id;
+                        return (
+                          <li key={l.id}>
+                            <Link
+                              href={`/learn/${course.id}/${l.id}`}
+                              className={`sn-rail-lesson ${isCurrent ? 'is-current' : ''}`}
+                            >
+                              <span
+                                className={`sn-mastery-dot ${
+                                  mastered ? 'is-mastered' : isCurrent ? 'is-active' : ''
+                                }`}
+                              />
+                              <span className="sn-rail-lesson-text">
+                                <span className="sn-mono sn-rail-code">1.{idx + 1}</span> {l.title}
+                              </span>
+                            </Link>
+                          </li>
+                        );
+                      })}
+                    </ol>
+                  </div>
                 </div>
               )}
+
+              <div className="sn-rail-notes">
+                <div className="sn-outline-heading">Study Notes ({lessonNotes.length})</div>
+                {lessonNotes.length === 0 ? (
+                  <p className="sn-rail-notes-empty">
+                    Use “+ Save study note” under any passage to keep margin takeaways tied to this lesson.
+                  </p>
+                ) : (
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                    {lessonNotes.map((n) => (
+                      <div key={n.id} className="sn-note-item">
+                        <div className="sn-note-text">{n.note}</div>
+                        <button
+                          type="button"
+                          className="sn-note-trigger"
+                          onClick={() => deleteStudyNote(n.id)}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
           </aside>
         )}
 
-        <article className="sn-lesson-main">
-          <div style={{ marginBottom: 10 }}>
-            <span className="sn-eyebrow">
-              {course.title} · Lesson {lessonIndex + 1} of {course.lessons.length} · {lesson.estimatedMinutes} min
-            </span>
-            <h1>{lesson.title}</h1>
-          </div>
-
-          <div className="sn-glass-panel sn-lesson-toolbar">
-            <div className="sn-depth-segmented" role="group" aria-label="Explanation depth">
-              {(['foundational', 'applied', 'systems'] as DepthTier[]).map((tier) => (
+        <div className="sn-center-stage" id="sn-center-stage">
+          <article className="sn-lesson-column" id="sn-lesson-column">
+            <header className="sn-lesson-head">
+              <div className="sn-lesson-meta-row">
+                <span className="sn-eyebrow">
+                  {isAiTrack ? `Module ${activeModNum}` : 'Python · Module 01'} · Lesson{' '}
+                  {lessonCodePrefix} · {lesson.estimatedMinutes} min
+                </span>
                 <button
-                  key={tier}
                   type="button"
-                  className={`sn-depth-btn ${depth === tier ? 'is-active' : ''}`}
-                  onClick={() => setDepth(tier)}
+                  id="quiz-me-blind-btn"
+                  className="sn-btn-ghost sn-btn-xs"
+                  onClick={() => openNandiniWith('Quiz me blind on this concept')}
                 >
-                  {tier === 'foundational' ? 'Foundational' : tier === 'applied' ? 'Applied' : 'Systems'}
+                  Quiz me blind →
                 </button>
-              ))}
-            </div>
+              </div>
+              <h1 className="sn-lesson-title">{lesson.title}</h1>
+            </header>
 
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-              <button
-                type="button"
-                id="quiz-me-blind-btn"
-                className="sn-btn-secondary"
-                onClick={() => openNandiniWith('Quiz me blind on this concept')}
-              >
-                Quiz me blind
-              </button>
-              <button
-                type="button"
-                className="sn-btn-ghost"
-                onClick={() => setBookMode((v) => !v)}
-              >
-                {bookMode ? 'Show Outline' : 'Book View'}
-              </button>
-            </div>
-          </div>
+            {lesson.blocks.map((block) => {
+              if (block.kind === 'prose') {
+                return (
+                  <div key={block.id} className="sn-prose-block">
+                    <p>{renderSyncedProse(block.text)}</p>
+                    <button
+                      type="button"
+                      className="sn-note-trigger"
+                      onClick={() => {
+                        setActiveNoteBlock(activeNoteBlock === block.id ? null : block.id);
+                        setNoteDraft('');
+                      }}
+                    >
+                      + Save study note
+                    </button>
+                    {activeNoteBlock === block.id && (
+                      <div className="sn-note-composer">
+                        <textarea
+                          value={noteDraft}
+                          onChange={(e) => setNoteDraft(e.target.value)}
+                          placeholder="Write your own takeaway or reminder for this passage…"
+                        />
+                        <div style={{ display: 'flex', gap: 8 }}>
+                          <button
+                            type="button"
+                            className="sn-btn-primary"
+                            onClick={() => {
+                              if (noteDraft.trim()) {
+                                addStudyNote({
+                                  courseId: course.id,
+                                  lessonId: lesson.id,
+                                  blockId: block.id,
+                                  excerpt: block.text.slice(0, 72),
+                                  note: noteDraft.trim(),
+                                });
+                                setActiveNoteBlock(null);
+                                setNoteDraft('');
+                              }
+                            }}
+                          >
+                            Save Note
+                          </button>
+                          <button
+                            type="button"
+                            className="sn-btn-ghost"
+                            onClick={() => setActiveNoteBlock(null)}
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              }
 
-          {lesson.blocks.map((block) => {
-            if (block.kind === 'prose') {
-              return (
-                <div key={block.id} className="sn-prose-block">
-                  <p>{renderSyncedProse(block.text)}</p>
-                  {!bookMode && (
-                    <>
+              if (block.kind === 'prediction_checkpoint') {
+                const chosenId = selectedPredictions[block.id];
+                const chosen = block.options.find((o) => o.id === chosenId);
+                return (
+                  <section
+                    key={block.id}
+                    className="sn-prediction-card"
+                    aria-label="Prediction checkpoint"
+                  >
+                    <span className="sn-prediction-kicker">Commit to a Prediction First</span>
+                    <p className="sn-prediction-prompt">{block.prompt}</p>
+                    <div className="sn-option-list">
+                      {block.options.map((opt) => {
+                        const isPicked = chosenId === opt.id;
+                        const stateClass = isPicked ? (opt.isCorrect ? 'is-correct' : 'is-wrong') : '';
+                        return (
+                          <button
+                            key={opt.id}
+                            type="button"
+                            id={`pred-${block.id}-${opt.id}`}
+                            className={`sn-option-btn ${stateClass}`}
+                            onClick={() => {
+                              setSelectedPredictions((prev) => ({ ...prev, [block.id]: opt.id }));
+                              setDetectedMisconception(opt.isCorrect ? undefined : opt.misconceptionId);
+                              recordAttempt(
+                                concept.id,
+                                opt.isCorrect,
+                                opt.isCorrect ? 3 : 1,
+                                opt.misconceptionId
+                              );
+                            }}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {chosen && (
+                      <div className={`sn-feedback-box ${chosen.isCorrect ? 'is-correct' : 'is-wrong'}`}>
+                        <strong>
+                          {chosen.isCorrect ? 'Verified intuition: ' : 'Model mismatch caught: '}
+                        </strong>
+                        {chosen.diagnosticFeedback}
+                      </div>
+                    )}
+                  </section>
+                );
+              }
+
+              if (block.kind === 'visual_scene') {
+                return (
+                  <VisualSceneRenderer
+                    key={block.id}
+                    scene={block.scene}
+                    highlightedToken={highlightedToken}
+                    onStateChange={handleWidgetChange}
+                  />
+                );
+              }
+
+              if (block.kind === 'depth_explanation') {
+                return (
+                  <section key={block.id} className="sn-depth-block" aria-label={block.heading}>
+                    <div className="sn-depth-header">
+                      <h2>{block.heading}</h2>
+                      <div className="sn-depth-segmented" role="group" aria-label="Explanation depth">
+                        {(['foundational', 'applied', 'systems'] as DepthTier[]).map((tier) => (
+                          <button
+                            key={tier}
+                            type="button"
+                            id={`depth-tab-${tier}`}
+                            className={`sn-depth-btn ${depth === tier ? 'is-active' : ''}`}
+                            aria-pressed={depth === tier}
+                            onClick={() => setDepth(tier)}
+                          >
+                            {tier === 'foundational'
+                              ? 'Foundational'
+                              : tier === 'applied'
+                                ? 'Applied'
+                                : 'Systems'}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="sn-depth-body">
+                      <p style={{ margin: 0 }}>{renderSyncedProse(block.layers[depth])}</p>
+                      <div className="sn-depth-foot">
+                        <button
+                          type="button"
+                          className="sn-note-trigger"
+                          onClick={() =>
+                            openNandiniWith(
+                              `Walk me through "${block.heading}" at the ${depth} level with a fresh concrete example.`
+                            )
+                          }
+                        >
+                          Ask Nandini to unpack this further →
+                        </button>
+                      </div>
+                    </div>
+                  </section>
+                );
+              }
+
+              if (block.kind === 'lab_exercise') {
+                return (
+                  <LabWorkbench
+                    key={block.id}
+                    lab={block.lab}
+                    onResultChange={handleLabResult}
+                    onAskNandini={(failed) =>
+                      openNandiniWith(
+                        `I'm seeing failing check "${failed[0]}" in the Python lab—can you nudge me without giving away the answer?`
+                      )
+                    }
+                  />
+                );
+              }
+
+              if (block.kind === 'transfer_check') {
+                return (
+                  <section key={block.id} className="sn-transfer-card" aria-label="Transfer check">
+                    <span className="sn-prediction-kicker">Explain It Back · Cold Transfer Check</span>
+                    <h2 style={{ marginBottom: 8 }}>Prove the Model Transfers</h2>
+                    <p style={{ margin: 0, color: 'var(--ink-primary)' }}>{block.prompt}</p>
+                    <textarea
+                      value={transferText}
+                      onChange={(e) => setTransferText(e.target.value)}
+                      placeholder="Write 2–3 crisp sentences naming the real mechanism and which layer fixes it…"
+                      aria-label="Your transfer explanation"
+                    />
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
                       <button
                         type="button"
-                        className="sn-note-trigger"
-                        onClick={() => {
-                          setActiveNoteBlock(activeNoteBlock === block.id ? null : block.id);
-                          setNoteDraft('');
-                        }}
+                        className="sn-btn-primary"
+                        disabled={transferText.trim().length < 12}
+                        onClick={() => evaluateTransfer(block.requiredInvariants)}
                       >
-                        + Save study note
+                        Check Understanding
                       </button>
-                      {activeNoteBlock === block.id && (
-                        <div className="sn-note-composer">
-                          <textarea
-                            value={noteDraft}
-                            onChange={(e) => setNoteDraft(e.target.value)}
-                            placeholder="Write your own takeaway or exam reminder for this passage..."
-                          />
-                          <div style={{ display: 'flex', gap: 8 }}>
-                            <button
-                              type="button"
-                              className="sn-btn-primary"
-                              onClick={() => {
-                                if (noteDraft.trim()) {
-                                  addStudyNote({
-                                    courseId: course.id,
-                                    lessonId: lesson.id,
-                                    blockId: block.id,
-                                    excerpt: block.text.slice(0, 72),
-                                    note: noteDraft.trim(),
-                                  });
-                                  setActiveNoteBlock(null);
-                                  setNoteDraft('');
-                                }
-                              }}
-                            >
-                              Save Note
-                            </button>
-                            <button
-                              type="button"
-                              className="sn-btn-ghost"
-                              onClick={() => setActiveNoteBlock(null)}
-                            >
-                              Cancel
-                            </button>
+                      <button
+                        type="button"
+                        className="sn-btn-secondary"
+                        onClick={() => openNandiniWith('Quiz me blind on a fresh transfer scenario')}
+                      >
+                        Practice another scenario with Nandini
+                      </button>
+                    </div>
+                    {transferResult && (
+                      <div
+                        className={`sn-feedback-box ${
+                          transferResult.missing.length === 0 ? 'is-correct' : 'is-wrong'
+                        }`}
+                      >
+                        {transferResult.missing.length === 0 ? (
+                          <div>
+                            <strong>Strong transfer verified.</strong> You captured every key invariant (
+                            {transferResult.matched.join(' · ')}). Scheduled for future spaced recall.
                           </div>
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-              );
-            }
+                        ) : (
+                          <div>
+                            <strong>Almost there.</strong> Revisit these core invariants in your own words:{' '}
+                            {transferResult.missing.join(' · ')}.
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </section>
+                );
+              }
 
-            if (block.kind === 'prediction_checkpoint') {
-              const chosenId = selectedPredictions[block.id];
-              const chosen = block.options.find((o) => o.id === chosenId);
-              return (
-                <section key={block.id} className="sn-glass-panel sn-prediction-card" aria-label="Prediction checkpoint">
-                  <span className="sn-prediction-kicker">Commit to a Prediction First</span>
-                  <p className="sn-prediction-prompt">{block.prompt}</p>
-                  <div className="sn-option-list">
-                    {block.options.map((opt) => {
-                      const isPicked = chosenId === opt.id;
-                      const stateClass = isPicked ? (opt.isCorrect ? 'is-correct' : 'is-wrong') : '';
-                      return (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          id={`pred-${block.id}-${opt.id}`}
-                          className={`sn-option-btn ${stateClass}`}
-                          onClick={() => {
-                            setSelectedPredictions((prev) => ({ ...prev, [block.id]: opt.id }));
-                            setDetectedMisconception(opt.isCorrect ? undefined : opt.misconceptionId);
-                            recordAttempt(concept.id, opt.isCorrect, opt.isCorrect ? 3 : 1, opt.misconceptionId);
-                          }}
-                        >
-                          {opt.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-                  {chosen && (
-                    <div className={`sn-feedback-box ${chosen.isCorrect ? 'is-correct' : 'is-wrong'}`}>
-                      <strong>{chosen.isCorrect ? 'Verified intuition: ' : 'Model mismatch caught: '}</strong>
-                      {chosen.diagnosticFeedback}
-                    </div>
-                  )}
-                </section>
-              );
-            }
+              return null;
+            })}
 
-            if (block.kind === 'visual_scene') {
-              return (
-                <VisualSceneRenderer
-                  key={block.id}
-                  scene={block.scene}
-                  highlightedToken={highlightedToken}
-                  onStateChange={handleWidgetChange}
-                />
-              );
-            }
+            <nav className="sn-lesson-nav" aria-label="Lesson sequence">
+              {prevLesson ? (
+                <Link href={`/learn/${course.id}/${prevLesson.id}`} className="sn-btn-secondary">
+                  ← {prevLesson.title}
+                </Link>
+              ) : (
+                <Link href="/curriculum" className="sn-btn-ghost">
+                  ← Curriculum Overview
+                </Link>
+              )}
 
-            if (block.kind === 'depth_explanation') {
-              return (
-                <section key={block.id} className="sn-depth-block">
-                  <div className="sn-depth-header">
-                    <h2>{block.heading}</h2>
-                    <span className="sn-metric-label" style={{ textTransform: 'capitalize' }}>
-                      {depth} Layer
-                    </span>
-                  </div>
-                  <div className="sn-depth-body">{renderSyncedProse(block.layers[depth])}</div>
-                </section>
-              );
-            }
+              {nextLesson ? (
+                <Link href={`/learn/${course.id}/${nextLesson.id}`} className="sn-btn-primary">
+                  Next: {nextLesson.title} →
+                </Link>
+              ) : course.id === 'ai-engineering-module-01' ? (
+                <Link
+                  href={`/learn/${AI_ENGINEERING_MODULE_03.id}/${AI_ENGINEERING_MODULE_03.lessons[0]!.id}`}
+                  className="sn-btn-primary"
+                >
+                  Next Live Module: Memory &amp; Retrieval (3.1) →
+                </Link>
+              ) : (
+                <Link href="/curriculum" className="sn-btn-primary">
+                  View Curriculum →
+                </Link>
+              )}
+            </nav>
+          </article>
+        </div>
 
-            if (block.kind === 'lab_exercise') {
-              return (
-                <LabWorkbench
-                  key={block.id}
-                  lab={block.lab}
-                  onResultChange={handleLabResult}
-                  onAskNandini={(failed) =>
-                    openNandiniWith(`I'm seeing failing check ${failed[0]} in the lab—can you nudge me?`)
-                  }
-                />
-              );
-            }
-
-            if (block.kind === 'transfer_check') {
-              return (
-                <section key={block.id} className="sn-glass-panel sn-transfer-card" aria-label="Transfer check">
-                  <span className="sn-prediction-kicker">Explain It Back · Cold Transfer Check</span>
-                  <h2 style={{ marginBottom: 8 }}>Prove the Model Transfers</h2>
-                  <p style={{ margin: 0, color: 'var(--ink-primary)' }}>{block.prompt}</p>
-                  <textarea
-                    value={transferText}
-                    onChange={(e) => setTransferText(e.target.value)}
-                    placeholder="Write 2–3 crisp sentences naming the broken invariant and your fix..."
-                    aria-label="Your transfer explanation"
-                  />
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
-                    <button
-                      type="button"
-                      className="sn-btn-primary"
-                      disabled={transferText.trim().length < 12}
-                      onClick={() => evaluateTransfer(block.requiredInvariants)}
-                    >
-                      Check Understanding
-                    </button>
-                    <button
-                      type="button"
-                      className="sn-btn-secondary"
-                      onClick={() => openNandiniWith('Quiz me blind on a fresh scenario')}
-                    >
-                      Practice another scenario with Nandini
-                    </button>
-                  </div>
-                  {transferResult && (
-                    <div
-                      className={`sn-feedback-box ${transferResult.missing.length === 0 ? 'is-correct' : 'is-wrong'}`}
-                    >
-                      {transferResult.missing.length === 0 ? (
-                        <div>
-                          <strong>Strong transfer verified.</strong> You captured every key invariant (
-                          {transferResult.matched.join(' · ')}). Saved to your spaced review schedule.
-                        </div>
-                      ) : (
-                        <div>
-                          <strong>Almost there.</strong> Revisit these core invariants in your own words:{' '}
-                          {transferResult.missing.join(' · ')}.
-                        </div>
-                      )}
-                    </div>
-                  )}
-                </section>
-              );
-            }
-
-            return null;
-          })}
-
-          <nav
-            className="sn-lesson-nav"
-            aria-label="Lesson sequence"
-            style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              gap: 16,
-              marginTop: 48,
-              paddingTop: 24,
-              borderTop: '1px solid var(--glass-hairline)',
-            }}
-          >
-            {prevLesson ? (
-              <Link href={`/learn/${course.id}/${prevLesson.id}`} className="sn-btn-secondary">
-                ← {prevLesson.title}
-              </Link>
-            ) : (
-              <Link href="/" className="sn-btn-ghost">
-                ← Back to Library
-              </Link>
-            )}
-            {nextLesson ? (
-              <Link href={`/learn/${course.id}/${nextLesson.id}`} className="sn-btn-primary">
-                Next: {nextLesson.title} →
-              </Link>
-            ) : (
-              <Link href="/map" className="sn-btn-primary">
-                View Study Map →
-              </Link>
-            )}
-          </nav>
-        </article>
+        {nandiniOpen && (
+          <NandiniDrawer
+            variant="rail"
+            open={nandiniOpen}
+            onClose={() => setNandiniOpen(false)}
+            concept={concept}
+            activeWidgetSummary={widgetSummary}
+            failedTestNames={failedTests}
+            detectedMisconceptionId={detectedMisconception}
+            referenceSnippet={referenceSnippet}
+            queuedPrompt={queuedPrompt}
+            onConsumedPrompt={() => setQueuedPrompt(null)}
+          />
+        )}
       </div>
-
-      <NandiniDrawer
-        open={nandiniOpen}
-        onClose={() => setNandiniOpen(false)}
-        concept={concept}
-        activeWidgetSummary={widgetSummary}
-        failedTestNames={failedTests}
-        detectedMisconceptionId={detectedMisconception}
-        referenceSnippet={referenceSnippet}
-        queuedPrompt={queuedPrompt}
-        onConsumedPrompt={() => setQueuedPrompt(null)}
-      />
     </AppShell>
   );
 }
