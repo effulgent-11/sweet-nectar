@@ -413,7 +413,7 @@ export function LivingCanvasClient({
                       {transferResult.missing.length === 0 ? (
                         <div>
                           <strong>Strong transfer verified.</strong> You captured every key invariant (
-                          {transferResult.matched.join(' · ')}). Scheduled cleanly in your FSRS-6 memory cycle.
+                          {transferResult.matched.join(' · ')}). Saved to your spaced review schedule.
                         </div>
                       ) : (
                         <div>
@@ -458,7 +458,7 @@ export function LivingCanvasClient({
               </Link>
             ) : (
               <Link href="/map" className="sn-btn-primary">
-                View Knowledge Constellation →
+                View Study Map →
               </Link>
             )}
           </nav>

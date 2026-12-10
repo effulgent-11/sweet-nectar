@@ -12,6 +12,11 @@ const FORBIDDEN_UI_STRINGS = [
   'Active Companion',
   'AI-Native Studio',
   'AI Assistant',
+  'Open Course DSL',
+  'BKT Mastery',
+  'FSRS-6',
+  'Knowledge Constellation',
+  'Sweet Nectar',
 ];
 
 function rgbStringToHex(rgb: string): string | null {

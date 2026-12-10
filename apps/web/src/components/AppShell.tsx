@@ -7,12 +7,14 @@ import { themes, type ThemeId } from '@nectar/design-tokens';
 import { TUTOR_IDENTITY } from '@nectar/ai-engine';
 import { useLearner } from '@/lib/learner-store';
 
+export const BRAND_NAME = 'Forma';
+
 const THEME_SWATCHES: { id: ThemeId; swatch: string; label: string }[] = [
-  { id: 'alabaster', swatch: '#DCE8FA', label: themes.alabaster.name },
-  { id: 'botanical', swatch: '#D5EAE2', label: themes.botanical.name },
-  { id: 'atelier', swatch: '#F0E4CE', label: themes.atelier.name },
-  { id: 'dawn', swatch: '#F0DCE4', label: themes.dawn.name },
-  { id: 'midnight', swatch: '#1C2738', label: themes.midnight.name },
+  { id: 'alabaster', swatch: '#D6E4EE', label: themes.alabaster.name },
+  { id: 'botanical', swatch: '#D2E5DC', label: themes.botanical.name },
+  { id: 'atelier', swatch: '#ECE2CE', label: themes.atelier.name },
+  { id: 'dawn', swatch: '#ECDBE3', label: themes.dawn.name },
+  { id: 'midnight', swatch: '#172434', label: themes.midnight.name },
 ];
 
 export interface AppShellProps {
@@ -31,22 +33,22 @@ export function AppShell({ onOpenNandini, showNandiniButton = true, children }: 
     <>
       <header className="sn-header">
         <div className="sn-header-inner">
-          <Link href="/" className="sn-brand" aria-label="Sweet Nectar Home">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <Link href="/" className="sn-brand" aria-label={`${BRAND_NAME} Home`}>
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
               <path
-                d="M12 2.5C8.5 6.8 5.5 10.6 5.5 14.2C5.5 18 8.4 21 12 21C15.6 21 18.5 18 18.5 14.2C18.5 10.6 15.5 6.8 12 2.5Z"
-                fill="var(--accent-soft)"
-                stroke="var(--accent-primary)"
-                strokeWidth="1.75"
+                d="M16 4.5L27.5 16L16 27.5L4.5 16L16 4.5Z"
+                stroke="var(--ink-heading)"
+                strokeWidth="1.65"
               />
               <path
-                d="M12 7.5V16.8M12 12.2L15.2 10.2"
-                stroke="var(--accent-spark)"
-                strokeWidth="1.75"
+                d="M16 9.2C19.8 9.2 22.8 12.2 22.8 16C22.8 19.8 19.8 22.8 16 22.8"
+                stroke="var(--accent-primary)"
+                strokeWidth="1.9"
                 strokeLinecap="round"
               />
+              <circle cx="16" cy="16" r="2.7" fill="var(--accent-spark)" />
             </svg>
-            <span>Sweet Nectar</span>
+            <span>{BRAND_NAME}</span>
           </Link>
 
           <nav className="sn-nav" aria-label="Primary navigation">
@@ -57,15 +59,15 @@ export function AppShell({ onOpenNandini, showNandiniButton = true, children }: 
               href={learnHref}
               className={`sn-nav-link ${pathname.startsWith('/learn') ? 'is-active' : ''}`}
             >
-              Learn
+              Study
             </Link>
             <Link href="/map" className={`sn-nav-link ${pathname === '/map' ? 'is-active' : ''}`}>
-              Constellation
+              Map
             </Link>
           </nav>
 
           <div className="sn-header-actions">
-            <div className="sn-theme-dots" role="group" aria-label="Nature theme palette">
+            <div className="sn-theme-dots" role="group" aria-label="Theme palette">
               {THEME_SWATCHES.map((t) => (
                 <button
                   key={t.id}
