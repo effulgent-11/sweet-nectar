@@ -1,129 +1,105 @@
-# 01 — Product Specification: The Flow-First AI-Native Learning Platform
+# 01 — Product Specification: The Learning OS Platform
 
-> **North Star:** A calm, deeply interactive learning space where anyone can turn a topic—or their own materials—into a living learning experience that teaches like a great tutor (by asking, showing, and letting you try), pulls you effortlessly into **flow state**, makes understanding stick, and grows your curiosity.
+> **North Star:** A calm, deeply interactive learning space where anyone can turn a topic—or their own materials—into a living interactive course and shareable Interactive Book that teaches like a great tutor (by asking, showing visually, and letting you try), sustains **generative flow**, makes understanding stick, and grows curiosity.
 
 ---
 
 ## 1. The Core Problem We Are Solving (First Principles)
 
-Today, trying to deeply learn anything forces a human to shatter their focus across **five disconnected tools**:
+Today, deeply learning a hard subject forces a human to shatter attention across **five disconnected tools**:
 1. A textbook, blog, or video (**passive** — creates the illusion of understanding).
-2. A ChatGPT tab (**noisy** — dumps walls of text, gives away answers, forgets what you know).
-3. A diagram or YouTube explainer (**static** — you can't touch it, break it, or test "what if?").
-4. A separate coding sandbox or workspace (**high friction** — setup pain breaks focus).
-5. A flashcard app like Anki (**chore** — disconnected from understanding, tedious to maintain).
+2. A generic chat tab (**noisy** — dumps walls of text, spoils answers, forgets what you already know).
+3. A static diagram or explainer (**untouchable** — you cannot manipulate parameters, break invariants, or test *"what if?"*).
+4. A separate coding environment or setup guide (**high friction** — environment setup breaks concentration).
+5. A standalone flashcard app (**disconnected** — tests rote recall separated from living mental models).
 
-Every tab switch kills concentration. Every wall of text kills curiosity. Every mismatch in difficulty (too easy = boredom; too hard = frustration) kicks you out of focus.
+Every tab switch leaves attention residue. Every wall of text kills curiosity. Every mismatch in difficulty kicks the learner out of generative flow.
 
-**Our answer:** Replace that fragmented mess with **one unified, zero-friction Learning Space** designed from the ground up for **deep understanding, curiosity, and flow state**.
+**Our answer:** Unify reading, interactive visual models, hands-on practice labs, spaced memory, and personal tutoring (**Nandini**) inside **one serene, zero-friction Learning Space**.
 
 ---
 
 ## 2. The 6 Co-Equal Pillars of a Great Learning Experience
 
-Flow state alone is not enough—a video game has flow without teaching you anything. A truly path-breaking learning platform balances **six equal pillars**:
+Flow state alone is not enough—a video game produces flow without producing understanding. A serious learning platform balances **six equal pillars**, rooted in Layer 0 human learning laws ([`docs/constitution/01-human-learning-and-focus.md`](./constitution/01-human-learning-and-focus.md)):
 
 | Pillar | What It Guarantees |
 | :--- | :--- |
-| **1. Learning Science & Outcomes** | Understanding actually *sticks* and transfers to real work (Ask → Show → Try, mastery verification, spaced FSRS-6 memory refresh). |
-| **2. Reference-Grade Material Quality** | Every concept is accurate, timeless, well-structured, and good enough to return to as a trusted reference book—zero superficial fluff. |
-| **3. Writing Craft & Progressive Depth** | Clear intuition before jargon, concrete walkthroughs, real edge cases and trade-offs—never bloated walls of LLM text. |
-| **4. Studio-Grade Diagrams & Animations** | Crisp, 60fps interactive visuals and explorable simulations that make invisible systems obvious at a glance. |
-| **5. Hands-On Interactivity & Real Projects** | You don't just read *about* ideas—you manipulate them, debug broken systems, and build real scaffolded projects. |
-| **6. Flow State & Calm Focus** | Challenge stays ~3–5% above your current skill (never bored, never stuck), feedback responds in <100ms, zero tab-switching, zero popup clutter, and fearless curiosity. |
+| **1. Human Learning & Outcomes** | Understanding actually *sticks* and transfers to unseen work (Ask-Before-Show misconception repair, BKT mastery verification, FSRS-6 concept-varied memory refresh). |
+| **2. Publishable-Work Material Quality** | Every lesson reads like a landmark published work—accurate, timeless, lucid, and clean enough to revisit as a trusted Interactive Book. |
+| **3. Progressive Depth Without Jargon Walls** | Clean `Foundational` · `Applied` · `Systems` depth layers; concrete models earn every abstraction before formal notation appears. |
+| **4. Studio-Grade Interactive Visuals** | Crisp, 60fps spatial instruments and execution tracers that make invisible systems (vectors, hash rings, stack frames, crawl graphs) obvious at a glance. |
+| **5. Authentic Hands-On Practice & Projects** | Learners manipulate live models, trace execution, repair real bugs in browser-native labs (`< 1s`), and build scaffolded projects. |
+| **6. Deep Focus & Generative Flow** | Challenge tracks ~3–5% above current mastery, feedback fires in `< 100ms`, zero tab-switching, zero popup clutter, and fearless curiosity. |
 
 ---
 
-## 3. How the App Actually Works (No Artificial "Modes")
+## 3. Three Clean Spaces (No Artificial "Modes")
 
-A real learner does not sit down thinking *"Let me switch to Mode 2."* They sit down with a natural human goal: *"I want to master AI Engineering,"* *"Help me understand this GitHub repo,"* or *"Refresh me on consistent hashing before my interview."*
+A learner does not sit down thinking *"Let me switch to Mode 2."* They arrive with a natural goal: *"Master AI Engineering,"* *"Learn Python from first principles,"* *"Understand this GitHub repository,"* or *"Sharpen System Design before my interview."*
 
-So the entire product is organized around **just 3 clean, intuitive spaces**—not complicated menus or disconnected modes:
+The entire product lives inside **three calm, connected spaces**:
 
 ```mermaid
 flowchart LR
-    H["1. HOME (Your Calm Learning Space)"] --> C["2. THE LIVING CANVAS (Where Flow Happens)"]
-    C --> M["3. YOUR KNOWLEDGE MAP (Lifelong Progress & Memory)"]
+    H["1. HOME (Your Calm Library & Universal Input)"] --> C["2. THE LIVING CANVAS (Course + Shareable Book + Lab)"]
+    C --> M["3. KNOWLEDGE CONSTELLATION (Lifelong Mastery & Memory)"]
     M --> H
 ```
 
-### Space 1 — Home (Your Calm Learning Space)
-Everything starts in one quiet, uncluttered place:
-- **Continue Your Flow:** One prominent card resuming the exact beat where you left off.
-- **3-Minute Daily Warm-Up:** Only appears when concepts you learned earlier are close to fading—a quick, fresh micro-challenge to lock them into long-term memory before you start new material.
-- **Start From Anything (One Universal Input Bar):**
-  - Pick a **curated flagship path** (starting with **AI Engineering** & **System Design**, followed by **DSA** & **SEO**), **OR**
-  - Type any topic (*"Teach me how transformer KV caching works"*), **OR**
-  - Drop in your own materials (**PDFs, web URLs/blogs, Markdown notes, YouTube links, or a GitHub repo**).
-  - *Crucial principle:* Whether you open a flagship course or drop in your own GitHub repo, it opens in the **exact same Living Canvas** with the exact same visual & interactive quality.
+### Space 1 — Home (Your Calm Library)
+- **Continue Where You Left Off:** One clear card restoring your exact mental stack with zero attention friction.
+- **3-Minute Memory Warm-Up:** Appears only when previously learned concepts approach forgetting—fresh, concept-varied micro-challenges scheduled by FSRS-6.
+- **Start From Anything (Universal Input Bar):**
+  - Open a **curated flagship path** (**AI Engineering**, **System Design**, **DSA**, **SEO**, and **Programming Languages** starting with **Python**), **OR**
+  - Enter any topic (*"Teach me Python closures and generators"* or *"How does transformer KV caching work?"*), **OR**
+  - Drop in your own materials (**PDFs, web URLs, Markdown notes, YouTube transcripts, or a GitHub repository**).
+  - *Maker = Learner Symmetry:* Flagship courses and user-compiled courses run inside the **exact same Open Course DSL and Living Canvas**.
 
-### Space 2 — The Living Canvas (Reading, Visualization, Practice & Tutoring Unified)
-This is the core surface of the platform—a serene, high-contrast editorial workspace where reading, interactive visualization, hands-on engineering labs, and contextual tutoring coexist naturally:
-- **Immediately Readable, Never Artificially Gated:** Every lesson reads cleanly from top to bottom like a landmark interactive publication—no locked opacity dimmed cards, no artificial mode switches.
-- **Integrated Interactive Visualizations & Labs:** Manipulable models, parameter explorers, and live code/system sandboxes sit directly inline beside the prose where the concept demands them.
-- **Inline Explanation Depth (`Foundational` · `Applied` · `Systems`):** Readers can step deeper into math, code, and production edge cases—or step back to core intuition—without leaving their place.
-- **Contextual Tutor & Inline Detours:** Highlight any passage or ask a question in the collapsible Tutor panel; the Tutor sees your exact live widget/code state, guides without spoiling, and opens tangent explorations inline with a single click back.
-- **One-Click Publishing & Sharing:** Any lesson, course, or personal study guide built inside the system can be published as a clean, shareable interactive reference.
+### Space 2 — The Living Canvas (Reading, Visualization, Practice & Nandini Unified)
+- **Immediately Readable, Never Artificially Gated:** Every lesson reads cleanly top-to-bottom like a published interactive book—no dimmed/locked cards blocking scroll, no artificial mode switches.
+- **Inline Interactive Instruments & Live Practice Labs:** Vector explorers, execution-frame tracers, architecture simulators, and browser-native Python/JS/SQL/HTML labs sit directly inline beside the prose where the concept demands them.
+- **Inline Explanation Depth (`Foundational` · `Applied` · `Systems`):** Readers move cleanly between clear mental models, production code/mechanics, and formal math/complexity/failure budgets without losing their place.
+- **Nandini (Personal Tutor) & Inline Curiosity Detours:** Open **Nandini** anytime or highlight a passage. Nandini sees your exact diagram state, stack step, or failing test case, guides via a calibrated 4-rung Socratic ladder without spoiling on Turn 1, and answers side questions in inline Curiosity Detours with 1-click return.
+- **One-Click Shareable Interactive Book:** Any course or personal study guide publishes cleanly as a permanent, shareable interactive reference.
 
-### Space 3 — Your Knowledge Map (Your Lifelong Brain)
-A clean visual map of everything you are learning across subjects:
-- Shows what is **Solid (Mastered)**, **In Progress**, **Fading (Due for Quick Refresh)**, and **Up Next**.
-- Shows **Cross-Domain Bridges** as your library grows (e.g., *Probability* connecting to *LLM Sampling* in AI Engineering and *A/B Testing* in SEO).
-- Lets you switch your active **Goal Path** anytime (e.g., *"Deep Mastery"* vs. *"14-Day Interview Sprint"* vs. *"Quick Reference"*), automatically reshuffling what's highlighted next without losing your progress.
+### Space 3 — Knowledge Constellation (Your Lifelong Brain)
+- Visualizes every concept across subjects as **Mastered**, **In Progress**, **Due for Refresh**, or **Up Next**.
+- Illuminates **Cross-Domain Bridges** (e.g., *Python mutability & hashing* connecting to *DSA Hash Maps* and *System Design Consistent Hashing*).
+- Lets learners change their active **Goal Path** anytime (*Deep Mastery*, *Career Build*, *Interview/Exam Sprint*, *Quick Reference*)—automatically re-prioritizing the DAG without losing progress.
 
 ---
 
-## 4. Adaptive Learner Profile (User Schema)
+## 4. Adaptive Learner Profile (Synced 1:1 with `packages/schema`)
 
-**In plain English: What is an Adaptive Learner Profile, and why does it matter?**
-Imagine walking into a room with a great human tutor. Before they start talking, they quickly figure out *three simple things*: (1) What do you already know? (2) Why are you learning this today? (3) How fast and deep do you want to go?
+Before a great human mentor begins teaching, they notice three things: what you already know, why you are learning right now, and how fast you want to move. Without that adaptation, static courses lose beginners in unexplained assumptions and bore experienced engineers with basics they mastered years ago.
 
-Without that, **every static course fails someone**: an undergrad gets lost in jargon, a senior engineer gets bored sitting through basics they mastered five years ago, and an interview candidate wastes hours on theory instead of trade-offs.
+The same rigorous core curriculum adapts its framing, starting depth, and contrastive examples via `LearnerProfileSchema` ([`packages/schema/src/index.ts`](../packages/schema/src/index.ts)):
 
-**What it actually changes on screen (same rigorous core material, tailored delivery):**
-- **Undergrad learning RAG for the first time:** Starts with an intuitive analogy, reveals Beat-by-Beat Focus Flow, explains what an embedding is before showing code, and gives gentle step-by-step hints.
-- **Working Engineer building an AI feature:** Skips basic definitions automatically, defaults to `Standard/Deep` with real Python + latency/cost trade-offs, and opens the full lab immediately.
-- **Candidate in a 14-day Interview Sprint:** Highlights high-frequency failure modes, pushes harder trade-off defense prompts, and schedules tighter spaced-review loops.
-
-We start by designing deeply for **High School/Undergrad, Postgrad, and Working Professionals**, while building the User Schema cleanly so **Young Learners (K–8)** and **non-technical hobbies/languages/arts** plug in cleanly later:
-
-| Schema Field | Options / Structure | How It Adapts the Experience |
+| Schema Field | Canonical Options | How It Adapts the Experience |
 | :--- | :--- | :--- |
-| **`stage`** | `undergrad` · `postgrad` · `professional` · `self_learner` *(future: `young_learner`)* | Sets baseline assumptions, framing examples, and default scaffolding density. |
-| **`active_goal`** | `deep_mastery` · `career_build` · `interview_or_exam_sprint` · `quick_reference` · `curiosity_hobby` | Reshapes the path through the Knowledge Graph (e.g., Interview Sprint prioritizes high-yield patterns & timed drills; Quick Reference jumps straight to visual mental model + trade-offs). |
-| **`depth_preference`** | `intuitive` · `balanced` · `technical_dense` | Sets the default depth layer on every concept (always overridable inline per beat). |
-| **`pacing_style`** | `guided_flow` (beat-by-beat) · `free_book` (open scrollable canvas) | Controls whether beats reveal progressively in Flow Pacing or open freely like an interactive book. |
-| **`tutor_style`** | `socratic_guide` (ask first, nudge gently) · `direct_coach` (concise hints, faster reveal) | Tunes how quickly the AI Tutor moves from questions to worked demonstrations. |
-| **`domain_backgrounds`** | List of familiar domains (e.g., `python`, `finance`, `music`, `sports`) | Lets the AI Tutor & Morph-Explanation engine pick analogies that immediately click with *your* brain. |
-| **`mastery_state`** | Per-concept `{ p_mastery (BKT), stability, difficulty, due_at (FSRS-6), misconceptions[] }` | Drives silent challenge–skill calibration (+3–5% flow channel) and 3-minute spaced retention refreshes. |
+| **`stage`** | `high_school` · `undergrad` · `postgrad` · `professional` · `self_learner` *(extensible: `young_learner`)* | Sets baseline framing, prerequisite assumptions, and scaffolding density. |
+| **`activeGoal`** | `deep_mastery` · `career_build` · `interview_or_exam_sprint` · `quick_reference` · `curiosity_hobby` | Routes through the Knowledge Graph DAG (e.g., Interview Sprint prioritizes failure modes & trade-offs; Career Build emphasizes production labs). |
+| **`defaultDepth`** | `foundational` · `applied` · `systems` | Sets the starting depth tier on every concept (always overridable inline per block). |
+| **`tutorCadence`** | `socratic_guide` · `direct_coach` | Controls whether **Nandini** starts at Rung 1 (gentle conceptual nudge) or moves directly to Rung 2 (narrow scope) before revealing worked analogies. |
+| **`domainBackgrounds`** | Familiar domains/languages (e.g., `javascript`, `java`, `python`, `finance`, `music`) | Enables **contrastive transfer**—e.g., when an engineer who knows JavaScript learns Python, Nandini and explanations contrast exact mental-model differences (`object binding`, `mutable defaults`, `generators`) rather than teaching variables from scratch. |
+| **`masteryState`** | Per-concept `{ pMastery (BKT), stabilityDays, difficulty, retrievability, dueAtIso (FSRS-6), observedMisconceptions[] }` | Skips already-mastered prerequisites, targets specific misconceptions, and schedules concept-varied spaced reviews. |
 
 ---
 
-## 5. Modular Platform Architecture (Think Universal, Build Sharply)
+## 5. Modular Platform Architecture (1 Shared Kernel + Pluggable Domain Studios)
 
-Under the hood, the app follows our **Modular Learning OS** design:
-- **1 Shared Kernel:** Learner Profile, Knowledge Graph, Memory Engine (BKT + FSRS-6), Ask→Show→Try Runtime, Parametric Visual/Animation Engine, AI Tutor, Material Ingestion, and Shareable Book Renderer.
-- **Pluggable Domain Studios:** Clean plugins that add domain-native hands-on practice without cluttering the core UI:
-  - **Horizon 1 (Build Now):** *Technical & Systems Studio* — powers **AI Engineering** & **System Design** first (authored *inside* the system using the exact same authoring engine users get!), immediately followed by **DSA** & **SEO**, plus any user-uploaded topic, PDF, URL, or GitHub repo.
-  - **Horizon 2–3 (Plug In Cleanly Later):** *Interview/Exam Arena*, *Human Language Fluency Studio* (voice + audio), *Arts & Music Studio* (ear trainer + visual critique), *Embodied Hobbies*, and a kid-safe *Young Explorer Shell*.
-
----
-
-## 6. What "Highest Order of Craft" Means (Non-Negotiable Bar)
-
-Before we write production code for the full platform, **every single lesson and visual must pass this bar**:
-1. **Studio-Grade Visuals & 60fps Animations:** Crisp, interactive parametric visuals and choreographed animations (React/SVG/Mafs/React Flow/Shiki/Remotion Player)—*never* blurry AI-generated diagrams or walls of dry text.
-2. **Every Concept Has a "Touch It" Moment:** You don't just read *about* chunking, consistent hashing, binary search, or crawl budget—you **manipulate it** and watch cause-and-effect happen live.
-3. **True Tutor Intelligence:** The AI Tutor sees *exact widget state and mistakes*, never dumps answers on turn 1, never sycophantically agrees with wrong reasoning, and never traps you in an annoying loop.
-4. **Maker = Learner Symmetry:** Our flagship courses (**AI Engineering, System Design, DSA, SEO**) are built using the **exact same format and engine** that turns a learner's own materials into a course or shareable interactive book.
+- **1 Shared Learning OS Kernel (`packages/kernel`, `packages/schema`, `packages/visuals`, `packages/sandbox`, `packages/ai-engine`):** Learner Profile, Knowledge Graph DAG, BKT + FSRS-6 Memory Engine, Ask-Before-Show Runtime, 60fps Visual Instruments, Browser-Native Practice Labs, **Nandini**, Material Ingestion, and Shareable Book Renderer.
+- **Pluggable Domain Studios:**
+  - **Horizon 1 (Build Now — *Technical & Engineering Studio*):** Powers **AI Engineering**, **System Design**, **DSA**, **SEO**, and **Programming & Technical Languages** (starting with **Python**, extensible cleanly to TypeScript, SQL, Rust, Go)—plus any user-provided topic, PDF, URL, YouTube transcript, or GitHub repository.
+  - **Horizon 2–3 (Plug In Cleanly Post-v1.0):** *Interview/Exam Arena*, *Human Language Fluency Studio (Voice + Audio)*, *Arts & Music Studio*, *Embodied Hobbies*, and a kid-safe *Young Explorer Shell*.
 
 ---
 
-## 7. Concrete Next Milestones (From This Spec to Working Reality)
+## 6. Execution Governance & Active Blueprints
 
-| Step | Deliverable | What You Can Review / Experience |
-| :--- | :--- | :--- |
-| **Step 1 (Now)** | `docs/01-product-spec.md` *(this doc)* | Review & lock the Flow-First product model, 3 spaces, and User Schema. |
-| **Step 2** | `docs/02-learning-and-craft.md` | Exact rules for writing depth levels, diagram/animation triggers, Ask→Show→Try beats, projects, and AI Tutor guardrails. |
-| **Step 3** | **Live Clickable Prototype (1 Complete Lesson)** | Experience a *real, working, studio-grade* **AI Engineering** lesson (*Why RAG Hallucinates*) with interactive chunking simulator, live animations, depth toggle, Flow Pacing vs. Book scroll, and Tutor drawer—right in your preview! |
-| **Step 4** | `docs/03-course-format.md` & `docs/04-tech-architecture.md` → **Full Platform Build** | Lock the typed Course DSL, plugin architecture, and build the real platform in vertical slices (Core App + Visual Engine → AI Tutor & Memory → Material Ingestion Studio → Flagship Courses). |
+Product execution is governed by our frozen phased plan and live tracker:
+- **Master Architecture (5 Layers · 18 Aspects):** [`docs/00-master-aspects-and-execution-plan.md`](./00-master-aspects-and-execution-plan.md)
+- **Phased Co-Evolutionary Plan & Course Factory:** [`docs/00-execution-plan-and-governance.md`](./00-execution-plan-and-governance.md)
+- **Phase 2 Technical Architecture & Golden Module Blueprint:** [`docs/04-phase2-architecture-and-golden-module.md`](./04-phase2-architecture-and-golden-module.md)
+- **Live Build Status:** [`docs/PROGRESS.md`](./PROGRESS.md)

@@ -71,13 +71,13 @@ function detectCycle(course: Course): string[] | null {
   return null;
 }
 
-/** Deterministic execution check for JS and Python sandbox labs */
+/** Deterministic execution check for JS, TS, Python, SQL, and declarative audit sandbox labs */
 function runCodeAssertions(
-  runtime: 'javascript' | 'python' | 'html_audit' | 'architecture_sim',
+  runtime: 'javascript' | 'typescript' | 'python' | 'sql' | 'html_audit' | 'architecture_sim',
   code: string,
   assertions: { name: string; assertionCode: string }[]
 ): { passed: boolean; error?: string } {
-  if (runtime === 'javascript') {
+  if (runtime === 'javascript' || runtime === 'typescript') {
     try {
       const script = `${code}\n${assertions.map((a) => `(() => { ${a.assertionCode} })();`).join('\n')}`;
       vm.runInNewContext(script, {}, { timeout: 1500 });
@@ -91,6 +91,22 @@ function runCodeAssertions(
     try {
       const pyScript = `${code}\n${assertions.map((a) => a.assertionCode).join('\n')}\n`;
       execFileSync('python3', ['-c', pyScript], { timeout: 3000, stdio: 'pipe' });
+      return { passed: true };
+    } catch (err) {
+      return { passed: false, error: err instanceof Error ? err.message : String(err) };
+    }
+  }
+
+  if (runtime === 'sql') {
+    try {
+      const pySqlHarness = [
+        'import sqlite3',
+        'conn = sqlite3.connect(":memory:")',
+        `sql_code = ${JSON.stringify(code)}`,
+        'cur = conn.cursor()',
+        ...assertions.map((a) => a.assertionCode),
+      ].join('\n');
+      execFileSync('python3', ['-c', pySqlHarness], { timeout: 3000, stdio: 'pipe' });
       return { passed: true };
     } catch (err) {
       return { passed: false, error: err instanceof Error ? err.message : String(err) };

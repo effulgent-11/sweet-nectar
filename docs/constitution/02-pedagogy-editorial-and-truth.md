@@ -10,6 +10,7 @@ Every domain obeys its own native mastery loop. Courses must use domain-authenti
 - **System Design:** Constraint-driven architecture reasoning, back-of-the-envelope math, distributed traffic/queue/failure simulation, Staff-level trade-off defense.
 - **DSA:** Invariant discovery, synchronized memory/pointer/graph state tracing, pattern recognition under constraints, adversarial edge-case coding.
 - **SEO:** Search-engine crawl/render/index mechanics, live HTML/robots/canonical/schema auditing, search-intent modeling, internal link graph & growth strategy.
+- **Programming & Technical Languages (Python, TypeScript, SQL, Rust, Go, etc.):** Execution mental models (notional machine: stack frames, name-to-object bindings, mutability, closures, event loops, ownership, SQL logical query order), contrastive transfer from languages the learner already knows, step-by-step execution prediction, and idiomatic AST/linter craftsmanship.
 
 ## 2. Publishable-Work Exposition & Editorial Standard
 - **Publishable Book Standard:** Every lesson must read like a landmark published work (think *The Feynman Lectures*, *Stripe Press*, or *Designing Data-Intensive Applications*)—lucid, graceful, deeply clear, and intellectually rigorous. Never overcomplicate with academic stiffness, and never dumb concepts down.

@@ -15,6 +15,7 @@ describe('Self-Governing Quality Machine (@nectar/quality-gates)', () => {
     'system-design-sample.json',
     'dsa-sample.json',
     'seo-sample.json',
+    'python-language-sample.json',
   ]) {
     it(`PASSES golden flagship fixture across all deterministic + execution gates: ${domainFile}`, () => {
       const report = lintCourse(loadFixture(domainFile));

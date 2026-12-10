@@ -1,82 +1,85 @@
-# 03 — Design System & Interaction Architecture Specification (2026 Frontier Standard)
+# 03 — Design System & Interaction Architecture Specification
 
-> **Foundational Mandate:** Design is not cosmetic polish added after engineering. Design *is* the cognitive interface through which human understanding happens. Every typographic decision, contrast ratio, surface hierarchy, and micro-interaction must meet the standard of the finest enduring digital craft (Stripe Press, Linear, Apple HIG, Bartosz Ciechanowski, Edward Tufte, and Rauno Freiberg / Emil Kowalski's interaction engineering discipline).
+> **Foundational Mandate:** Design is not cosmetic polish added after engineering. Design *is* the cognitive interface through which deep reading, spatial intuition, and calm focus occur. Our aesthetic strikes a refined middle ground: **reading-first editorial elegance** paired with **subtle, modern frosted daylight glass** and **nature-inspired palettes** using rich, deep chromatic inks rather than flat-black monotony.
+>
+> **Executable Token Source of Truth:** [`packages/design-tokens/src/index.ts`](../packages/design-tokens/src/index.ts) (21/21 automated WCAG 2.2 AA + APCA unit tests).
 
 ---
 
-## 1. Visual Philosophy: Quiet Precision & High Data-Ink Ratio
+## 1. Visual Philosophy: Reading-First Nature Elegance & Subtle Frosted Glass
 
-1. **Monochrome Base, Earned Color:** Over 90% of any viewport is calm neutral ground and crisp typography. Color is never decorative; it appears strictly to carry semantic meaning (a verified state, an active focus, a boundary error, or a distinct data series).
-2. **Typography Is the Primary Interface:** In a serious learning platform, most of the user's attention is spent reading, tracing, and reasoning. Legibility, rhythm, line length, and optical hierarchy come before chrome.
-3. **Zero Gimmicks (Explicit Prohibition List):**
+1. **Light-First, Nature-Inspired Calm:** Learners read and think best on serene daylight grounds inspired by natural light and paper (*Alabaster Sky*, *Botanical Mist*, *Sunlit Ivory*, *Dawn Quartz*), paired with an optional low-halation evening mode (*Midnight Slate*).
+2. **Deep Chromatic Inks (No Flat-Black Monotony):** Headlines and body prose use calibrated deep chromatic inks—Prussian Navy, Deep Pine, Editorial Indigo-Ink, and Deep Indigo-Plum—that preserve book-grade crispness (`APCA Lc ≥ 90` headings, `Lc ≥ 75` prose) while giving the page quiet warmth and life.
+3. **Subtle Modern Frosted Glass:** Elevated interactive panels, floating controls, and the **Nandini** drawer use gentle translucent daylight glass (`rgba(255,255,255,0.78–0.90)` with fine `1px` specular highlights and soft backdrop blur)—never heavy opaque chrome and never glassy clutter that compromises legibility.
+4. **Prose-to-Diagram Semantic Color Synchronization:** Key semantic terms in prose share exact chromatic tokens with their corresponding vectors, nodes, or stack frames in the adjacent interactive instrument (3Blue1Brown / Mayer signaling), letting learners cross-reference word and diagram instantaneously.
+5. **Typography Is the Primary Interface:** Reading comfort, generous whitespace, calm rhythm, and optical hierarchy come before chrome.
+6. **Zero Gimmicks & Zero AI Buzzwords (Explicit Prohibition List):**
    - **No** low-contrast gray-on-gray body prose or unreadable muted text on tinted surfaces.
-   - **No** moving dashed SVG arrows, pulsing status dots, neon glows, or decorative animations.
+   - **No** moving dashed SVG arrows, pulsing status dots, neon glows, or decorative bounce animations.
    - **No** artificial dimmed/blurred "locked" cards (`opacity: 0.4`) blocking the learner from reading naturally.
-   - **No** gradient headline text, grid-line backgrounds, purple-on-dark AI clichés, or deeply nested card boxes.
-   - **No** artificial mode switches that split reading, thinking, and practicing into disconnected screens.
+   - **No** gradient headline text, background grid/particle meshes, purple-on-dark AI clichés, or deeply nested card boxes.
+   - **No** clunky AI UI labels (*"Socratic AI Tutor"*, *"Active Companion"*, *"AI-Native Studio"*) and **no** third-party brand logos. The personal tutor is simply named **Nandini**.
 
 ---
 
-## 2. Dual Contrast & Color Architecture (WCAG 2.2 AA + APCA)
+## 2. Dual Contrast & Multi-Theme Color Architecture (WCAG 2.2 AA + APCA)
 
-Legacy WCAG 2.1 contrast ratios produce dangerous false positives in Dark Mode (passing colors that cause halation and eye fatigue) and ignore font weight and stroke thickness. Every token pair in our Design System is verified against **both**:
-- **WCAG 2.2 Level AA** (legal baseline: ≥4.5:1 normal text, ≥3.0:1 large text & UI controls)
-- **APCA (Advanced Perceptual Contrast Algorithm)** (perceptual reality: **Lc ≥ 75** for body prose, **Lc ≥ 60** for secondary metadata/labels, **Lc ≥ 90** for code & dense tables)
+Legacy WCAG 2.1 contrast ratios produce false positives in Dark Mode (passing harsh colors that cause halation and eye fatigue) and ignore font weight and polarity. Every ink/surface pair across all 5 themes is mathematically verified in CI (`packages/design-tokens/src/tokens.test.ts`) against **both**:
+- **WCAG 2.2 Level AA:** `≥ 4.5:1` normal text, `≥ 3.0:1` large text and interactive boundaries.
+- **APCA W3 (`0.0.98G-4g`):** `Lc ≥ 75` body prose and headings, `Lc ≥ 60` secondary metadata/labels, `Lc ≥ 58` semantic status inks.
 
-### Reference Palette Tokens (Light Editorial Paper & Dark Obsidian Studio)
-*Note: Dark mode is never a naive mathematical inversion of light mode—pure `#FFFFFF` on pure `#000000` causes halation; we use calibrated off-white on elevated charcoal.*
+### Canonical 5-Theme Palette Matrix (Synced 1:1 with `packages/design-tokens`)
 
-| Token Role | Light Editorial (Warm Paper) | Dark Studio (Obsidian) | Contrast Target | Usage Rule |
-| :--- | :--- | :--- | :--- | :--- |
-| **`bg.canvas`** | `#FAF9F6` | `#111110` | — | Primary page ground; eliminates sterile `#FFF` glare and harsh `#000` halation |
-| **`bg.surface`** | `#FFFFFF` | `#181817` | — | Elevated reading panels, interactive simulations, code workbenches |
-| **`bg.subtle`** | `#F3F2EE` | `#20201E` | — | Inline code blocks, table headers, interactive control tracks |
-| **`border.hairline`** | `rgba(20, 20, 19, 0.10)` | `rgba(255, 255, 255, 0.10)` | Subtle separation | 1px structural dividers; never heavy boxy outlines |
-| **`border.strong`** | `rgba(20, 20, 19, 0.22)` | `rgba(255, 255, 255, 0.22)` | ≥3:1 UI boundary | Interactive inputs, focused controls, active figure frames |
-| **`ink.primary`** | `#141413` | `#EDEDEC` | APCA Lc > 95 | **All body prose, headings, code, and primary diagram labels** |
-| **`ink.secondary`** | `#4A4945` | `#C2C1BB` | APCA Lc ≥ 60 | Captions, section numbers, secondary metadata (**never** body paragraphs) |
-| **`accent.primary`** | `#1D4ED8` (Architectural Ink Blue) | `#82BDFF` | WCAG AA + APCA ≥ 60 | Active interactive controls, links, focus rings—single restrained brand accent |
-| **`semantic.success`** | `#156D36` | `#4ADE80` | Verified | Passing tests, preserved invariants, verified mastery |
-| **`semantic.warning`** | `#92400E` | `#FBBF24` | Caution | Partial matches, trade-off tension, missing invariants |
-| **`semantic.error`** | `#B91C1C` | `#FF9999` | Failure | Severed boundaries, failing assertions, diagnosed root causes |
+| Token Role | **Alabaster Sky** *(Default)* | **Botanical Mist** | **Sunlit Ivory** | **Dawn Quartz** | **Midnight Slate** *(Evening)* |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **`bg.canvas`** | `#F4F7FB` | `#F2F7F5` | `#FAF6EE` | `#FBF5F7` | `#0F141B` |
+| **`bg.surface`** | `#FFFFFF` | `#FFFFFF` | `#FFFDF9` | `#FFFFFF` | `#161D27` |
+| **`bg.subtle`** | `#E9F0F8` | `#E5F0EC` | `#F1EAE0` | `#F4EAEF` | `#1F2836` |
+| **`glass.panel`** | `rgba(255,255,255,0.78)` | `rgba(255,255,255,0.78)` | `rgba(255,253,249,0.80)` | `rgba(255,255,255,0.80)` | `rgba(22,29,39,0.78)` |
+| **`ink.heading`** | `#12233E` *(Prussian Navy)* | `#112A26` *(Deep Pine)* | `#1E2034` *(Indigo-Ink)* | `#201B36` *(Indigo-Plum)* | `#F5F3EE` *(Warm Pearl)* |
+| **`ink.primary`** | `#1E2F4A` *(Sapphire-Slate)* | `#1C3833` *(Forest-Slate)* | `#2A2936` *(Warm Ink-Slate)* | `#2D2742` *(Dusk-Slate)* | `#E8EBF0` *(Ice-Parchment)* |
+| **`ink.secondary`** | `#42546E` | `#3D5954` | `#4E4A47` | `#524B68` | `#BDC5D1` |
+| **`accent.primary`** | `#1D4ED8` *(Sapphire)* | `#0E6B84` *(Ocean Teal)* | `#1E46B8` *(Ultramarine)* | `#3531A8` *(Royal Indigo)* | `#82BDFF` *(Glacial Cerulean)* |
+| **`accent.spark`** | `#B8420C` *(Coral-Amber)* | `#B34D0E` *(Terracotta)* | `#A84110` *(Burnished Ochre)* | `#B51745` *(Rose Carmine)* | `#E8B86D` *(Champagne Gold)* |
+| **`semantic.success`** | `#0E6B5E` | `#146C43` | `#166547` | `#0F6B60` | `#5CE0A8` |
+| **`semantic.warning`** | `#9A4B08` | `#924D0A` | `#8F4A0C` | `#994A08` | `#F5C451` |
+| **`semantic.error`** | `#B91C1C` | `#B42318` | `#B42318` | `#B91C1C` | `#FF9999` |
+
+*Evening dark mode is never a naive inversion to pure `#000000` / `#FFFFFF`; `#0F141B` ground with `#E8EBF0` ink prevents halation during extended night reading.*
 
 ---
 
 ## 3. Typographic System & Reading Geometry
 
-| Element | Size | Weight | Line Height | Tracking | Measure / Rules |
+| Element | Font Family | Size | Weight | Line Height | Measure / Rules |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **Lesson Title (`h1`)** | `30px`–`34px` | `600` | `1.18` | `-0.025em` | Editorial clarity; crisp left alignment |
-| **Section Heading (`h2`)** | `20px`–`22px` | `600` | `1.30` | `-0.015em` | Clear visual anchor; generous top margin (`48px`+) |
-| **Body Prose** | `16px`–`17px` | `400` | `1.65` | `0` | **Max `65ch` measure**; always `ink.primary`, never muted |
-| **UI Controls & Labels** | `13px`–`14px` | `500` | `1.35` | `0` | High contrast; zero tiny sub-12px text anywhere |
-| **Code & Numeric Data** | `13.5px`–`14px` | `400`–`500` | `1.55` | `0` | Monospace with `font-variant-numeric: tabular-nums` so numbers never jitter when sliders move |
-
-- **Font Pairing Discipline (Production App):** Maximum 2 families—e.g., **Newsreader / Instrument Serif** (optional editorial display) or **Inter / Geist** (primary sans with optical sizing) + **JetBrains Mono / Geist Mono** (code & metrics).
+| **Lesson Title (`h1`)** | `Newsreader` / `Instrument Serif` | `34px` | `600` | `1.15` | Editorial poise, `-0.02em` tracking, crisp left alignment |
+| **Section Heading (`h2`)** | `Newsreader` / `Inter` | `22px` | `600` | `1.28` | Clear visual anchor; generous top breathing room (`48px`+) |
+| **Body Prose** | `Inter` | `17px` | `400` | `1.65` | **Max `66ch` measure**; always `ink.primary`, never muted |
+| **UI Controls & Labels** | `Inter` | `14px` | `500` | `1.35` | High contrast; zero text below `12px` anywhere (including SVG labels) |
+| **Code & Numeric Data** | `JetBrains Mono` | `14px` | `400–500` | `1.55` | `font-variant-numeric: tabular-nums` so live readouts never jitter |
 
 ---
 
-## 4. Interaction & Motion Engineering (Freiberg / Kowalski Discipline)
+## 4. Interaction & Motion Engineering
 
-1. **Instant First, Animated Only With Purpose:**
-   - Core pointer hover states, tab switches, and button presses respond **instantly (0ms delay)**—no sluggish trailing transitions.
-   - Motion is reserved strictly for **object permanence and physical cause-and-effect** (e.g., a sliding window moving smoothly across tokens, a bar updating to a real calculation, a contextual sheet sliding cleanly from its edge).
-2. **Physics & Timing Constraints:**
-   - State-change transitions: `150ms–220ms` using `cubic-bezier(0.2, 0.8, 0.2, 1)` (fast out, settled rest—never bouncy/cartoonish).
-   - Every animation must be **interruptible** (if a user clicks fast or drags rapidly, the UI follows immediately without queuing animations).
-   - Full `prefers-reduced-motion: reduce` support across every component.
-3. **Direct Manipulation Standards (Ciechanowski / Tufte):**
-   - Every interactive figure computes from a **real underlying algorithm or deterministic simulation** (never fake hardcoded "if option B then 100%" animations).
-   - Labels sit **directly on the data** (spatial contiguity)—never separated into distant legends.
-   - Numeric readouts use `tabular-nums` so columns stay rock-steady during live slider scrubbing.
+1. **Instant First, Motion Only for Cause-and-Effect:**
+   - Hover states, theme switches, depth toggles, and button presses respond in **0ms** (`hoverMs: 0`)—no sluggish trailing effects.
+   - Smooth transitions (`180ms` state changes, `220ms` drawer glide, `cubic-bezier(0.2, 0.8, 0.2, 1)`) serve strictly to preserve object permanence when dragging vectors, stepping stack frames, or opening **Nandini**.
+   - Every animation is immediately **interruptible** and respects `prefers-reduced-motion: reduce`.
+2. **Direct Manipulation & Spatial Contiguity (Ciechanowski / Mayer / Tufte):**
+   - Every interactive figure computes from a **real underlying algorithm or deterministic model** (never hardcoded fake slides).
+   - Labels live **directly on or beside** the visual elements they describe—never hidden in detached legends.
+   - Live metrics use `tabular-nums` so numbers remain rock-steady while scrubbing.
 
 ---
 
 ## 5. Spatial Layout & Multi-Surface Architecture
 
-- **Desktop Canvas (`≥1024px`):**
-  - Clean centered editorial column (`65ch` prose, expanding gracefully to `860px` for wide interactive figures/labs) paired with a quiet, collapsible left outline and an on-demand right-hand Contextual Tutor drawer (`380px`) that never compresses or reflows reading typography erratically.
+- **Desktop Canvas (`≥ 1024px`):**
+  - Clean centered editorial column (`66ch` prose expanding cleanly to `880px` for wide visual instruments and live practice labs), flanked by a quiet collapsible outline rail on the left and **Nandini's** frosted glass drawer (`380px`) on the right that opens smoothly without erratic text reflow.
+  - Top bar stays calm and single-row: course breadcrumb, subtle 5-dot nature theme switcher, and **Nandini** trigger—zero marketing clutter.
 - **Mobile & Narrow Viewports (`360px–768px`):**
-  - Single unobstructed column, compact single-row header, horizontally scrollable code/tables, and native bottom/full-height sheet for the Tutor.
-- **Automated Design QA in CI:**
-  - Every UI component and generated interactive block is checked automatically for: APCA + WCAG 2.2 contrast compliance, zero horizontal overflow at `360px`, zero text <`12px`, keyboard focus visibility, and reduced-motion compliance.
+  - Single unobstructed column, compact single-row header, horizontally scrollable code blocks, and clean bottom/full-height sheet for **Nandini**.
+- **Automated Design QA in CI (Phase 2 Playwright Gate):**
+  - Renders actual `apps/web` screens in real Chromium at `1440px` & `360px` across light and dark themes, verifying live APCA + WCAG 2.2 contrast, zero horizontal overflow, minimum font sizes (`≥ 12px` labels, `≥ 16px` prose), zero forbidden UI strings, and saved screenshot exhibits.

@@ -49,6 +49,7 @@ export const DomainKindSchema = z.enum([
   'system_design',
   'dsa',
   'seo',
+  'programming_languages',
   'sciences',
   'human_languages',
   'arts_music',
@@ -101,6 +102,7 @@ export const VisualArchetypeSchema = z.enum([
   'embedding_space_2d',
   'distributed_topology',
   'consistent_hash_ring',
+  'execution_frame_trace',
   'memory_pointer_trace',
   'tree_graph_stepper',
   'crawl_index_graph',
@@ -134,12 +136,13 @@ export const SandboxTestCaseSchema = z.object({
 export const LabExerciseSchema = z.object({
   id: z.string().min(1),
   scaffoldingRung: z.enum(['worked', 'faded', 'debug_repair', 'milestone', 'capstone']),
-  runtime: z.enum(['javascript', 'python', 'html_audit', 'architecture_sim']),
+  runtime: z.enum(['javascript', 'typescript', 'python', 'sql', 'html_audit', 'architecture_sim']),
   prompt: z.string().min(15),
   starterCode: z.string().min(5),
   referenceCode: z.string().min(5),
   tests: z.array(SandboxTestCaseSchema).min(1),
   constraints: z.array(z.string()).default([]),
+  idiomChecks: z.array(z.string()).default([]),
 });
 
 export const LessonBlockSchema = z.discriminatedUnion('kind', [

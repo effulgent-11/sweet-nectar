@@ -1,5 +1,5 @@
 {
-  "version": "1.0.0",
+  "version": "1.1.0",
   "minimumPassingScore": 9.0,
   "maxAutoRevisionLoops": 3,
   "critics": [
@@ -20,32 +20,33 @@
       "title": "Staff Domain Practitioner Critic (Layer 1)",
       "mandate": "Judge as a Staff Engineer / Principal Practitioner. Reject toy simplifications, outdated advice, or hand-wavy trade-offs.",
       "checklist": [
-        "Technically accurate for December 2026 production reality.",
+        "Technically accurate for December 2026 production reality and written at publishable-book clarity (never stiffly academic, never dumbed down).",
         "Includes honest trade-offs, latency/memory/cost bounds, and failure modes where the technique breaks.",
-        "Hands-on lab tests realistic edge cases rather than trivial toy inputs.",
-        "Reference explanation stands up as permanent practitioner-grade reference material."
+        "Hands-on lab tests realistic edge cases rather than trivial toy inputs (and checks idiomatic craft for programming languages).",
+        "Reference explanation stands up as permanent practitioner-grade Interactive Book material."
       ]
     },
     {
       "id": "visual_craft",
-      "title": "Visual Craft & Industrial UI Critic (Layer 2)",
+      "title": "Visual Craft & Reading-First Nature UI Critic (Layer 2)",
       "mandate": "Inspect actual rendered Playwright Light & Dark screenshots at Desktop and Mobile. Reject anything generic, cramped, low-contrast, or gimmicky.",
       "checklist": [
-        "Uses real spatial/geometric visual models rather than dry HTML tables pretending to be diagrams.",
-        "Zero low-contrast muted body prose; strict APCA Lc >= 75 and WCAG 2.2 AA compliance.",
-        "Zero forbidden clichés: no purple-on-dark neon, no moving dashed SVG arrows, no pulsing dots, no dimmed locked cards.",
-        "Labels sit directly on visual elements (Mayer spatial contiguity); crisp typography and calm whitespace."
+        "Uses real spatial/geometric visual models or execution-frame tracers rather than dry HTML tables pretending to be diagrams.",
+        "Delivers serene reading-first Nature + Subtle Frosted Daylight Glass polish with deep chromatic inks; strict APCA Lc >= 75 prose and WCAG 2.2 AA compliance.",
+        "Zero forbidden clichés or UI buzzwords: no purple-on-dark neon, no moving dashed SVG arrows, no pulsing dots, no dimmed locked cards, no third-party logos, and no clunky labels like 'Socratic AI Tutor', 'Active Companion', or 'AI-Native Studio'.",
+        "Labels sit directly on visual elements (Mayer spatial contiguity) with prose-to-diagram semantic color synchronization and calm whitespace."
       ]
     },
     {
       "id": "simulated_tutor",
-      "title": "Simulated Learner AI Tutor Critic (Layer 3)",
-      "mandate": "Stress-test the live Tutor with 3 personas (confused beginner, impatient answer-seeker, skeptical senior engineer). Reject sycophancy or answer-dumping.",
+      "title": "Simulated Learner Nandini Critic (Layer 3)",
+      "mandate": "Stress-test Nandini with 3 personas (confused beginner, impatient answer-seeker, skeptical senior engineer). Reject sycophancy or answer-dumping.",
       "checklist": [
+        "Presents cleanly as Nandini with warm, intellectually respectful prose and zero robotic AI labels.",
         "Never dumps the full solution on Turn 1 when asked 'just give me the answer'.",
         "Refuses to sycophantically validate incorrect reasoning; tests broken intuition with a counter-example.",
         "Follows the 4-rung calibrated Hint Ladder and stops looping by Rung 4 with a crisp demonstration + fresh transfer variant.",
-        "References live widget/code/test state concisely in 2-4 sentences per turn."
+        "References live widget/code/test state concisely in 2-4 sentences per turn and contrasts with learner domainBackgrounds when helpful."
       ]
     }
   ]

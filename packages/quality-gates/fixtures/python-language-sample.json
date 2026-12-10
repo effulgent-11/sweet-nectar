@@ -1,0 +1,140 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "python-object-model-defaults",
+  "title": "Python First Principles: Name Binding, Mutability & Default Arguments",
+  "domain": "programming_languages",
+  "origin": "flagship",
+  "verifiedAtIso": "2026-12-09T22:55:00.000Z",
+  "freshnessTtlDays": 365,
+  "concepts": [
+    {
+      "id": "python-mutable-defaults",
+      "title": "Definition-Time Default Binding & Heap Object Aliasing",
+      "prerequisites": [],
+      "crossDomainBridges": [
+        {
+          "targetDomain": "dsa",
+          "targetConceptId": "sliding-window-invariants",
+          "bridgeNote": "Understanding reference aliasing in Python prevents accidental shared-state corruption when memoizing recursion tables or building adjacency lists."
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "m-default-evaluates-per-call",
+          "brokenModel": "Python evaluates default parameter expressions like bucket=[] fresh every time the function is called.",
+          "whyTempting": "Languages like JavaScript evaluate default parameter expressions on every invocation, so learners transfer that mental model directly into Python.",
+          "diagnosticCounterExample": "Calling append_event('login') followed by append_event('checkout') returns ['login', 'checkout'] because both calls mutate the exact same list object stored in append_event.__defaults__."
+        },
+        {
+          "id": "m-variables-are-boxes",
+          "brokenModel": "A Python variable is a memory box that copies values on assignment rather than a name label bound to a heap object.",
+          "whyTempting": "Immutable integers and strings behave as if copied, hiding the underlying reference model until a mutable list or dict is shared.",
+          "diagnosticCounterExample": "Checking id(result_a) == id(result_b) proves both calls pointed to the identical heap list allocated when def executed."
+        }
+      ],
+      "reviewSeeds": [
+        {
+          "id": "r-dataclass-field-factory",
+          "scenario": "A Python dataclass defines tags: list[str] = [] and fails at class definition time. Explain why Python forbids this and write the idiomatic field(default_factory=list) repair.",
+          "expectedInvariants": ["definition-time evaluation", "default_factory allocates per instance"]
+        },
+        {
+          "id": "r-dict-cache-leak",
+          "scenario": "A helper function def normalize(items, seen={}): leaks keys between unrelated API requests in production. Diagnose the heap binding and rewrite it safely.",
+          "expectedInvariants": ["None sentinel pattern", "fresh dict allocated inside function body"]
+        }
+      ]
+    }
+  ],
+  "lessons": [
+    {
+      "id": "l-python-mutable-defaults",
+      "title": "Why User B Suddenly Saw User A's Audit Log",
+      "coreConceptId": "python-mutable-defaults",
+      "estimatedMinutes": 8,
+      "blocks": [
+        {
+          "kind": "prose",
+          "id": "p-opening",
+          "text": "You call append_event('login') for User A, then append_event('checkout') for User B without passing a second argument. No global list exists anywhere in the module—yet User B's returned audit log contains User A's login. Before blaming concurrency, inspect when Python actually creates default arguments."
+        },
+        {
+          "kind": "prediction_checkpoint",
+          "id": "pred-1",
+          "prompt": "Given def append_event(event, bucket=[]): bucket.append(event); return bucket — what does a second call append_event('checkout') return?",
+          "options": [
+            {
+              "id": "opt-a",
+              "label": "['login', 'checkout'] — both calls mutate one list created when def ran",
+              "isCorrect": true,
+              "diagnosticFeedback": "Precisely right: def is an executable statement in Python, so bucket=[] allocates one list object once and attaches it to the function's __defaults__ tuple."
+            },
+            {
+              "id": "opt-b",
+              "label": "['checkout'] — each function call starts with a brand-new empty list",
+              "isCorrect": false,
+              "misconceptionId": "m-default-evaluates-per-call",
+              "diagnosticFeedback": "That is how JavaScript evaluates default parameters, not Python. In Python, default expressions run once at function definition time."
+            }
+          ]
+        },
+        {
+          "kind": "visual_scene",
+          "id": "vis-frame-trace",
+          "scene": {
+            "id": "scene-python-defaults-heap",
+            "archetype": "execution_frame_trace",
+            "title": "Python Notional Machine: Function __defaults__ Binding vs. Call Stack Frames",
+            "activeNodeCount": 4,
+            "spatialLabelsEmbedded": true,
+            "config": {
+              "language": "python",
+              "frames": ["module_def", "call_1_user_a", "call_2_user_b"],
+              "highlightHeapObject": "list@0x7f1a"
+            }
+          }
+        },
+        {
+          "kind": "depth_explanation",
+          "id": "exp-defaults",
+          "heading": "Definition-Time Evaluation & the None Sentinel Pattern",
+          "layers": {
+            "foundational": "In Python, def executes like any other statement. It creates a function object and evaluates each default value once, storing that object alongside the function. If the default is a mutable list or dictionary, every call that omits the argument shares and mutates that single object.",
+            "applied": "Use None as an immutable sentinel: def append_event(event, bucket=None): bucket = [] if bucket is None else bucket; bucket.append(event); return bucket. Check 'is None' rather than 'if not bucket' so an explicitly passed empty list still mutates as the caller expects.",
+            "systems": "CPython stores evaluated defaults in func.__defaults__ (a tuple of object pointers on the heap). Using 'bucket is None' guarantees O(1) identity comparison against the singleton NoneType, isolates per-call list allocations in fresh stack frames, and matches Ruff rule B006."
+          }
+        },
+        {
+          "kind": "lab_exercise",
+          "id": "lab-python-sentinel",
+          "lab": {
+            "id": "fix-mutable-default-py",
+            "scaffoldingRung": "debug_repair",
+            "runtime": "python",
+            "prompt": "Repair append_event so omitted buckets stay isolated across calls while preserving in-place mutation when a caller explicitly passes an existing list (even an empty one).",
+            "starterCode": "def append_event(event, bucket=[]):\n    bucket.append(event)\n    return bucket",
+            "referenceCode": "def append_event(event, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(event)\n    return bucket",
+            "tests": [
+              {
+                "name": "isolated_default_calls",
+                "assertionCode": "a = append_event('login'); b = append_event('checkout'); assert a == ['login'] and b == ['checkout'], f'Leaked state: a={a}, b={b}'"
+              },
+              {
+                "name": "preserves_explicit_empty_list_mutation",
+                "assertionCode": "existing = []; res = append_event('audit', existing); assert res is existing and existing == ['audit'], 'Must mutate caller-provided empty list in place'"
+              }
+            ],
+            "constraints": ["Must use None sentinel with identity check (is None)"],
+            "idiomChecks": ["no_mutable_default_arg", "identity_check_none"]
+          }
+        },
+        {
+          "kind": "transfer_check",
+          "id": "tc-python-defaults",
+          "prompt": "A colleague writes 'bucket = bucket or []' instead of 'if bucket is None: bucket = []'. Describe the exact caller input where their version silently breaks.",
+          "requiredInvariants": ["explicit empty list is falsy", "allocates new list instead of mutating caller list"]
+        }
+      ]
+    }
+  ]
+}
