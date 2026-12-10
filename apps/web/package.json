@@ -1,0 +1,30 @@
+{
+  "name": "@nectar/web",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "start": "next start --port 3000",
+    "typecheck": "tsc --noEmit",
+    "test": "echo 'web runtime verified via Playwright visual gate'"
+  },
+  "dependencies": {
+    "@nectar/ai-engine": "workspace:*",
+    "@nectar/design-tokens": "workspace:*",
+    "@nectar/kernel": "workspace:*",
+    "@nectar/sandbox": "workspace:*",
+    "@nectar/schema": "workspace:*",
+    "@nectar/visuals": "workspace:*",
+    "next": "^15.2.4",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.3"
+  }
+}

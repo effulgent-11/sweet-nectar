@@ -5,9 +5,12 @@
   "description": "AI-native interactive learning OS — shared kernel, bespoke visual engines, WASM sandboxes, and self-governing quality gates.",
   "packageManager": "pnpm@12.21.0",
   "scripts": {
+    "dev": "pnpm --filter @nectar/web dev",
+    "build": "pnpm --filter @nectar/web build",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck",
     "gate:course": "pnpm --filter @nectar/quality-gates gate:course",
+    "gate:visual": "pnpm --filter @nectar/quality-gates gate:visual",
     "gate:all": "pnpm typecheck && pnpm test && pnpm gate:course"
   },
   "devDependencies": {

@@ -226,6 +226,9 @@ export const ExhibitionScorecardSchema = z.object({
 
 export type LearnerProfile = z.infer<typeof LearnerProfileSchema>;
 export type ConceptMastery = z.infer<typeof ConceptMasterySchema>;
+export type ConceptNode = z.infer<typeof ConceptNodeSchema>;
+export type VisualScene = z.infer<typeof VisualSceneSchema>;
+export type LabExercise = z.infer<typeof LabExerciseSchema>;
 export type Course = z.infer<typeof CourseSchema>;
 export type Lesson = z.infer<typeof LessonSchema>;
 export type LessonBlock = z.infer<typeof LessonBlockSchema>;

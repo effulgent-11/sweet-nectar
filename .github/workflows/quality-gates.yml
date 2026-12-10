@@ -22,3 +22,5 @@ jobs:
         run: pnpm test
       - name: Course DSL + Layer 0 Cognitive & Code Execution Gates
         run: pnpm gate:course
+      - name: Production Web App Build
+        run: pnpm build

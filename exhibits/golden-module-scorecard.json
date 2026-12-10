@@ -1,0 +1,32 @@
+{
+  "targetId": "phase2-golden-proof-v0.3",
+  "evaluatedAtIso": "2026-12-10T07:40:00.000Z",
+  "deterministicGatesPassed": true,
+  "critics": [
+    {
+      "critic": "human_learning",
+      "score": 9.4,
+      "blockingIssues": [],
+      "summary": "All 3 AI Engineering lessons and Python Lesson 1 enforce strictly 1 core mental model per lesson, open with concrete failure tension, require Ask-Before-Show prediction before formal depth, stay under 150 prose words per chunk, embed <= 6 visual nodes, and wire blind transfer + BKT/FSRS-6 scheduling."
+    },
+    {
+      "critic": "staff_domain_sme",
+      "score": 9.3,
+      "blockingIssues": [],
+      "summary": "AI Engineering Module 1 confronts real production retrieval bugs (negation boundary severance, dense vector blindness on ERR_409, deceptive Recall@3 vs MRR regressions) with deterministic Python 3 labs where every starter fails and every reference passes. Python Lesson 1 verifies CPython __defaults__ and `is None` identity checks with idiom feedback."
+    },
+    {
+      "critic": "visual_craft",
+      "score": 9.3,
+      "blockingIssues": [],
+      "summary": "Real Chromium Playwright audit verified 0 console errors, 0 horizontal overflow across 1440px and 360px mobile, APCA Lc >= 75 prose & headings across Alabaster Sky, Botanical Mist, and Midnight Slate, Newsreader/Inter/JetBrains Mono hierarchy, subtle daylight frosted glass, zero forbidden UI buzzwords, and zero label clipping after visual inspection fixes."
+    },
+    {
+      "critic": "simulated_tutor",
+      "score": 9.2,
+      "blockingIssues": [],
+      "summary": "Nandini enforces Turn-1 anti-spoiler, caps guidance cleanly at Rung 4 with mandatory transfer variant, routes Curiosity Detours without burning hint rungs, supports 1-click blind recall quizzes, injects live widget/test context, and leverages learner domainBackgrounds for contrastive transfer."
+    }
+  ],
+  "approvedForExhibition": true
+}

@@ -1,6 +1,39 @@
 import { describe, it, expect } from 'vitest';
-import { planTutorTurn, TUTOR_IDENTITY } from './index';
+import { composeNandiniReply, planTutorTurn, TUTOR_IDENTITY, type ConceptNode } from './index';
 import type { LearnerProfile } from '@nectar/schema';
+
+const sampleConcept: ConceptNode = {
+  id: 'hybrid-retrieval-rrf',
+  title: 'Dense vs. Lexical Signals & Reciprocal Rank Fusion',
+  prerequisites: [],
+  crossDomainBridges: [],
+  misconceptions: [
+    {
+      id: 'm-dense-always',
+      brokenModel: 'Dense vectors beat BM25 on every query.',
+      whyTempting: 'Dense embeddings handle synonyms gracefully.',
+      diagnosticCounterExample: 'ERR_409 scatters near ERR_404 and ERR_500 without BM25 lexical anchoring.',
+    },
+    {
+      id: 'm-raw-sum',
+      brokenModel: 'Adding raw BM25 and cosine scores merges lists cleanly.',
+      whyTempting: 'Simple addition looks monotonic.',
+      diagnosticCounterExample: 'BM25 scores reach 35 while cosine stays under 1.0, swamping semantic rank.',
+    },
+  ],
+  reviewSeeds: [
+    {
+      id: 'r-cli-flag',
+      scenario: 'Docs search misses exact CLI flag --no-verify-ssl. How does RRF with k=60 resolve it?',
+      expectedInvariants: ['BM25 exact match', 'RRF rank fusion'],
+    },
+    {
+      id: 'r-k-const',
+      scenario: 'Why use k=60 instead of raw 1/rank in RRF?',
+      expectedInvariants: ['dampens one-sided rank 1 dominance'],
+    },
+  ],
+};
 
 const engineerProfile: LearnerProfile = {
   userId: 'u_eng',
@@ -63,5 +96,36 @@ describe('@nectar/ai-engine — Nandini Guardrails', () => {
     expect(plan.tutorName).toBe('Nandini');
     expect(plan.isCuriosityDetour).toBe(true);
     expect(plan.nextHintRung).toBe(1);
+  });
+
+  it('supports 1-click blind recall quiz and Rung 4 repair + transfer prompt in composeNandiniReply', () => {
+    const quiz = composeNandiniReply(
+      {
+        profile: engineerProfile,
+        conceptId: sampleConcept.id,
+        currentHintRung: 0,
+        learnerMessage: 'Quiz me blind on this section',
+        failedTestNames: [],
+        activeWidgetSummary: '2D Retrieval Neighborhood',
+      },
+      sampleConcept
+    );
+    expect(quiz.message).toContain('--no-verify-ssl');
+
+    const rung4 = composeNandiniReply(
+      {
+        profile: engineerProfile,
+        conceptId: sampleConcept.id,
+        currentHintRung: 3,
+        learnerMessage: 'Still stuck',
+        failedTestNames: ['exact_err_409_rescued'],
+        activeWidgetSummary: 'Hybrid RRF Python Lab',
+      },
+      sampleConcept,
+      'def fuse_rankings(a, b, k=60): ...'
+    );
+    expect(rung4.plan.allowFullSolution).toBe(true);
+    expect(rung4.message).toContain('def fuse_rankings');
+    expect(rung4.transferPrompt).toBeTruthy();
   });
 });

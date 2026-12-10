@@ -8,9 +8,14 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "gate:course": "tsx src/cli.ts fixtures"
+    "gate:course": "tsx src/cli.ts fixtures ../../courses",
+    "gate:visual": "tsx src/visual-gate.ts"
   },
   "dependencies": {
+    "@nectar/design-tokens": "workspace:*",
     "@nectar/schema": "workspace:*"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.51.1"
   }
 }
