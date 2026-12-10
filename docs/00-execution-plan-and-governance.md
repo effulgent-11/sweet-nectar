@@ -41,7 +41,7 @@ flowchart LR
 *Lock the visual identity, stress-test the Course Format across all 4 launch domains, and build the automated pushback engine BEFORE feature engineering.*
 
 - **Deliverables:**
-  1. **Visual Identity & High-Fidelity Design Comps (`docs/design/`):** Actual rendered visual design comps (using high-craft image/design exploration—NOT sloppy HTML prototypes!) covering Home, Living Canvas, Interactive Visual Stage, Project Lab Workbench, Knowledge Map, and Tutor Drawer in both **Warm Editorial Light** and **Obsidian Dark**.
+  1. **Visual Identity & High-Fidelity Design Comps (`docs/design/`):** Actual rendered visual design comps (using high-craft image/design exploration—NOT sloppy HTML prototypes!) covering Home, Living Canvas, Interactive Visual Stage, Project Lab Workbench, Knowledge Constellation, and **Nandini** Drawer in **Nature Daylight Frosted Glass Light** themes and **Midnight Slate Dark**.
   2. **`packages/design-tokens`:** Frozen APCA + WCAG 2.2 AA verified color, typography, spacing, and motion tokens (unit-tested for exact `Lc ≥ 75` / `Lc ≥ 90` contrast).
   3. **`packages/schema` (Open Course & Interactive Book DSL v1):** Typed TypeScript/Zod AST for Courses, Concept Prerequisite DAGs, Misconception Maps, Visual Scene Graphs, 4-Scope Interactive Blocks (`content / settings / user_state / summary`), Sandbox Tests, Project Rubrics, Citations, and `LearnerProfile + BKT/FSRS-6` state.
      - *Critical check:* Stress-tested immediately against **sample concept/lab payloads from ALL FOUR domains** (AI Engineering, System Design, DSA, SEO) so the schema natively fits all four from Day 1.
