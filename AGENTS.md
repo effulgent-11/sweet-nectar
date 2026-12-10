@@ -51,3 +51,12 @@ No PR, UI component, or course module is considered done until **100% of determi
 - `packages/ai-engine/` — Context-aware Socratic Tutor runtime & Multi-Agent Course Compiler
 - `courses/` — Flagship courses built inside the exact same Open Course DSL users use
 - `apps/web/` — Production Learning OS Web Application
+
+---
+
+## 5. Mandatory Response Protocol (Every Substantive Reply)
+Never end a response with vague passive prompts (*"Let me know what you think"*, *"Take a look and tell me"*). Always close with a concise **Where We Are & What Next** executive block:
+1. **Current Stage:** Exact phase, progress %, and latest verified commit/gate result.
+2. **Just Completed / Still Open:** 1-line factual reality check.
+3. **High-Leverage Next Moves (2–3 concrete numbered options):** State the **Recommended** move (and *why*), any specific decision requiring founder judgment (exact trade-off, not *"read this whole file"*), and a 1-word trigger (`1`, `2`, `go`) so execution moves at maximum velocity.
+
