@@ -228,7 +228,7 @@ async function main() {
 
     // 3. Interactive Prediction + 5-Layer Map & Next-Token Stepper + Inline Depth + Real Python 3 Lab + Fixed Nandini!
     await page.click('#pred-pred-l1-hallucination-opt-temp');
-    await page.locator('.sn-visual-instrument').first().scrollIntoViewIfNeeded();
+    await page.locator('#predict-next-token-btn').scrollIntoViewIfNeeded();
     await page.click('#predict-next-token-btn');
     await page.waitForTimeout(160);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'lesson1-1-visual-stepper.png'), fullPage: false });
@@ -244,6 +244,21 @@ async function main() {
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'lesson1-1-lab-nandini-ivory.png'), fullPage: false });
     console.log('PASS  Live Python 3 Softmax Lab (Starter FAIL -> Reference PASS) + Fixed Right Nandini Rail verified');
 
+    // 3b. Medium pane (960x820) — verify Nandini stays visible side-by-side!
+    await page.setViewportSize({ width: 960, height: 820 });
+    await page.goto(`${BASE_URL}/learn/ai-engineering-module-01/l1-ai-system-and-prediction`, { waitUntil: 'networkidle' });
+    await page.waitForTimeout(160);
+    const midNandiniOk = await page.evaluate(() => {
+      const nan = document.querySelector('.sn-nandini-rail')?.getBoundingClientRect();
+      return !!nan && nan.width >= 280 && document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1;
+    });
+    if (!midNandiniOk) {
+      console.error('FAIL  Medium pane (960px) hid Nandini or overflowed horizontally');
+      results.push(false);
+    } else {
+      console.log('PASS  Medium pane (960x820) keeps Nandini docked side-by-side with 0 horizontal overflow');
+    }
+
     // 4. Desktop AI Engineering Lesson 1.2 (BPE Subword Tokenizer) — Night Mode (midnight)
     results.push(
       await auditPage(
@@ -255,7 +270,7 @@ async function main() {
         'lesson1-2-bpe-midnight.png'
       )
     );
-    await page.locator('.sn-visual-instrument').first().scrollIntoViewIfNeeded();
+    await page.locator('.sn-visual-instrument').nth(1).scrollIntoViewIfNeeded();
     await page.waitForTimeout(150);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'lesson1-2-bpe-visual-midnight.png'), fullPage: false });
 

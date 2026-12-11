@@ -985,10 +985,10 @@ button, input, textarea, select {
 }
 
 .sn-lesson-column {
-  max-width: 720px;
+  max-width: 860px;
   width: 100%;
   margin: 0 auto;
-  padding: 36px 28px 96px;
+  padding: 36px 32px 96px;
 }
 
 .sn-lesson-head {
@@ -1011,8 +1011,8 @@ button, input, textarea, select {
 }
 
 .sn-prose-block {
-  max-width: 65ch;
-  margin: 20px 0;
+  max-width: 68ch;
+  margin: 22px 0;
 }
 
 .sn-prose-block p {
@@ -2345,9 +2345,31 @@ button, input, textarea, select {
   line-height: 1.58;
 }
 
-/* ==================== RESPONSIVE (< 1060px & 360px MOBILE) ==================== */
+/* ==================== RESPONSIVE (820px–1120px & 360px MOBILE) ==================== */
 
-@media (max-width: 1059px) {
+@media (max-width: 1119px) {
+  .sn-workspace-grid,
+  .sn-workspace-grid.is-sidebar-closed {
+    grid-template-columns: minmax(0, 1fr) 316px;
+  }
+
+  .sn-workspace-grid.is-nandini-closed,
+  .sn-workspace-grid.is-sidebar-closed.is-nandini-closed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sn-left-rail {
+    position: fixed;
+    top: var(--topbar-h);
+    left: 0;
+    bottom: 0;
+    width: min(290px, 88vw);
+    z-index: 55;
+    box-shadow: var(--shadow-float);
+  }
+}
+
+@media (max-width: 819px) {
   .sn-app-frame.is-workspace {
     height: auto;
     min-height: 100dvh;
@@ -2366,22 +2388,12 @@ button, input, textarea, select {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .sn-left-rail {
-    position: fixed;
-    top: var(--topbar-h);
-    left: 0;
-    bottom: 0;
-    width: min(290px, 88vw);
-    z-index: 55;
-    box-shadow: var(--shadow-float);
-  }
-
   .sn-nandini-rail {
     position: fixed;
     top: var(--topbar-h);
     right: 0;
     bottom: 0;
-    width: min(380px, 96vw);
+    width: min(360px, 94vw);
     z-index: 60;
     box-shadow: var(--shadow-float);
   }

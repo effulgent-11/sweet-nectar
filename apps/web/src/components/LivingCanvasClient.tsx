@@ -62,11 +62,11 @@ export function LivingCanvasClient({
   const firstLab = lesson.blocks.find((b) => b.kind === 'lab_exercise');
   const referenceSnippet = firstLab?.kind === 'lab_exercise' ? firstLab.lab.referenceCode : undefined;
 
-  // Collapse side rails automatically on narrow viewports so mobile opens clean onto reading prose
+  // Keep Nandini visible beside the learner on desktop/medium panes; collapse sidebar first on tighter widths
   useEffect(() => {
-    if (typeof window !== 'undefined' && window.innerWidth < 1060) {
-      setSidebarOpen(false);
-      setNandiniOpen(false);
+    if (typeof window !== 'undefined') {
+      if (window.innerWidth < 1120) setSidebarOpen(false);
+      if (window.innerWidth < 820) setNandiniOpen(false);
     }
   }, []);
 

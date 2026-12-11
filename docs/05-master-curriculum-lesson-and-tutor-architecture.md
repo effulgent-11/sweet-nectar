@@ -1,4 +1,4 @@
-# 05 — Master Curriculum Research, Multi-Archetype Lesson Craft, Frontier Nandini & Adaptability Architecture
+# 05 — Master Curriculum Research, Multi-Archetype Lesson Craft, Nandini & Adaptability Architecture
 
 > **Status:** Complete Founder Blueprint (Synthesized by 3-Specialist Architecture Swarm + 2025–2026 Frontier Research Audit)
 > **Compatibility:** 100% additive to `docs/constitution/01-human-learning-and-focus.md`, `02-pedagogy-editorial-and-truth.md`, `02-learning-and-craft.md`, and `ADR-002`. Zero prior learning-science laws are weakened; 6 real structural drifts caught in the codebase are explicitly repaired below.
@@ -144,11 +144,11 @@ Strict separation of concerns (no agent ever grades its own work):
 
 ---
 
-## 7. Frontier Conversational AI Tutor (Nandini) — Research, 12 End-User Use Cases & Architecture
+## 7. Nandini — Personal Mentor Research, 12 End-User Use Cases & Architecture
 
-### 7.1 Plain-English Reality Check: Today vs. Full Frontier Nandini
+### 7.1 Plain-English Reality Check: Today vs. Full Nandini
 - **What runs today** ([packages/ai-engine/src/index.ts](file:///home/antigravity/effulgent-11/sweet-nectar/packages/ai-engine/src/index.ts)): A deterministic TypeScript planner (`planTutorTurn`) + template composer (`composeNandiniReply`) — think of it as an honest **railway switchboard with laminated index cards**. It needs zero API keys, runs in `< 1ms`, never hallucinates, and enforces Turn-1 anti-spoiler + 4-rung hints—but it cannot read arbitrary user code or hold open-ended dialogues yet.
-- **What Frontier Nandini becomes** (grounded in **Vanacore, Baker, Closser & Roschelle `arXiv:2602.19303` [Feb 2026]**, **Wharton Bastani et al. *PNAS* 2025 [-17% AI crutch drop without guardrails]**, **Harvard Kestin et al. *Nature Scientific Reports* 2025 [>2x learning gains]**, **Google DeepMind LearnLM 2024–2025 Eedi RCT [0.1% factual error rate, +5.5 pp novel transfer]**, **Chi ICAP**, **Protégé Effect**, and **2026 Anti-Sycophancy research**):
+- **What Nandini becomes** (grounded in **Vanacore, Baker, Closser & Roschelle `arXiv:2602.19303` [Feb 2026]**, **Wharton Bastani et al. *PNAS* 2025 [-17% AI crutch drop without guardrails]**, **Harvard Kestin et al. *Nature Scientific Reports* 2025 [>2x learning gains]**, **Google DeepMind LearnLM 2024–2025 Eedi RCT [0.1% factual error rate, +5.5 pp novel transfer]**, **Chi ICAP**, **Protégé Effect**, and **2026 Anti-Sycophancy research**):
   - **KEEP** from 30 years of Intelligent Tutoring Systems: Inner/Outer Loop separation, formal KST Knowledge Graph, Hint-Discounted BKT + Slip Detection, FSRS-6 decay, and Baker Wheel-Spinning / Gaming / Affect Detectors.
   - **CHANGE** via LLMs: Bespoke cross-domain analogies (always naming where the analogy breaks), open dialogic scaffolding over arbitrary user code/PDFs/repos, and flexible coaching roles.
   - **CENTER**: Causal error diagnosis (*why* a mental model failed), learner micro-agency, and a hard **Verification Gate** blocking spoilers, factual/math errors, and "charm-bot" flattery.

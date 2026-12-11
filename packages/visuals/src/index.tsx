@@ -5,18 +5,38 @@ import type { VisualScene } from '@nectar/schema';
 import { SemanticVectorExplorer, type VectorHighlightToken } from './SemanticVectorExplorer';
 import { EmbeddingNeighborhoodCanvas } from './EmbeddingNeighborhoodCanvas';
 import { ExecutionFrameTrace } from './ExecutionFrameTrace';
-import { AiSystemMapAndStepper } from './AiSystemMapAndStepper';
-import { BpeTokenizerExplorer } from './BpeTokenizerExplorer';
-import { ModelLifecycleExplorer } from './ModelLifecycleExplorer';
+import {
+  AiSystemMapAndStepper,
+  TraditionalVsAiRulesExplorer,
+} from './AiSystemMapAndStepper';
+import {
+  BpeTokenizerExplorer,
+  EncodingGoldilocksExplorer,
+} from './BpeTokenizerExplorer';
+import {
+  ModelLifecycleExplorer,
+  TrainingStagesComparator,
+} from './ModelLifecycleExplorer';
 
 export type { VisualScene, VectorHighlightToken };
 
 export { SemanticVectorExplorer, computeVectorMetrics } from './SemanticVectorExplorer';
 export { EmbeddingNeighborhoodCanvas, rankCorpus } from './EmbeddingNeighborhoodCanvas';
 export { ExecutionFrameTrace } from './ExecutionFrameTrace';
-export { AiSystemMapAndStepper, computeSoftmaxProbs } from './AiSystemMapAndStepper';
-export { BpeTokenizerExplorer, splitSubwordTokens } from './BpeTokenizerExplorer';
-export { ModelLifecycleExplorer } from './ModelLifecycleExplorer';
+export {
+  AiSystemMapAndStepper,
+  TraditionalVsAiRulesExplorer,
+  computeSoftmaxProbs,
+} from './AiSystemMapAndStepper';
+export {
+  BpeTokenizerExplorer,
+  EncodingGoldilocksExplorer,
+  splitSubwordTokens,
+} from './BpeTokenizerExplorer';
+export {
+  ModelLifecycleExplorer,
+  TrainingStagesComparator,
+} from './ModelLifecycleExplorer';
 
 export interface VisualSceneRendererProps {
   scene: VisualScene;
@@ -24,25 +44,32 @@ export interface VisualSceneRendererProps {
   onStateChange?: (summary: string) => void;
 }
 
-/**
- * Unified Open Course DSL Visual Renderer.
- * Renders every typed VisualScene into its corresponding 60fps interactive instrument
- * and streams live parameter state straight into Nandini.
- */
 export function VisualSceneRenderer({
   scene,
   highlightedToken = null,
   onStateChange,
 }: VisualSceneRendererProps) {
-  if (scene.archetype === 'distributed_topology' && scene.config.mode === 'ai_system_and_stepper') {
+  if (scene.config.mode === 'traditional_vs_ai_rules') {
+    return <TraditionalVsAiRulesExplorer title={scene.title} onStateChange={onStateChange} />;
+  }
+
+  if (scene.config.mode === 'ai_system_and_stepper') {
     return <AiSystemMapAndStepper title={scene.title} onStateChange={onStateChange} />;
   }
 
-  if (scene.archetype === 'parameter_curve' && scene.config.mode === 'bpe_tokenizer') {
+  if (scene.config.mode === 'encoding_goldilocks') {
+    return <EncodingGoldilocksExplorer title={scene.title} onStateChange={onStateChange} />;
+  }
+
+  if (scene.config.mode === 'bpe_tokenizer') {
     return <BpeTokenizerExplorer title={scene.title} onStateChange={onStateChange} />;
   }
 
-  if (scene.archetype === 'attention_matrix' && scene.config.mode === 'training_and_attention') {
+  if (scene.config.mode === 'training_stages_comparator') {
+    return <TrainingStagesComparator title={scene.title} onStateChange={onStateChange} />;
+  }
+
+  if (scene.config.mode === 'training_and_attention') {
     return <ModelLifecycleExplorer title={scene.title} onStateChange={onStateChange} />;
   }
 

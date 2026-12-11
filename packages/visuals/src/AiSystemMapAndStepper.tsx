@@ -2,6 +2,110 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 
+export interface TraditionalVsAiRulesExplorerProps {
+  title: string;
+  onStateChange?: (summary: string) => void;
+}
+
+const CUSTOMER_CASES = [
+  {
+    id: 'c1',
+    label: 'Simple phrasing',
+    msg: '“I want a refund please.”',
+    ruleHit: true,
+    ruleResult: 'MATCH -> keyword "refund" found -> Route to Billing',
+    aiResult: 'Intent: REFUND_REQUEST (99%) -> Extract policy & account context',
+    note: 'Exact keyword rules look fine on textbook phrasing—lulling teams into thinking if/else is enough.',
+  },
+  {
+    id: 'c2',
+    label: 'Natural phrasing',
+    msg: '“Bought annual 10 days ago, picked the wrong tier—can you reverse the charge?”',
+    ruleHit: false,
+    ruleResult: 'FAIL -> word "refund" never appears -> Dumped into General Queue!',
+    aiResult: 'Intent: REFUND_REQUEST (97%) · Plan: Annual · Age: 10 days',
+    note: 'Humans rarely use the exact keyword you hardcoded. Traditional rules silently misroute real customers.',
+  },
+  {
+    id: 'c3',
+    label: 'Negation trap',
+    msg: '“I do NOT want a refund, just switch my billing email.”',
+    ruleHit: false,
+    ruleResult: 'FAIL -> sees "refund" -> Auto-triggers cancellation workflow!!',
+    aiResult: 'Intent: UPDATE_BILLING_EMAIL (98%) · Negation respected',
+    note: 'Keyword matching gets fooled by negation—turning a harmless email edit into an accidental cancellation.',
+  },
+  {
+    id: 'c4',
+    label: 'Private fact gap',
+    msg: '“Does my Pro plan qualify for a refund after 10 days?”',
+    ruleHit: false,
+    ruleResult: 'FAIL -> cannot combine language understanding + policy check',
+    aiResult: '⚠️ Needs Layer 2 (Your Policy) + Layer 4 (Order DB)—a raw LLM alone will guess!',
+    note: 'AI unlocks natural phrasing, but introduces a brand-new failure mode: without grounded context, it invents confident answers.',
+  },
+] as const;
+
+export function TraditionalVsAiRulesExplorer({
+  title,
+  onStateChange,
+}: TraditionalVsAiRulesExplorerProps) {
+  const [idx, setIdx] = useState(1);
+  const c = CUSTOMER_CASES[idx]!;
+
+  useEffect(() => {
+    onStateChange?.(`Two Worlds Comparator: testing "${c.label}" (Rules=${c.ruleHit ? 'PASS' : 'FAIL'})`);
+  }, [c.label, c.ruleHit, onStateChange]);
+
+  return (
+    <figure className="sn-visual-instrument" aria-label={title}>
+      <div className="sn-visual-header">
+        <div>
+          <div className="sn-visual-kicker">Interactive Contrast · Click 4 real customer messages</div>
+          <h3 className="sn-visual-title">{title}</h3>
+        </div>
+        <span className="sn-pill-accent sn-mono">Case {idx + 1} of 4</span>
+      </div>
+
+      <div className="sn-seg-row" style={{ marginBottom: 12 }}>
+        {CUSTOMER_CASES.map((item, i) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`sn-seg-btn ${i === idx ? 'is-active' : ''}`}
+            onClick={() => setIdx(i)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="sn-sentence-stage" style={{ marginBottom: 12 }}>
+        <div className="sn-sentence-meta sn-mono">
+          <span>Incoming Customer Message</span>
+          <span>Live comparison</span>
+        </div>
+        <div className="sn-sentence-text">{c.msg}</div>
+      </div>
+
+      <div className="sn-io-grid">
+        <div className="sn-io-box">
+          <span className={`sn-io-label ${c.ruleHit ? 'is-ok' : 'is-spark'}`}>
+            Traditional Code · if &quot;refund&quot; in msg
+          </span>
+          <span className="sn-io-val">{c.ruleResult}</span>
+        </div>
+        <div className="sn-io-box">
+          <span className="sn-io-label is-ok">AI Language System</span>
+          <span className="sn-io-val">{c.aiResult}</span>
+        </div>
+      </div>
+
+      <p className="sn-visual-takeaway">{c.note}</p>
+    </figure>
+  );
+}
+
 export interface AiSystemMapAndStepperProps {
   title: string;
   onStateChange?: (summary: string) => void;
@@ -13,9 +117,9 @@ const LAYERS = [
     num: '01',
     short: 'User Input',
     role: 'Messy human intent',
-    dataIn: '“Can I get a refund on my annual plan? Bought 10 days ago.”',
-    dataOut: 'Normalized text + session ID',
-    why: 'Humans ask unpredictable questions in everyday phrasing—traditional if/else rules break right here.',
+    dataIn: '“Bought annual 10 days ago—can I get a refund?”',
+    dataOut: 'Normalized text + authenticated user_id="u_42"',
+    why: 'Captures unpredictable human phrasing and attaches session identity before touching any model.',
     moduleRef: 'Handled across all 10 modules',
   },
   {
@@ -23,19 +127,19 @@ const LAYERS = [
     num: '02',
     short: 'Context & Memory',
     role: 'Instructions + private docs',
-    dataIn: 'User question + Company Policy Docs',
-    dataOut: 'System rules + Top 3 matching refund clauses',
-    why: 'A raw LLM has never seen your private handbook. This layer searches your docs by meaning and packs only relevant evidence into the prompt.',
+    dataIn: 'User question + Private Company Handbook',
+    dataOut: 'System rules + Top 3 clauses: “Annual refund window = 30 days”',
+    why: 'A raw LLM has never seen your private handbook. This layer searches your docs by meaning and packs verified policy clauses straight into the prompt.',
     moduleRef: 'Built in Modules 02 & 03 (Context + RAG)',
   },
   {
     id: 'l3',
     num: '03',
     short: 'Foundation Model',
-    role: 'Predicts one token at a time',
-    dataIn: 'Prompt + Retrieved Evidence',
-    dataOut: 'Streamed reply tokens or tool call',
-    why: 'Reads the full context window and scores every candidate next token, picking one piece at a time based on temperature.',
+    role: 'Predicts 1 token at a time',
+    dataIn: 'System Rules + Retrieved Policy + User Question',
+    dataOut: 'Next-token stream or structured tool request',
+    why: 'Reads everything in its context window and scores every candidate next token, sampling one piece at a time shaped by temperature.',
     moduleRef: 'Mastered right here in Module 01',
   },
   {
@@ -43,19 +147,19 @@ const LAYERS = [
     num: '04',
     short: 'Tools & Actions',
     role: 'Checks live databases safely',
-    dataIn: 'check_order(user="u_42")',
-    dataOut: '{ plan: "Annual", days_ago: 10, eligible: true }',
-    why: 'Models cannot query live billing state on their own. Tools and MCP servers give controlled read/write capabilities.',
-    moduleRef: 'Built in Module 05 (Workflows, Tools & MCP)',
+    dataIn: 'check_order(user_id="u_42")',
+    dataOut: '{ plan: "Annual", purchased_days_ago: 10, eligible: true }',
+    why: 'Policy documents alone cannot tell when a specific customer paid. Tools and MCP servers give controlled read/write access to live business state.',
+    moduleRef: 'Built in Modules 05 & 06 (Tools, MCP & Agents)',
   },
   {
     id: 'l5',
     num: '05',
     short: 'Guardrails & Evals',
     role: 'Verifies truth, safety & speed',
-    dataIn: 'Draft reply + policy citations',
-    dataOut: 'Verified, safe reply (420ms)',
-    why: 'Probabilistic outputs require error analysis, pass/fail eval gates, prompt-injection defense, and latency monitoring.',
+    dataIn: 'Draft reply + policy citation + latency trace',
+    dataOut: 'Verified safe answer delivered in 420ms',
+    why: 'Because models are probabilistic, engineering requires eval suites, citation checks, prompt-injection defense, and live latency telemetry.',
     moduleRef: 'Built in Modules 04, 08, 09 & 10',
   },
 ] as const;
@@ -65,46 +169,82 @@ interface TokenCand {
   logit: number;
 }
 
-const SCENARIOS: Record<string, { label: string; prefix: string; steps: TokenCand[][] }> = {
-  factual: {
-    label: 'Factual Prompt',
-    prefix: 'The capital of France is',
+const SCENARIOS: Record<
+  'ungrounded' | 'grounded' | 'creative',
+  { label: string; contextBanner: string; prefix: string; steps: TokenCand[][] }
+> = {
+  ungrounded: {
+    label: 'Refund (No Policy in Layer 2)',
+    contextBanner: '⚠️ Layer 2 OFF: Model has ZERO company handbook—guessing purely from public internet averages.',
+    prefix: 'Annual plans qualify for a',
     steps: [
       [
-        { tok: ' Paris', logit: 6.2 },
-        { tok: ' a', logit: 2.8 },
-        { tok: ' Lyon', logit: 2.2 },
-        { tok: ' known', logit: 1.9 },
+        { tok: ' 90', logit: 5.6 },
+        { tok: ' 14', logit: 4.9 },
+        { tok: ' 30', logit: 4.5 },
+        { tok: ' full', logit: 3.9 },
       ],
       [
-        { tok: ',', logit: 4.8 },
-        { tok: '.', logit: 4.4 },
-        { tok: ' —', logit: 2.1 },
-        { tok: ' which', logit: 1.8 },
+        { tok: '-day', logit: 6.4 },
+        { tok: ' day', logit: 4.1 },
+        { tok: ' calendar', logit: 2.2 },
+        { tok: ' business', logit: 1.8 },
       ],
       [
-        { tok: ' famous', logit: 4.1 },
-        { tok: ' located', logit: 3.6 },
-        { tok: ' home', logit: 3.1 },
-        { tok: ' sunny', logit: 1.5 },
+        { tok: ' refund', logit: 6.1 },
+        { tok: ' money-back', logit: 3.9 },
+        { tok: ' guarantee', logit: 3.1 },
+        { tok: ' window', logit: 2.8 },
       ],
       [
-        { tok: ' for', logit: 5.5 },
-        { tok: ' around', logit: 2.3 },
-        { tok: ' since', logit: 1.8 },
-        { tok: ' under', logit: 1.2 },
+        { tok: '.', logit: 5.8 },
+        { tok: ' policy.', logit: 3.2 },
+        { tok: ' period.', logit: 2.6 },
+        { tok: '!', logit: 1.4 },
+      ],
+    ],
+  },
+  grounded: {
+    label: 'Refund (Layer 2 Policy Attached!)',
+    contextBanner: '✓ Layer 2 ON: Context contains [Policy §4.2: Annual plans receive a full refund within 30 days].',
+    prefix: 'Annual plans qualify for a',
+    steps: [
+      [
+        { tok: ' 30', logit: 7.4 },
+        { tok: ' full', logit: 3.9 },
+        { tok: ' 90', logit: 0.4 },
+        { tok: ' 14', logit: 0.3 },
+      ],
+      [
+        { tok: '-day', logit: 6.5 },
+        { tok: ' day', logit: 4.0 },
+        { tok: ' calendar', logit: 2.1 },
+        { tok: ' business', logit: 1.6 },
+      ],
+      [
+        { tok: ' full', logit: 5.2 },
+        { tok: ' refund', logit: 4.9 },
+        { tok: ' money-back', logit: 2.4 },
+        { tok: ' credit', logit: 1.8 },
+      ],
+      [
+        { tok: ' refund.', logit: 6.6 },
+        { tok: ' return.', logit: 2.5 },
+        { tok: ' credit.', logit: 2.0 },
+        { tok: ' window.', logit: 1.5 },
       ],
     ],
   },
   creative: {
-    label: 'Creative Prompt',
+    label: 'Creative Drafting',
+    contextBanner: 'Open drafting: higher temperature lets vivid secondary words compete with predictable clichés.',
     prefix: 'A quiet morning café smells like',
     steps: [
       [
         { tok: ' roasted', logit: 4.1 },
         { tok: ' warm', logit: 3.8 },
         { tok: ' rain', logit: 3.0 },
-        { tok: ' cardamom', logit: 2.4 },
+        { tok: ' cardamom', logit: 2.6 },
       ],
       [
         { tok: ' espresso', logit: 4.2 },
@@ -121,8 +261,8 @@ const SCENARIOS: Record<string, { label: string; prefix: string; steps: TokenCan
       [
         { tok: ' fresh', logit: 4.1 },
         { tok: ' toasted', logit: 3.7 },
-        { tok: ' rain-washed', logit: 3.3 },
-        { tok: ' sunlit', logit: 2.7 },
+        { tok: ' sunlit', logit: 3.3 },
+        { tok: ' rain-washed', logit: 2.9 },
       ],
     ],
   },
@@ -143,8 +283,10 @@ export function computeSoftmaxProbs(logits: number[], temperature: number): numb
 
 export function AiSystemMapAndStepper({ title, onStateChange }: AiSystemMapAndStepperProps) {
   const [activeLayerId, setActiveLayerId] = useState<string>('l3');
-  const [scenarioId, setScenarioId] = useState<'factual' | 'creative'>('factual');
-  const [temperature, setTemperature] = useState<number>(0.7);
+  const [layer2On, setLayer2On] = useState<boolean>(true);
+  const [layer4On, setLayer4On] = useState<boolean>(true);
+  const [scenarioId, setScenarioId] = useState<'ungrounded' | 'grounded' | 'creative'>('ungrounded');
+  const [temperature, setTemperature] = useState<number>(0.0);
   const [generated, setGenerated] = useState<{ tok: string; prob: number }[]>([]);
 
   const activeLayer = LAYERS.find((l) => l.id === activeLayerId) ?? LAYERS[2]!;
@@ -161,11 +303,29 @@ export function AiSystemMapAndStepper({ title, onStateChange }: AiSystemMapAndSt
     return currentCands.map((c, i) => ({ ...c, prob: probs[i] ?? 0 }));
   }, [currentCands, temperature]);
 
+  const systemOutcome = !layer2On
+    ? {
+        ok: false,
+        badge: 'HALLUCINATION · Layer 2 Missing',
+        reply: '“Annual plans qualify for a 90-day refund!” (Invented—your real handbook was never placed in context.)',
+      }
+    : !layer4On
+      ? {
+          ok: false,
+          badge: 'BLIND TO LIVE DATA · Layer 4 Missing',
+          reply: '“Our policy allows 30-day refunds, but I cannot check when you actually bought your plan.”',
+        }
+      : {
+          ok: true,
+          badge: 'VERIFIED END-TO-END · All 5 Layers Active',
+          reply: '“Your Annual plan was purchased 10 days ago, which qualifies under our 30-day refund policy (§4.2). Ready to process?”',
+        };
+
   useEffect(() => {
     onStateChange?.(
-      `Layer ${activeLayer.num} (${activeLayer.short}) · Temperature=${temperature.toFixed(1)} · Step ${generated.length}/${scenario.steps.length}`
+      `Layer ${activeLayer.num} (${activeLayer.short}) · L2=${layer2On ? 'ON' : 'OFF'} L4=${layer4On ? 'ON' : 'OFF'} · T=${temperature.toFixed(1)}`
     );
-  }, [activeLayer.num, activeLayer.short, temperature, generated.length, scenario.steps.length, onStateChange]);
+  }, [activeLayer.num, activeLayer.short, layer2On, layer4On, temperature, onStateChange]);
 
   const handlePredictNext = () => {
     if (done) return;
@@ -188,15 +348,31 @@ export function AiSystemMapAndStepper({ title, onStateChange }: AiSystemMapAndSt
     <figure className="sn-visual-instrument" aria-label={title}>
       <div className="sn-visual-header">
         <div>
-          <div className="sn-visual-kicker">Whole-System Map · Click any of the 5 layers</div>
+          <div className="sn-visual-kicker">Whole-System Map · Inspect all 5 layers &amp; toggle faults live</div>
           <h3 className="sn-visual-title">{title}</h3>
         </div>
-        <span className="sn-pill-accent sn-mono">Layer {activeLayer.num} of 05</span>
+        <div className="sn-seg-row">
+          <button
+            type="button"
+            className={`sn-seg-btn ${layer2On ? 'is-active' : ''}`}
+            onClick={() => setLayer2On((v) => !v)}
+          >
+            Layer 02 Policy: {layer2On ? 'ON' : 'OFF'}
+          </button>
+          <button
+            type="button"
+            className={`sn-seg-btn ${layer4On ? 'is-active' : ''}`}
+            onClick={() => setLayer4On((v) => !v)}
+          >
+            Layer 04 Live DB: {layer4On ? 'ON' : 'OFF'}
+          </button>
+        </div>
       </div>
 
       <div className="sn-layer-grid" role="tablist" aria-label="Five layers of an AI application">
         {LAYERS.map((l) => {
           const selected = l.id === activeLayer.id;
+          const disabled = (l.id === 'l2' && !layer2On) || (l.id === 'l4' && !layer4On);
           return (
             <button
               key={l.id}
@@ -204,14 +380,25 @@ export function AiSystemMapAndStepper({ title, onStateChange }: AiSystemMapAndSt
               role="tab"
               aria-selected={selected}
               className={`sn-layer-tile ${selected ? 'is-selected' : ''}`}
+              style={disabled ? { opacity: 0.45, borderStyle: 'dashed' } : undefined}
               onClick={() => setActiveLayerId(l.id)}
             >
               <span className="sn-mono sn-layer-num">{l.num}</span>
               <span className="sn-layer-name">{l.short}</span>
-              <span className="sn-layer-role">{l.role}</span>
+              <span className="sn-layer-role">{disabled ? 'TURNED OFF' : l.role}</span>
             </button>
           );
         })}
+      </div>
+
+      <div
+        className={`sn-feedback-box ${systemOutcome.ok ? 'is-correct' : 'is-wrong'}`}
+        style={{ marginTop: 0, marginBottom: 14 }}
+      >
+        <div className="sn-mono" style={{ fontSize: 12, fontWeight: 700, marginBottom: 4 }}>
+          {systemOutcome.badge}
+        </div>
+        <div>{systemOutcome.reply}</div>
       </div>
 
       <div className="sn-inspector-card">
@@ -237,13 +424,13 @@ export function AiSystemMapAndStepper({ title, onStateChange }: AiSystemMapAndSt
       <div className="sn-stepper-section">
         <div className="sn-stepper-head">
           <div>
-            <div className="sn-visual-kicker">Inside Layer 03 · Live Next-Token Loop</div>
+            <div className="sn-visual-kicker">Inside Layer 03 · Prove Why Grounding Beats Temperature</div>
             <strong style={{ color: 'var(--ink-heading)', fontSize: 15.5 }}>
-              Next-Token Prediction &amp; Temperature
+              Next-Token Prediction &amp; Temperature Explorer
             </strong>
           </div>
           <div className="sn-seg-row">
-            {(['factual', 'creative'] as const).map((id) => (
+            {(['ungrounded', 'grounded', 'creative'] as const).map((id) => (
               <button
                 key={id}
                 type="button"
@@ -251,12 +438,17 @@ export function AiSystemMapAndStepper({ title, onStateChange }: AiSystemMapAndSt
                 onClick={() => {
                   setScenarioId(id);
                   setGenerated([]);
+                  if (id === 'creative' && temperature === 0) setTemperature(0.8);
                 }}
               >
                 {SCENARIOS[id]!.label}
               </button>
             ))}
           </div>
+        </div>
+
+        <div className="sn-visual-takeaway" style={{ margin: 0 }}>
+          {scenario.contextBanner}
         </div>
 
         <div className="sn-sentence-stage">
@@ -284,7 +476,7 @@ export function AiSystemMapAndStepper({ title, onStateChange }: AiSystemMapAndSt
         <div className="sn-slider-panel">
           <div className="sn-slider-head">
             <label htmlFor="ai-temp-slider" style={{ color: 'var(--accent-spark)', fontWeight: 600 }}>
-              Temperature (risk vs. certainty)
+              Temperature T (sharpness vs. randomness)
             </label>
             <span className="sn-mono" style={{ fontWeight: 700, color: 'var(--ink-heading)' }}>
               {temperature.toFixed(1)}
