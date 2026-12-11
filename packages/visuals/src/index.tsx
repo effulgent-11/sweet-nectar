@@ -6,7 +6,8 @@ import { SemanticVectorExplorer, type VectorHighlightToken } from './SemanticVec
 import { EmbeddingNeighborhoodCanvas } from './EmbeddingNeighborhoodCanvas';
 import { ExecutionFrameTrace } from './ExecutionFrameTrace';
 import {
-  AiSystemMapAndStepper,
+  AiSystemMapExplorer,
+  NextTokenSoftmaxExplorer,
   TraditionalVsAiRulesExplorer,
 } from './AiSystemMapAndStepper';
 import {
@@ -14,6 +15,7 @@ import {
   EncodingGoldilocksExplorer,
 } from './BpeTokenizerExplorer';
 import {
+  AttentionSpotlightExplorer,
   ModelLifecycleExplorer,
   TrainingStagesComparator,
 } from './ModelLifecycleExplorer';
@@ -24,18 +26,22 @@ export { SemanticVectorExplorer, computeVectorMetrics } from './SemanticVectorEx
 export { EmbeddingNeighborhoodCanvas, rankCorpus } from './EmbeddingNeighborhoodCanvas';
 export { ExecutionFrameTrace } from './ExecutionFrameTrace';
 export {
-  AiSystemMapAndStepper,
   TraditionalVsAiRulesExplorer,
+  AiSystemMapExplorer,
+  NextTokenSoftmaxExplorer,
+  AiSystemMapAndStepper,
   computeSoftmaxProbs,
 } from './AiSystemMapAndStepper';
 export {
-  BpeTokenizerExplorer,
   EncodingGoldilocksExplorer,
+  BpeTokenizerExplorer,
   splitSubwordTokens,
 } from './BpeTokenizerExplorer';
 export {
-  ModelLifecycleExplorer,
   TrainingStagesComparator,
+  AttentionSpotlightExplorer,
+  ModelLifecycleExplorer,
+  computeContextWindowMetrics,
 } from './ModelLifecycleExplorer';
 
 export interface VisualSceneRendererProps {
@@ -53,8 +59,12 @@ export function VisualSceneRenderer({
     return <TraditionalVsAiRulesExplorer title={scene.title} onStateChange={onStateChange} />;
   }
 
-  if (scene.config.mode === 'ai_system_and_stepper') {
-    return <AiSystemMapAndStepper title={scene.title} onStateChange={onStateChange} />;
+  if (scene.config.mode === 'ai_system_map' || scene.config.mode === 'ai_system_and_stepper') {
+    return <AiSystemMapExplorer title={scene.title} onStateChange={onStateChange} />;
+  }
+
+  if (scene.config.mode === 'next_token_softmax') {
+    return <NextTokenSoftmaxExplorer title={scene.title} onStateChange={onStateChange} />;
   }
 
   if (scene.config.mode === 'encoding_goldilocks') {
@@ -69,7 +79,14 @@ export function VisualSceneRenderer({
     return <TrainingStagesComparator title={scene.title} onStateChange={onStateChange} />;
   }
 
-  if (scene.config.mode === 'training_and_attention') {
+  if (scene.config.mode === 'attention_spotlight') {
+    return <AttentionSpotlightExplorer title={scene.title} onStateChange={onStateChange} />;
+  }
+
+  if (
+    scene.config.mode === 'context_window_lab' ||
+    scene.config.mode === 'training_and_attention'
+  ) {
     return <ModelLifecycleExplorer title={scene.title} onStateChange={onStateChange} />;
   }
 

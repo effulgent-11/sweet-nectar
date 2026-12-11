@@ -194,8 +194,8 @@
   --semantic-success-soft: rgba(100, 232, 188, 0.13);
   --semantic-warning: #F5C77A;
   --semantic-warning-soft: rgba(245, 199, 122, 0.13);
-  --semantic-error: #FF9494;
-  --semantic-error-soft: rgba(255, 148, 148, 0.14);
+  --semantic-error: #FFA8A8;
+  --semantic-error-soft: rgba(255, 168, 168, 0.10);
 
   --shadow-panel: 0 8px 24px -10px rgba(0, 0, 0, 0.45);
   --shadow-float: 0 22px 48px -16px rgba(0, 0, 0, 0.65);
@@ -278,6 +278,16 @@ button, input, textarea, select {
 .sn-mono {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+.sn-inline-code {
+  background: var(--bg-subtle);
+  color: var(--ink-heading);
+  font-family: var(--font-mono);
+  font-size: 0.89em;
+  padding: 1px 5px;
+  border-radius: 5px;
+  border: 1px solid var(--glass-hairline);
 }
 
 .sn-glass-panel,
@@ -493,7 +503,10 @@ button, input, textarea, select {
 }
 
 .sn-btn-primary:disabled {
-  opacity: 0.45;
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  border: 1px solid var(--glass-strong);
+  opacity: 1;
   cursor: not-allowed;
 }
 
@@ -1573,7 +1586,10 @@ button, input, textarea, select {
 }
 
 .sn-chip-btn:disabled {
-  opacity: 0.42;
+  background: var(--bg-subtle);
+  color: var(--ink-secondary);
+  border-color: var(--glass-hairline);
+  opacity: 1;
   cursor: not-allowed;
 }
 

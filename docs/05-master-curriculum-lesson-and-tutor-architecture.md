@@ -142,6 +142,13 @@ Strict separation of concerns (no agent ever grades its own work):
 
 **Localized Repair & Circuit Breakers:** Failures route strictly to the responsible agent (e.g., `LAB_*` -> Agent 7 only; `PROSE_*` -> Agent 5 only). Capped at 3 deterministic retries and 3 critic loops with an **Oscillation Detector** (`A -> B -> A` triggers upstream escalation rather than silent corruption). Post-publish telemetry (`n >= 30`, drop-off `> 25%`, median hint `>= 3.0`, 30d retention `< 70%`) auto-queues a `CurriculumRefinementJob`.
 
+### 6.1 Mandatory 4-Stage Review Gate Protocol (Zero Skipping)
+No course JSON, visual component, or lab code may be authored until Gates 1 and 2 pass in writing:
+1. **Gate 1 — Module Plan Review (`module-XX-plan.md`):** Lesson count driven strictly by Cognitive Load & Threshold Concepts (`3–5` lessons, never an arbitrary quota); every lesson expresses ONE atomic mental model (no compound `&` stapling two independent mechanisms); strict prerequisite DAG with zero inversions and zero duplication against adjacent modules; progressive scaffolding ladder (`faded -> debug_repair -> milestone`).
+2. **Gate 2 — Lesson Plan Review:** Exactly ONE concrete opening phenomenon per lesson; explicit **Zero-Leak Vocabulary Audit** banning undefined jargon in opening prose, prediction options, and visual labels; **Spoiler Test** verifying opening prose never gives away the prediction answer; unified visual contract + lab alignment verifying 100% solvability from `foundational + applied` alone.
+3. **Gate 3 — Prose & Visual Craft Review:** Multi-paragraph publishable-book prose (`100–145w` per block, zero theatrical hype, zero ALL-CAPS shouting, zero exclamation marks, zero anthropomorphism, zero double-cheerleading); genuine spatial SVG visuals with mathematically verified geometry, dynamic counts, and zero dimmed `opacity: 0.45` states.
+4. **Gate 4 — Independent 4-Critic Beginner & Lab Reality Review:** Cold-start first-time learner walkthrough (`0` undefined terms), adversarial reference-code stress tests (overflow, ties, contiguous-history edge cases), and real Chromium visual/APCA verification—requiring **all 4 critics ≥ 9.0 / 10**.
+
 ---
 
 ## 7. Nandini — Personal Mentor Research, 12 End-User Use Cases & Architecture

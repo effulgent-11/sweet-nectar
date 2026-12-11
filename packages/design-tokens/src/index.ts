@@ -159,7 +159,7 @@ export const themes = {
     semantic: {
       success: '#64E8BC',   // Mineral Mint
       warning: '#F5C77A',   // Warm Amber
-      error: '#FF9494',     // Soft Coral
+      error: '#FFA8A8',     // Soft Coral (composited APCA Lc >= 66)
     },
   },
 } as const;

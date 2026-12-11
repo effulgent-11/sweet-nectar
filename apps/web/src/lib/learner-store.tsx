@@ -28,7 +28,7 @@ const STORAGE_KEY = 'sweet-nectar-learner-v2';
 
 const DEFAULT_LAST_VISITED = {
   courseId: 'ai-engineering-module-01',
-  lessonId: 'l1-ai-system-and-prediction',
+  lessonId: 'l1-five-layer-ai-system',
 };
 
 const DEFAULT_STATE: PersistedLearnerState = {
@@ -42,8 +42,8 @@ const DEFAULT_STATE: PersistedLearnerState = {
     domainBackgrounds: ['javascript'],
   },
   mastery: {
-    'ai-system-next-token-prediction': {
-      conceptId: 'ai-system-next-token-prediction',
+    'five-layer-ai-system': {
+      conceptId: 'five-layer-ai-system',
       pMastery: 0.34,
       stabilityDays: 1.5,
       difficulty: 5.0,

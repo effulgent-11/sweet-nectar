@@ -25,13 +25,13 @@ interface GraphNodeDef {
 
 const AI_GRAPH_NODES: GraphNodeDef[] = [
   {
-    id: 'ai-system-next-token-prediction',
+    id: 'five-layer-ai-system',
     courseId: AI_ENGINEERING_COURSE.id,
-    lessonId: 'l1-ai-system-and-prediction',
-    shortTitle: '5-Layer System & Prediction',
+    lessonId: 'l1-five-layer-ai-system',
+    shortTitle: '5-Layer AI System',
     code: '1.1',
-    x: 118,
-    y: 96,
+    x: 84,
+    y: 86,
   },
   {
     id: 'subword-tokenization-budget',
@@ -39,17 +39,35 @@ const AI_GRAPH_NODES: GraphNodeDef[] = [
     lessonId: 'l2-tokens-and-subwords',
     shortTitle: 'Tokens & Subwords',
     code: '1.2',
-    x: 340,
-    y: 96,
+    x: 248,
+    y: 86,
   },
   {
-    id: 'model-training-and-attention-window',
+    id: 'next-token-softmax-temperature',
     courseId: AI_ENGINEERING_COURSE.id,
-    lessonId: 'l3-training-and-attention-window',
-    shortTitle: 'Training & Attention',
+    lessonId: 'l3-next-token-and-temperature',
+    shortTitle: 'Prediction & Temp',
     code: '1.3',
-    x: 562,
-    y: 96,
+    x: 412,
+    y: 86,
+  },
+  {
+    id: 'training-stages-and-chat-roles',
+    courseId: AI_ENGINEERING_COURSE.id,
+    lessonId: 'l4-how-models-learn',
+    shortTitle: 'Training & Roles',
+    code: '1.4',
+    x: 576,
+    y: 86,
+  },
+  {
+    id: 'stateless-context-and-attention',
+    courseId: AI_ENGINEERING_COURSE.id,
+    lessonId: 'l5-context-window-and-attention',
+    shortTitle: 'Context & Attention',
+    code: '1.5',
+    x: 118,
+    y: 238,
   },
   {
     id: 'cosine-boundary-integrity',
@@ -57,8 +75,8 @@ const AI_GRAPH_NODES: GraphNodeDef[] = [
     lessonId: 'l1-semantic-geometry',
     shortTitle: 'Cosine & Boundaries',
     code: '3.1',
-    x: 118,
-    y: 248,
+    x: 280,
+    y: 238,
   },
   {
     id: 'hybrid-retrieval-rrf',
@@ -66,8 +84,8 @@ const AI_GRAPH_NODES: GraphNodeDef[] = [
     lessonId: 'l2-hybrid-rrf',
     shortTitle: 'Hybrid Search & RRF',
     code: '3.2',
-    x: 340,
-    y: 248,
+    x: 440,
+    y: 238,
   },
   {
     id: 'retrieval-eval-harness',
@@ -75,15 +93,17 @@ const AI_GRAPH_NODES: GraphNodeDef[] = [
     lessonId: 'l3-retrieval-evals',
     shortTitle: 'Retrieval Evals',
     code: '3.3',
-    x: 562,
-    y: 248,
+    x: 590,
+    y: 238,
   },
 ];
 
 const AI_GRAPH_EDGES = [
-  { from: 'ai-system-next-token-prediction', to: 'subword-tokenization-budget' },
-  { from: 'subword-tokenization-budget', to: 'model-training-and-attention-window' },
-  { from: 'model-training-and-attention-window', to: 'cosine-boundary-integrity' },
+  { from: 'five-layer-ai-system', to: 'subword-tokenization-budget' },
+  { from: 'subword-tokenization-budget', to: 'next-token-softmax-temperature' },
+  { from: 'next-token-softmax-temperature', to: 'training-stages-and-chat-roles' },
+  { from: 'training-stages-and-chat-roles', to: 'stateless-context-and-attention' },
+  { from: 'stateless-context-and-attention', to: 'cosine-boundary-integrity' },
   { from: 'cosine-boundary-integrity', to: 'hybrid-retrieval-rrf' },
   { from: 'hybrid-retrieval-rrf', to: 'retrieval-eval-harness' },
 ];
@@ -105,7 +125,7 @@ export default function CurriculumAndMapPage() {
   const [courseTab, setCourseTab] = useState<'ai' | 'python'>('ai');
   const [viewMode, setViewMode] = useState<'curriculum' | 'map'>('curriculum');
   const [expandedMods, setExpandedMods] = useState<Record<string, boolean>>({ '01': true, '03': true });
-  const [selectedId, setSelectedId] = useState<string>('ai-system-next-token-prediction');
+  const [selectedId, setSelectedId] = useState<string>('five-layer-ai-system');
   const [nandiniOpen, setNandiniOpen] = useState(false);
 
   const aiRec = useMemo(
@@ -139,12 +159,14 @@ export default function CurriculumAndMapPage() {
         <div className="sn-curriculum-head">
           <div>
             <span className="sn-eyebrow">
-              {courseTab === 'ai' ? 'AI Engineering · 10 Modules · 30 Lessons' : 'Python First Principles · Module 01'}
+              {courseTab === 'ai'
+                ? `AI Engineering · ${AI_ENGINEERING_CURRICULUM_10.length} Modules · ${AI_ENGINEERING_CURRICULUM_10.reduce((sum, m) => sum + m.lessons.length, 0)} Lessons`
+                : 'Python First Principles · Module 01'}
             </span>
             <h1>{courseTab === 'ai' ? 'AI Engineering' : 'Python First Principles'}</h1>
             <p className="sn-home-lead" style={{ margin: '10px 0 0', textAlign: 'left' }}>
               {courseTab === 'ai'
-                ? 'Every module builds cleanly on the last—starting from the 5-layer system map and next-token mechanics before diving into retrieval, evals, tools, agents, and production security.'
+                ? 'Every module builds directly on the last—starting from the five-layer system map, subword tokens, next-token sampling, training stages, and causal self-attention before retrieval, evals, tools, agents, and security.'
                 : 'Isolated Python curriculum focused on runtime mental models: stack frames, heap references, and safe idiomatic patterns.'}
             </p>
           </div>
@@ -156,7 +178,7 @@ export default function CurriculumAndMapPage() {
                 className={`sn-depth-btn ${courseTab === 'ai' ? 'is-active' : ''}`}
                 onClick={() => {
                   setCourseTab('ai');
-                  setSelectedId('ai-system-next-token-prediction');
+                  setSelectedId('five-layer-ai-system');
                 }}
               >
                 AI Engineering

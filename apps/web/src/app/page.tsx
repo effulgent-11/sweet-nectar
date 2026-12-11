@@ -101,7 +101,7 @@ export default function HomePage() {
                 ? 'Python First Principles · Module 01'
                 : activeCourse.id === AI_ENGINEERING_MODULE_03.id
                   ? 'AI Engineering · Module 03 (Memory & Retrieval)'
-                  : 'AI Engineering · Module 01 (The Big Picture & How LLMs Actually Work)'}{' '}
+                  : 'AI Engineering · Module 01 (How Large Language Models & AI Systems Work)'}{' '}
               · {activeLesson.estimatedMinutes} min
             </p>
           </div>
@@ -140,7 +140,7 @@ export default function HomePage() {
                         setWarmupDone(true);
                       }}
                     >
-                      Recalled Cleanly
+                      Recalled
                     </button>
                     <Link
                       href={`/learn/${AI_ENGINEERING_COURSE.id}/${AI_ENGINEERING_COURSE.lessons[0]!.id}`}
@@ -171,13 +171,15 @@ export default function HomePage() {
               <div className="sn-course-card-top">
                 <span className="sn-badge-live">Live · Modules 01 &amp; 03</span>
                 <span className="sn-metric-label sn-mono">
-                  {AI_ENGINEERING_CURRICULUM_10.length} modules · 30 lessons
+                  {AI_ENGINEERING_CURRICULUM_10.length} modules ·{' '}
+                  {AI_ENGINEERING_CURRICULUM_10.reduce((sum, m) => sum + m.lessons.length, 0)} lessons
                 </span>
               </div>
               <h3 className="sn-course-title">AI Engineering</h3>
               <p className="sn-course-desc">
-                Start from the 5-layer AI application map, next-token prediction, BPE tokenization,
-                and context attention—then build hybrid RAG, evals, MCP tools, agents, and security.
+                Build from the five-layer AI pipeline, subword tokens, next-token prediction,
+                training stages, and finite self-attention through retrieval, evaluation, tools,
+                agents, and security.
               </p>
             </div>
             <div className="sn-course-foot">

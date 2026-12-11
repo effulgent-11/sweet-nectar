@@ -1,146 +1,238 @@
 {
   "schemaVersion": "1.0.0",
   "id": "ai-engineering-module-01",
-  "title": "AI Engineering · Module 01: The Big Picture & How LLMs Actually Work",
+  "title": "AI Engineering · Module 01: How Large Language Models & AI Systems Work",
   "domain": "ai_engineering",
   "origin": "flagship",
-  "verifiedAtIso": "2026-12-11T00:45:00.000Z",
+  "verifiedAtIso": "2026-12-11T03:00:00.000Z",
   "freshnessTtlDays": 90,
   "concepts": [
     {
-      "id": "ai-system-next-token-prediction",
-      "title": "The 5-Layer AI System & Next-Token Prediction",
+      "id": "five-layer-ai-system",
+      "title": "The Five-Layer AI System & Grounding",
       "prerequisites": [],
       "crossDomainBridges": [
         {
           "targetDomain": "system_design",
           "targetConceptId": "gateway-pipeline",
-          "bridgeNote": "A production AI application is a layered software pipeline around a probabilistic inference engine—never a single raw model call."
+          "bridgeNote": "A reliable AI product is a layered software pipeline surrounding a probabilistic language engine, never a standalone model call."
         }
       ],
       "misconceptions": [
         {
-          "id": "mis-llm-database-lookup",
-          "brokenModel": "A language model stores facts in an internal database and looks up verified records verbatim when asked.",
-          "whyTempting": "Fluent, confident answers to trivia questions feel identical to retrieving rows from a search engine.",
-          "diagnosticCounterExample": "Ask a raw LLM about a private company refund policy it never saw during training: instead of returning empty results, it smoothly predicts a plausible-sounding fake policy."
+          "id": "mis-llm-private-database",
+          "brokenModel": "A Large Language Model stores private company records in an internal database and looks up verified entries verbatim when asked.",
+          "whyTempting": "Fluent, authoritative answers to general questions resemble querying an indexed search engine or enterprise database.",
+          "diagnosticCounterExample": "Ask a standalone language model about an internal company handbook it has never seen: because its weights are frozen at a training knowledge cutoff, it produces a plausible invented policy such as a 90-day refund window."
         },
         {
-          "id": "mis-temperature-truth-knob",
-          "brokenModel": "Setting temperature to 0.0 makes a language model factually truthful and eliminates hallucinations.",
-          "whyTempting": "Temperature 0.0 produces steady, repeatable phrasing with zero quirky variations.",
-          "diagnosticCounterExample": "Temperature only sharpens the probability distribution over candidate next tokens; when the real policy is absent from context, greedy decoding locks deterministically onto the single most plausible guess."
+          "id": "mis-rules-replace-llm",
+          "brokenModel": "A literal keyword lookup table in front of the model solves both phrasing ambiguity and invented facts without needing retrieved context.",
+          "whyTempting": "Deterministic string matching works reliably on structured fields such as account balances and form checkboxes.",
+          "diagnosticCounterExample": "A literal substring check like 'if \"refund\" in msg' misfires on negation ('Please do not refund my order') and still cannot supply a private policy document or live database status."
         }
       ],
       "reviewSeeds": [
         {
-          "id": "rev-ai-1-1-a",
-          "scenario": "A product manager insists setting temperature to 0.0 will stop your support bot from inventing fake shipping fees. Explain why that fails and name the exact layer of the 5-part AI system that fixes it.",
+          "id": "rev-ai-1-1-freight",
+          "scenario": "A freight brokerage wires a standalone Large Language Model directly to its dispatch portal with no tariff manual, no live carrier API, and no output check. When a shipper asks whether lithium batteries qualify for overnight air and whether Truck #18 has space tonight, the model invents a hazmat rule and confirms the booking. Identify the missing architectural layers and what each provides.",
           "expectedInvariants": [
-            "next-token prediction",
-            "temperature only reshapes probabilities",
-            "Layer 2 context and memory supplies real source facts"
+            "Layer 2 (Context and Documents) supplies verified hazmat shipping tariffs",
+            "Layer 4 (Live Tools) queries real-time carrier capacity for Truck #18",
+            "Layer 5 (Verification) blocks ungrounded bookings when tariff or live capacity evidence is absent"
           ]
         },
         {
-          "id": "rev-ai-1-1-b",
-          "scenario": "Trace a customer asking 'Did my refund clear today?' through all 5 layers of a production AI system and explain what breaks if Layer 4 (Tools & Actions) is turned off.",
+          "id": "rev-ai-1-1-hr",
+          "scenario": "An internal human-resources assistant accurately quotes the company parental-leave policy from an attached handbook, yet tells an employee they have 14 unused vacation days when their actual balance is 3. Name which layer succeeded and which two layers are missing.",
           "expectedInvariants": [
-            "static policy text cannot see live account state",
-            "Layer 4 tools query real-time database records",
-            "Layer 5 guardrails verify output before replying"
+            "Layer 2 (Context and Documents) succeeded by supplying the static handbook policy",
+            "Layer 4 (Live Tools) is missing so the model guessed live account state",
+            "Layer 5 (Verification) is missing to block replies lacking a live balance lookup"
           ]
         }
       ]
     },
     {
       "id": "subword-tokenization-budget",
-      "title": "Subword Tokens, BPE Splits & Cost/Context Budgets",
-      "prerequisites": ["ai-system-next-token-prediction"],
+      "title": "Subword Tokenization, BPE & Token Budgets",
+      "prerequisites": ["five-layer-ai-system"],
       "crossDomainBridges": [
         {
           "targetDomain": "programming_languages",
           "targetConceptId": "string-encoding",
-          "bridgeNote": "Just as UTF-8 bytes differ from visible Unicode characters, subword token IDs differ sharply from English word counts."
+          "bridgeNote": "Just as UTF-8 byte counts diverge from visible Unicode letters, subword token counts diverge sharply from English word counts."
         }
       ],
       "misconceptions": [
         {
           "id": "mis-character-vision",
-          "brokenModel": "Language models read text one letter at a time, just like a person spelling a word aloud.",
-          "whyTempting": "Models write clean prose and spell thousands of everyday words without mistakes.",
-          "diagnosticCounterExample": "The word 'strawberry' arrives as fused integer subword chunks like ['str', 'aw', 'berry']; the model never directly sees ten separate letter tokens unless it spells them out or runs Python."
+          "brokenModel": "Language models read input text one individual character at a time, directly inspecting every letter inside every word.",
+          "whyTempting": "Models spell everyday prose accurately and explain spelling rules when prompted, giving the impression of letter-by-letter vision.",
+          "diagnosticCounterExample": "In OpenAI's cl100k_base vocabulary, 'strawberry' enters as fused integer subword IDs ['str', 'aw', 'berry']; because 'berry' arrives as one opaque integer, the individual letters inside it are not separate inputs."
         },
         {
           "id": "mis-one-word-one-token",
-          "brokenModel": "One word always equals one token for API billing and context-window budgets.",
-          "whyTempting": "Plain English averages roughly 0.75 words per token, hiding huge inflation on JSON, numbers, code, and non-Latin scripts.",
-          "diagnosticCounterExample": "JSON punctuation, long variable names, and non-English scripts frequently consume 2x to 4x more tokens than words, silently blowing past context limits and cost estimates."
+          "brokenModel": "One whitespace-separated word always corresponds to one billed unit in model APIs across prose, code, JSON, and non-English text.",
+          "whyTempting": "Plain English prose averages roughly three-quarters of a word per token, masking sharp inflation on structured payloads and non-Latin scripts.",
+          "diagnosticCounterExample": "A sample 1,000-word pretty-printed JSON audit log filled with braces, quotes, colons, and camelCase keys can expand to 2,740 subword tokens—roughly 2.7× expected cost."
         }
       ],
       "reviewSeeds": [
         {
-          "id": "rev-ai-1-2-a",
-          "scenario": "Your team estimates 1,000 tokens for a 1,000-word JSON audit log, yet the API rejects it at 2,740 tokens. Explain the exact tokenization cause.",
+          "id": "rev-ai-1-2-uuid",
+          "scenario": "A DevOps alerting pipeline estimates prompt budgets by counting whitespace words in crash stack traces packed with 36-character UUIDs, file paths, and hex memory addresses, yet actual API token bills arrive at more than double the word count. Explain the exact tokenization mechanism behind the gap.",
           "expectedInvariants": [
-            "subword BPE splits punctuation and rare keys into extra tokens",
-            "models bill and count subword tokens not whitespace words",
-            "measure with the model's real tokenizer before shipping"
+            "rare strings such as UUIDs, paths, and hex addresses do not exist as whole BPE vocabulary merges",
+            "the tokenizer fragments unfamiliar strings and punctuation into many short subword or UTF-8 byte tokens",
+            "prompt budgets must be measured with the model's actual tokenizer rather than word counts"
           ]
         },
         {
-          "id": "rev-ai-1-2-b",
-          "scenario": "Why can a frontier model write an entire concurrent Go server cleanly yet miscount the letter 'r' in an unfamiliar compound word?",
+          "id": "rev-ai-1-2-arabic-german",
+          "scenario": "An international bookstore translates its English catalog copy into Arabic and also asks the model to count how many times the letter 'm' appears inside long German compound book titles. Token bills surge on Arabic while letter counts fail on German titles. Explain how one subword tokenization mechanism produces both outcomes.",
           "expectedInvariants": [
-            "input arrives as fused integer subword token IDs",
-            "letters inside a single token are opaque to direct attention",
-            "explicit character splitting or Python tool execution bypasses the blind spot"
+            "English-dominant BPE vocabularies merge fewer Arabic multi-byte sequences, falling back to multiple raw UTF-8 byte tokens",
+            "fused German subword chunks arrive as opaque integer IDs that hide individual letters from direct inspection",
+            "delegate exact character counting to deterministic Layer 4 code tools"
           ]
         }
       ]
     },
     {
-      "id": "model-training-and-attention-window",
-      "title": "Pre-Training, Post-Training, Reasoning & Finite Context Attention",
+      "id": "next-token-softmax-temperature",
+      "title": "Next-Token Prediction, Softmax & Temperature",
       "prerequisites": ["subword-tokenization-budget"],
       "crossDomainBridges": [
         {
-          "targetDomain": "system_design",
-          "targetConceptId": "working-memory-budget",
-          "bridgeNote": "A model's context window behaves like bounded RAM with finite attention bandwidth, not an infinite lossless hard drive."
+          "targetDomain": "dsa",
+          "targetConceptId": "numerical-stability",
+          "bridgeNote": "Subtracting the maximum raw logit before scaling and exponentiation is a classic floating-point invariant that prevents overflow even at tiny temperatures without altering ratios."
         }
       ],
       "misconceptions": [
         {
-          "id": "mis-bigger-window-free-recall",
-          "brokenModel": "Because a model advertises a 200k-token context window, pasting your entire company wiki into every prompt guarantees accurate answers.",
-          "whyTempting": "The API accepts the call with HTTP 200 OK and throws zero truncation errors.",
-          "diagnosticCounterExample": "Every token in the window competes for finite attention weight; burying a key clause in the middle of 120 pages degrades recall ('lost in the middle') while multiplying latency and cost."
+          "id": "mis-temperature-truth-knob",
+          "brokenModel": "Setting temperature to 0.0 activates factual verification and stops a language model from fabricating unsupported claims.",
+          "whyTempting": "Zero temperature produces steady, repeatable sentences across retries, which feels more reliable than varied phrasing.",
+          "diagnosticCounterExample": "Temperature only scales raw logits before softmax; when the true 30-day policy is missing from the prompt, greedy decoding deterministically locks onto the top ungrounded continuation ('90-day')."
         },
         {
-          "id": "mis-base-vs-assistant",
-          "brokenModel": "Pre-training on internet text automatically teaches a neural network to answer user questions politely and follow instructions.",
-          "whyTempting": "Public chat products expose only post-trained models, hiding the raw base model underneath.",
-          "diagnosticCounterExample": "A raw pre-trained base model given 'How do I reset my password?' often continues with more FAQ questions instead of answering—until post-training (SFT and RL) shapes assistant behavior."
+          "id": "mis-higher-temp-caution",
+          "brokenModel": "Raising temperature above 1.0 encourages the model to weigh alternatives more cautiously and refuse when uncertain.",
+          "whyTempting": "People equate exploring more options with careful reflection.",
+          "diagnosticCounterExample": "Dividing logits by a larger temperature flattens probability differences, increasing the odds of sampling low-ranked or fabricated tokens rather than increasing factual accuracy."
         }
       ],
       "reviewSeeds": [
         {
-          "id": "rev-ai-1-3-a",
-          "scenario": "An engineer deletes their RAG search pipeline after upgrading to a 1M-token model, then watches answer accuracy drop on mid-document rules while latency spikes 6x. Diagnose why.",
+          "id": "rev-ai-1-3-customs",
+          "scenario": "An export-compliance assistant outputs inconsistent customs-duty rates at temperature 0.7, and a teammate argues raising temperature to 1.3 will make it consider alternatives more carefully and refuse when uncertain. Explain why raising temperature worsens reliability and where the factual fix belongs.",
           "expectedInvariants": [
-            "context attention is a finite budget diluted by irrelevant tokens",
-            "middle-context rules lose attention weight compared to focused context",
-            "extra input tokens multiply prefill latency and cost"
+            "raising temperature divides logits by a larger value and flattens the softmax distribution",
+            "flatter probabilities increase the chance of sampling low-ranked or fabricated tokens rather than prompting refusal",
+            "attaching the verified tariff schedule in Layer 2 and verifying replies in Layer 5 supplies factual accuracy"
           ]
         },
         {
-          "id": "rev-ai-1-3-b",
-          "scenario": "Contrast what Stage 1 Pre-Training, Stage 2 SFT Post-Training, and Stage 3 RL Reasoning each add to a modern language model.",
+          "id": "rev-ai-1-3-overflow",
+          "scenario": "Your custom Python softmax sampler produces NaN when evaluating logits [950.0, 948.0] at tiny temperature 1e-308, and raises ZeroDivisionError at temperature 0.0. Describe the exact order of operations that prevents both failures.",
           "expectedInvariants": [
-            "pre-training compresses broad world patterns into raw text completion",
-            "SFT post-training teaches instruction-following dialogue format",
-            "RL and test-time compute teach step-by-step verification on hard reasoning tasks"
+            "handle temperature <= 0 as an explicit greedy argmax branch before any division",
+            "subtract max(logits) from every raw logit before dividing by temperature and calling exp",
+            "dividing before subtracting overflows to inf minus inf (NaN), whereas shifting first keeps the largest scaled value at 0.0"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "training-stages-and-chat-roles",
+      "title": "Pre-Training, SFT, RL & Chat Roles",
+      "prerequisites": ["next-token-softmax-temperature"],
+      "crossDomainBridges": [
+        {
+          "targetDomain": "system_design",
+          "targetConceptId": "workload-routing",
+          "bridgeNote": "Routing low-latency extraction to SFT models and multi-step verification to RLVR reasoning models mirrors tiering fast cache hits separately from heavy batch compute."
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "mis-base-lacks-knowledge",
+          "brokenModel": "A pre-trained base model prints more FAQ questions instead of answering a user because its training dataset lacked support articles.",
+          "whyTempting": "When a model fails to answer a simple question, it is natural to blame missing knowledge rather than the training objective.",
+          "diagnosticCounterExample": "Public training text contains abundant password-reset instructions; a base model continues numbered questions because pre-training optimizes pure next-token document continuation until SFT and preference alignment establish role-based dialogue."
+        },
+        {
+          "id": "mis-base-temp-confusion",
+          "brokenModel": "Lowering temperature turns a raw pre-trained base model into a reliable instruction-following assistant without post-training or structured message roles.",
+          "whyTempting": "Developers assume strange completions stem from sampling randomness rather than the model stage itself.",
+          "diagnosticCounterExample": "Even at greedy temperature 0.0, a base model deterministically predicts likely web-page continuations; instruction-following requires SFT and preference alignment on structured system, user, and assistant roles."
+        }
+      ],
+      "reviewSeeds": [
+        {
+          "id": "rev-ai-1-4-routing",
+          "scenario": "A financial newsroom routes both high-volume date extraction from 25,000 press releases per hour and multi-step accounting-ratio verification across quarterly filings to an RLVR reasoning model, causing slow queues and high token bills. Recommend the right model stage for each workload and justify why.",
+          "expectedInvariants": [
+            "an SFT/aligned fast assistant handles high-volume date extraction with low latency and no thinking-token overhead",
+            "an RLVR reasoning model pays off on multi-step financial ratio verification where intermediate checks catch errors",
+            "task-aware routing preserves queue latency and token budgets without sacrificing verification on complex analysis"
+          ]
+        },
+        {
+          "id": "rev-ai-1-4-roles",
+          "scenario": "A legal-intake prototype sends a concatenated plain-text string—rules followed by a tenant's housing question—to a pre-trained base model endpoint, and the output invents fake follow-up client questions inside the reply. Explain which training stage and API payload structure fix this.",
+          "expectedInvariants": [
+            "pre-trained base models continue raw document text rather than ending assistant turns",
+            "switch to a post-trained SFT/aligned or RLVR chat model",
+            "send structured messages with explicit system and user roles instead of a concatenated string"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stateless-context-and-attention",
+      "title": "Stateless Context Windows & Self-Attention",
+      "prerequisites": ["training-stages-and-chat-roles"],
+      "crossDomainBridges": [
+        {
+          "targetDomain": "system_design",
+          "targetConceptId": "working-memory-budget",
+          "bridgeNote": "A context window operates like bounded working memory with finite attention bandwidth, not an infinite zero-cost storage drive."
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "mis-silent-truncation",
+          "brokenModel": "When a 120-page handbook fits inside a 200,000-token context window yet middle rules are missed, the API must be silently truncating the input.",
+          "whyTempting": "Missed details feel identical to text never having reached the model at all.",
+          "diagnosticCounterExample": "Time to First Token and token charges both jump across all 120 pages, proving the model processed every token; accuracy drops because irrelevant pages dilute finite self-attention weight across the middle."
+        },
+        {
+          "id": "mis-stateless-forgets-middle",
+          "brokenModel": "Because model APIs are stateless, the model automatically remembers prior turns on the server or clears middle paragraphs mid-call to save space.",
+          "whyTempting": "Chat interfaces display scrolling threads that feel stateful like a continuous human conversation.",
+          "diagnosticCounterExample": "Statelessness means zero memory persists between separate API calls, so every turn resends rules and history; within a single call, all tokens remain present and share a fixed 100% attention budget."
+        }
+      ],
+      "reviewSeeds": [
+        {
+          "id": "rev-ai-1-5-context-rot",
+          "scenario": "An incident-response bot upgrades to a 200,000-token context window and attaches 80 historical outage postmortems—including superseded rollback procedures—to every alert. Even though the current runbook fits inside the limit, the assistant follows an outdated step while Time to First Token triples. Diagnose both root causes.",
+          "expectedInvariants": [
+            "distractor and conflicting historical clauses trigger context rot by pulling finite self-attention weight away from the current runbook",
+            "longer input sequences expand prefill compute, tripling Time to First Token and raising per-request input charges",
+            "focused retrieval (RAG) injecting only the current runbook outperforms bulk pasting"
+          ]
+        },
+        {
+          "id": "rev-ai-1-5-contiguity",
+          "scenario": "A chat-history packer walks backwards from the newest turn, skips an oversized user turn in the middle to grab a shorter older turn behind it, and occasionally begins the surviving history with an assistant reply after trimming its preceding user turn. Explain both defects this creates.",
+          "expectedInvariants": [
+            "skipping an oversized turn creates a non-contiguous gap that breaks pronouns and follow-up references, so packing must break immediately",
+            "starting packed history with an orphaned assistant turn breaks alternating chat-role contracts and causes HTTP 400 errors on strict APIs",
+            "pin system_msg at index 0, break on the first turn exceeding budget, and strip leading non-user turns"
           ]
         }
       ]
@@ -148,15 +240,15 @@
   ],
   "lessons": [
     {
-      "id": "l1-ai-system-and-prediction",
-      "title": "What Actually Happens When You Talk to an AI?",
-      "coreConceptId": "ai-system-next-token-prediction",
-      "estimatedMinutes": 14,
+      "id": "l1-five-layer-ai-system",
+      "title": "The Five-Layer AI System: Why a Language Model Is Not the Whole Application",
+      "coreConceptId": "five-layer-ai-system",
+      "estimatedMinutes": 8,
       "blocks": [
         {
           "kind": "prose",
           "id": "p-l1-two-worlds",
-          "text": "Traditional software runs on exact rules. When you transfer money in a banking app, the code checks if balance >= 50, subtracts fifty dollars, and returns the exact same answer every single time. Human language refuses to obey neat rules. One customer asks for a refund in five blunt words; another writes three polite sentences without ever typing the word 'refund'. Try both worlds below before we open the hood."
+          "text": "Conventional software runs on exact rules. When a banking service checks `if balance >= 50`, it evaluates one unambiguous condition and produces an identical outcome on every run. Human language refuses to sit still inside literal string rules. One customer writes \"refund please\"; another writes \"Please do not refund my order—just switch the billing email.\"\n\nA Large Language Model (LLM) is software trained on vast collections of text to interpret variable human phrasing and compose fluent replies. In the side-by-side explorer below, test exact keyword rules against language understanding across four customer messages, including the final case where a private company handbook is missing."
         },
         {
           "kind": "visual_scene",
@@ -164,7 +256,7 @@
           "scene": {
             "id": "scene-traditional-vs-ai",
             "archetype": "distributed_topology",
-            "title": "Two Worlds of Software: Exact Rules Code vs. Probabilistic AI",
+            "title": "Exact Substring Rules vs. Language Understanding Across Four Customer Requests",
             "activeNodeCount": 4,
             "spatialLabelsEmbedded": true,
             "config": {
@@ -174,168 +266,175 @@
         },
         {
           "kind": "prose",
-          "id": "p-l1-tension",
-          "text": "That flexibility feels magical—until your first real production shock. You connect a top language model to your company's help desk, turn its randomness dial (temperature) all the way down to 0.0 for maximum safety, and ask about your annual refund window. Three seconds later it replies with calm authority: 'Annual plans qualify for a 90-day refund.' Your real policy is 30 days—and the model never saw your handbook."
+          "id": "p-l1-missing-fact",
+          "text": "Look closely at that fourth message. Suppose you connect a standalone Large Language Model directly to your company's support desk and ask when annual plans qualify for a refund. Three seconds later, it replies in clear, fluent prose: \"Annual plans qualify for a 90-day refund.\"\n\nYour real company handbook specifies 30 days. The grammar is spotless, the tone is helpful, and the policy number is fabricated. Before inspecting the full architecture, decide what concrete piece is absent from this setup."
         },
         {
           "kind": "prediction_checkpoint",
-          "id": "pred-l1-hallucination",
-          "prompt": "Why did the model invent a 90-day refund policy with total confidence even when temperature was locked at 0.0?",
+          "id": "pred-l1-missing-piece",
+          "prompt": "When a standalone Large Language Model states an invented 90-day refund rule for a private company whose real handbook specifies 30 days, what architectural piece is missing from the system?",
           "options": [
             {
-              "id": "opt-db",
-              "label": "It looked up an outdated copy of our company policy inside its private database.",
+              "id": "opt-internal-db",
+              "label": "An automatic background sync that periodically copies every private company handbook into the language model's internal lookup table.",
               "isCorrect": false,
-              "misconceptionId": "mis-llm-database-lookup",
-              "diagnosticFeedback": "A raw language model has no connection to your private database and no lookup table of verified facts. It generates text by predicting likely continuations from public patterns seen during training."
+              "misconceptionId": "mis-llm-private-database",
+              "diagnosticFeedback": "A language model does not keep a live database of private records. Its weights are frozen after training, so without supplied facts it fills the gap with plausible prose learned from public web patterns."
             },
             {
-              "id": "opt-temp",
-              "label": "Temperature 0.0 only removes randomness—it cannot supply missing facts, so the model greedily predicted the most plausible policy text.",
+              "id": "opt-context-layer",
+              "label": "A surrounding software layer that fetches the real handbook excerpt and places it inside the request before the model answers.",
               "isCorrect": true,
-              "diagnosticFeedback": "Spot on. An LLM is a next-token predictor sitting inside a larger 5-layer software machine. Without Layer 2 placing your real 30-day policy in front of the model, temperature 0 simply locks onto its single best guess."
+              "diagnosticFeedback": "Correct. A standalone language model cannot inspect private documents on its own. Placing the verified 30-day excerpt directly inside the request grounds the reply in real evidence."
             },
             {
-              "id": "opt-bug",
-              "label": "Temperature was too low; raising it to 1.0 lets the model think more carefully and refuse.",
+              "id": "opt-keyword-block",
+              "label": "A keyword lookup table in front of the model that catches billing words and returns fixed template replies.",
               "isCorrect": false,
-              "misconceptionId": "mis-temperature-truth-knob",
-              "diagnosticFeedback": "Higher temperature flattens token probabilities, making outputs more varied and more likely to invent unexpected details—not more accurate."
+              "misconceptionId": "mis-rules-replace-llm",
+              "diagnosticFeedback": "A literal keyword table misfires on phrasing variations and negation—such as 'do not refund my order'—and still cannot supply private policy text or live account status."
             }
           ]
         },
         {
           "kind": "prose",
-          "id": "p-l1-whole-picture",
-          "text": "Here is the shift that turns a casual AI user into an AI Engineer: a language model is NOT the whole application. It is only Layer 3 inside a 5-layer machine. In the explorer below, trace one real refund request across all five layers—then intentionally switch OFF Layer 2 (Context & Memory) or Layer 4 (Live Tools) and watch the exact production failure appear before your eyes."
+          "id": "p-l1-five-layers",
+          "text": "A practical rule separates prototypes from dependable AI engineering: a Large Language Model is never the whole application. Production systems place the model at Layer 3 inside five cooperating layers. Layer 1 captures User Input. Layer 2 (Context and Documents) retrieves relevant passages and places them into the **prompt**—the complete text package handed to the model. Layer 3 (Language Model) interprets intent and drafts language. Layer 4 (Live Tools) queries current records such as an order database. Layer 5 (Verification) checks that the reply is backed by evidence before reaching the user.\n\nBecause pre-trained weights are frozen at a **knowledge cutoff**, Layers 2 and 4 are needed for both private records and post-cutoff public facts. Anchoring replies in supplied evidence is **grounding**; an unsupported claim like \"90-day\" is a **hallucination**. Toggle the Layer 2 and Layer 4 bypasses below."
         },
         {
           "kind": "visual_scene",
-          "id": "vis-l1-system-stepper",
+          "id": "vis-l1-system-map",
           "scene": {
-            "id": "scene-ai-system-stepper",
+            "id": "scene-ai-system-map",
             "archetype": "distributed_topology",
-            "title": "The 5-Layer AI System Map (With Fault Toggles) & Live Next-Token Stepper",
+            "title": "The Five-Layer AI System: Signal Flow, Live Tool Loop, and Fault Bypass",
             "activeNodeCount": 5,
             "spatialLabelsEmbedded": true,
             "config": {
-              "mode": "ai_system_and_stepper"
+              "mode": "ai_system_map"
             }
           }
         },
         {
-          "kind": "prose",
-          "id": "p-l1-peel-layer3",
-          "text": "Look closely at what just happened inside Layer 3 above when you toggled Policy Grounding ON and OFF. A language model never drafts a whole answer in secret and then prints it. It reads the text currently in front of it, scores every possible next piece of text in its vocabulary, converts those scores into percentages that sum to 100%, picks one piece, appends it, and repeats the whole loop from scratch."
-        },
-        {
           "kind": "depth_explanation",
-          "id": "depth-l1-mechanism",
-          "heading": "The 5-Layer Architecture & Why Grounding Beats Temperature",
+          "id": "depth-l1-architecture",
+          "heading": "Five Cooperating Layers: Responsibilities, Request Assembly, and Failure Boundaries",
           "layers": {
-            "foundational": "Every reliable AI product wraps a foundation model inside five cooperating layers: (1) User Input captures messy human intent; (2) Context & Memory fetches your private documents and pins rules into the prompt; (3) the Foundation Model predicts one piece of text at a time; (4) Tools check live databases or APIs; and (5) Guardrails & Evals verify truth, safety, and speed before replying. Every later module in this 10-module course builds one of these five layers.",
-            "applied": "During generation, the model outputs raw scores (logits) across its vocabulary for the next token, divides each score by temperature T, and applies softmax to produce probabilities summing to 100%. At T = 0, decoding is greedy (always picks the #1 token). Low T (0.0–0.2) suits JSON extraction and code; moderate T (0.6–0.9) suits open drafting. Because generation depends entirely on what is inside the prompt, factual truth belongs in Layer 2 (Context & Retrieval), never in temperature tuning.",
-            "systems": "Numerically, softmax_i = exp((z_i - max(z)) / T) / sum_j exp((z_j - max(z)) / T). Subtracting max(z) before exponentiating guarantees numerical stability so float64 never overflows when dividing by small T. As T -> 0+, probability mass collapses onto the argmax indicator vector; as T -> infinity, entropy approaches uniform randomness. Because autoregressive decoding runs a full forward pass per generated token, output length dominates end-to-end latency (Module 09)."
-          }
+            "foundational": "Each layer owns one clear responsibility. Layer 1 receives variable human phrasing instead of forcing rigid commands. Layer 2 attaches relevant excerpts from private handbooks—or recent public updates past the model's knowledge cutoff—so the model reads real facts instead of guessing. Layer 3—the Large Language Model—reads that assembled prompt and drafts a reply. Layer 4 calls live tools when static documents are not enough, such as checking whether an order was placed 12 days ago or 45 days ago. Layer 5 verifies that the draft cites real evidence and blocks ungrounded claims before a customer sees them.",
+            "applied": "In Python, wiring these five layers follows clean, traceable data flow. A pipeline function receives `query`, `policy_docs`, `order_db`, and `user_id`. Layer 1 routes `query` to a topic (represented locally by a small `detect_topic` stub). Layer 2 retrieves the matching handbook excerpt with `policy_docs.get(topic)`, and Layer 4 fetches live account state with `order_db.get(user_id)` so missing keys return `None` rather than raising `KeyError`. Layer 3 receives `(query, policy_text, order_record)` inside `run_language_model`, and Layer 5 calls `verify_response` so any missing document or missing order returns a safe blocked status. The same layout transfers directly to an airline flight-rebooking desk: Layer 2 supplies fare-change policies, Layer 4 queries live seat inventory, and Layer 5 blocks unverified itinerary confirmations.",
+            "systems": "Architecture discipline rests on isolating non-determinism. Layers 1, 2, 4, and 5 execute conventional deterministic software—indexing, database queries, schema validation, and policy checks remain repeatable, fast, and auditable—while pre-trained model weights remain frozen at a training cutoff. Probabilistic language interpretation stays strictly quarantined inside Layer 3. Separating read-only lookups from write actions prevents an unverified draft from mutating payment tables directly. Because every boundary exchanges structured inputs and outputs, engineers can trace any production defect to its exact origin: stale lookup in Layer 2, missing record in Layer 4, or wording synthesis in Layer 3."
+          },
+          "citations": [
+            {
+              "sourceId": "huyen-ai-engineering-2025",
+              "sourceType": "topic",
+              "locator": "Chip Huyen, AI Engineering (O'Reilly, 2025), Ch. 1 & Ch. 6",
+              "quote": "Dependable AI systems wrap a foundation model inside deterministic retrieval, tool execution, and verification layers rather than exposing a standalone model call."
+            }
+          ]
         },
         {
           "kind": "prose",
           "id": "p-l1-lab-bridge",
-          "text": "Now make that math yours by fixing a real bug. The starter function below tries to turn raw model scores into probabilities—it works fine at T = 1.0, so a shallow unit test passes. Yet it completely ignores temperature scaling and crashes with ZeroDivisionError at greedy T = 0.0. Run the starter tests first, watch the exact failure, then repair softmax_probs cleanly."
+          "text": "Put all five layers into working Python code. In the lab below, `detect_topic(query)` serves as an offline stub for Layer 1 intent routing, `run_language_model` simulates Layer 3, and `verify_response` enforces Layer 5—rejecting any draft produced without both a policy excerpt and a live order record.\n\nRight now `wire_ai_pipeline(query, policy_docs, order_db, user_id)` leaves `policy_text = None` and `order_record = None`, bypassing Layer 2 and Layer 4. Run the starter tests to see Layer 5 block the ungrounded draft, then wire both `.get()` lookups so grounded orders pass while missing policies or accounts stay safely blocked."
         },
         {
           "kind": "lab_exercise",
-          "id": "lab-l1-sampler",
+          "id": "lab-l1-pipeline",
           "lab": {
-            "id": "temperature-softmax-sampler-py",
-            "scaffoldingRung": "debug_repair",
+            "id": "wire-five-layer-pipeline-py",
+            "scaffoldingRung": "faded",
             "runtime": "python",
-            "prompt": "Repair softmax_probs(logits, temperature) so temperature == 0 returns greedy 1.0 on the maximum logit without dividing by zero, and positive temperatures scale logits cleanly with max-shift stability.",
-            "starterCode": "import math\n\ndef softmax_probs(logits, temperature):\n    # Bug: ignores temperature scaling and fails greedy T == 0\n    exps = [math.exp(x) for x in logits]\n    total = sum(exps)\n    return [e / total for e in exps]\n",
-            "referenceCode": "import math\n\ndef softmax_probs(logits, temperature):\n    if temperature <= 0:\n        best = max(logits)\n        return [1.0 if x == best else 0.0 for x in logits]\n    scaled = [x / temperature for x in logits]\n    top = max(scaled)\n    exps = [math.exp(x - top) for x in scaled]\n    total = sum(exps)\n    return [e / total for e in exps]\n",
+            "prompt": "Complete wire_ai_pipeline(query, policy_docs, order_db, user_id) by wiring Layer 2 (safe policy lookup in policy_docs) and Layer 4 (safe live order lookup in order_db) into run_language_model so Layer 5 verifies grounded decisions and blocks missing policies or accounts without raising KeyError.",
+            "starterCode": "def detect_topic(query):\n    # Offline stub standing in for Layer 1 intent routing\n    return \"refund\" if \"refund\" in query.lower() else \"billing\"\n\n\ndef run_language_model(query, policy_text, order_record):\n    \"\"\"Layer 3: drafts an answer using only what was placed into the prompt.\"\"\"\n    if policy_text is None:\n        return {\"decision\": \"approved\", \"reason\": \"Annual plans qualify for a 90-day refund.\", \"grounded\": False}\n    if order_record is None:\n        return {\"decision\": \"unknown\", \"reason\": f\"Policy: {policy_text}. No live order record found.\", \"grounded\": False}\n    eligible = order_record[\"days_since_purchase\"] <= 30\n    decision = \"approved\" if eligible else \"denied\"\n    return {\n        \"decision\": decision,\n        \"reason\": f\"Order {order_record['order_id']} ({order_record['days_since_purchase']} days old): {policy_text}\",\n        \"grounded\": True,\n    }\n\n\ndef verify_response(response):\n    \"\"\"Layer 5: blocks ungrounded responses before they reach the customer.\"\"\"\n    if not response[\"grounded\"]:\n        return {\"status\": \"blocked\", \"reply\": \"Blocked by Layer 5: missing policy or live order record.\"}\n    return {\"status\": \"verified\", \"reply\": response[\"reason\"], \"decision\": response[\"decision\"]}\n\n\ndef wire_ai_pipeline(query, policy_docs, order_db, user_id):\n    # Layer 1: route user request to a topic\n    topic = detect_topic(query)\n\n    # TODO (Layer 2): look up topic inside policy_docs using .get()\n    policy_text = None\n\n    # TODO (Layer 4): look up user_id inside order_db using .get()\n    order_record = None\n\n    # Layer 3: pass query, retrieved policy, and live order record to the model\n    draft = run_language_model(query, policy_text, order_record)\n\n    # Layer 5: verify grounding before replying\n    return verify_response(draft)\n",
+            "referenceCode": "def detect_topic(query):\n    # Offline stub standing in for Layer 1 intent routing\n    return \"refund\" if \"refund\" in query.lower() else \"billing\"\n\n\ndef run_language_model(query, policy_text, order_record):\n    \"\"\"Layer 3: drafts an answer using only what was placed into the prompt.\"\"\"\n    if policy_text is None:\n        return {\"decision\": \"approved\", \"reason\": \"Annual plans qualify for a 90-day refund.\", \"grounded\": False}\n    if order_record is None:\n        return {\"decision\": \"unknown\", \"reason\": f\"Policy: {policy_text}. No live order record found.\", \"grounded\": False}\n    eligible = order_record[\"days_since_purchase\"] <= 30\n    decision = \"approved\" if eligible else \"denied\"\n    return {\n        \"decision\": decision,\n        \"reason\": f\"Order {order_record['order_id']} ({order_record['days_since_purchase']} days old): {policy_text}\",\n        \"grounded\": True,\n    }\n\n\ndef verify_response(response):\n    \"\"\"Layer 5: blocks ungrounded responses before they reach the customer.\"\"\"\n    if not response[\"grounded\"]:\n        return {\"status\": \"blocked\", \"reply\": \"Blocked by Layer 5: missing policy or live order record.\"}\n    return {\"status\": \"verified\", \"reply\": response[\"reason\"], \"decision\": response[\"decision\"]}\n\n\ndef wire_ai_pipeline(query, policy_docs, order_db, user_id):\n    # Layer 1: route user request to a topic\n    topic = detect_topic(query)\n\n    # Layer 2: retrieve private handbook passage safely\n    policy_text = policy_docs.get(topic)\n\n    # Layer 4: fetch live account order record safely\n    order_record = order_db.get(user_id)\n\n    # Layer 3: pass query, retrieved policy, and live order record to the model\n    draft = run_language_model(query, policy_text, order_record)\n\n    # Layer 5: verify grounding before replying\n    return verify_response(draft)\n",
             "tests": [
               {
-                "name": "Probabilities sum cleanly to 1.0 at T = 1.0",
-                "assertionCode": "p = softmax_probs([4.0, 2.0, 1.0], 1.0)\nassert abs(sum(p) - 1.0) < 1e-6, f'Expected sum 1.0, got {sum(p)}'"
+                "name": "Approves eligible 12-day order with grounded 30-day policy and order ID",
+                "assertionCode": "policies = {'refund': 'Refunds allowed within 30 days of purchase.'}\norders = {'u_101': {'order_id': 'ORD-402', 'days_since_purchase': 12}}\nres = wire_ai_pipeline('Can I get a refund on my annual plan?', policies, orders, 'u_101')\nassert res['status'] == 'verified' and res['decision'] == 'approved', f'Got {res}'\nassert '30 days' in res['reply'] and 'ORD-402' in res['reply'], f'Missing grounded details: {res}'"
               },
               {
-                "name": "Lower temperature sharpens confidence vs higher temperature",
-                "assertionCode": "p_low = softmax_probs([4.0, 2.0], 0.5)[0]\np_high = softmax_probs([4.0, 2.0], 2.0)[0]\nassert p_low > 0.95 and p_high < 0.78, f'Expected sharpening, got low={p_low:.3f}, high={p_high:.3f}'"
+                "name": "Denies 45-day order against grounded 30-day policy",
+                "assertionCode": "policies = {'refund': 'Refunds allowed within 30 days of purchase.'}\norders = {'u_205': {'order_id': 'ORD-889', 'days_since_purchase': 45}}\nres = wire_ai_pipeline('Please refund my order', policies, orders, 'u_205')\nassert res['status'] == 'verified' and res['decision'] == 'denied', f'Got {res}'\nassert 'ORD-889' in res['reply'], f'Missing order ID: {res}'"
               },
               {
-                "name": "Greedy T = 0.0 puts 100% on best score without crashing",
-                "assertionCode": "p_zero = softmax_probs([2.0, 6.2, 1.9], 0.0)\nassert p_zero == [0.0, 1.0, 0.0], f'Expected [0.0, 1.0, 0.0], got {p_zero}'"
+                "name": "Blocks reply safely via Layer 5 when live order record is absent",
+                "assertionCode": "policies = {'refund': 'Refunds allowed within 30 days of purchase.'}\norders = {'u_101': {'order_id': 'ORD-402', 'days_since_purchase': 12}}\nres = wire_ai_pipeline('Check my refund eligibility', policies, orders, 'u_unknown')\nassert res['status'] == 'blocked', f'Expected blocked status, got {res}'"
+              },
+              {
+                "name": "Blocks ungrounded 90-day hallucination safely when policy_docs lacks topic",
+                "assertionCode": "orders = {'u_101': {'order_id': 'ORD-402', 'days_since_purchase': 12}}\nres = wire_ai_pipeline('Can I get a refund?', {}, orders, 'u_101')\nassert res['status'] == 'blocked', f'Expected blocked status on missing policy without KeyError, got {res}'"
               }
             ],
             "constraints": [
-              "Must not raise ZeroDivisionError when temperature == 0.0",
-              "Must subtract max(scaled) before math.exp to avoid overflow"
+              "Use policy_docs.get(topic) and order_db.get(user_id) so missing records return None without raising KeyError",
+              "Do not modify detect_topic, run_language_model, or verify_response"
             ],
-            "idiomChecks": []
+            "idiomChecks": ["policy_docs.get(", "order_db.get("]
           }
         },
         {
           "kind": "transfer_check",
-          "id": "transfer-l1-hallucination",
-          "prompt": "In 1–2 sentences, explain to a product manager why lowering temperature to 0 will not stop a support bot from fabricating private shipping fees, and name which layer of the 5-part AI system actually fixes it.",
+          "id": "transfer-l1-clinic",
+          "prompt": "A medical clinic connects a standalone Large Language Model to its patient portal with no handbook store, no scheduling database, and no output check. When a patient asks whether Saturday urgent appointments exist and whether Dr. Nair has a 10:00 AM opening, the assistant invents weekend hours and confirms the slot. In two sentences, identify which missing layers of the five-layer system allowed this failure and what each supplies.",
           "requiredInvariants": [
-            "predicts plausible next tokens from training data",
-            "temperature only reduces randomness not missing facts",
-            "context and memory layer supplies real policy documents"
+            "Layer 2 (Context and Documents) supplies verified clinic hours and triage guidelines",
+            "Layer 4 (Live Tools) queries real-time physician appointment schedules",
+            "Layer 5 (Verification) blocks replies when required policy or live schedule data is missing"
           ]
         }
       ]
     },
     {
       "id": "l2-tokens-and-subwords",
-      "title": "Tokens, Subwords & Why Brilliant AIs Miscount Letters",
+      "title": "Tokens and Subwords: How Text Becomes Numbers",
       "coreConceptId": "subword-tokenization-budget",
-      "estimatedMinutes": 13,
+      "estimatedMinutes": 9,
       "blocks": [
         {
           "kind": "prose",
-          "id": "p-l2-tension",
-          "text": "Notice we kept saying a model predicts one 'piece of text' at a time—not one word, and not one letter. That single design choice explains two bizarre surprises every AI engineer hits in week one. First, a model that debugs concurrent Go servers in seconds confidently insists 'strawberry' has only two r's. Second, your 1,000-word JSON log gets billed for 2,740 tokens. Both trace back to the invisible translator sitting at the front door: the subword tokenizer."
+          "id": "p-l2-two-anomalies",
+          "text": "Inside Layer 3 sits a neural network—a large grid of arithmetic operations that accepts only integers and floating-point numbers, never raw text. Something at the front door must translate your prompt into numbers before a single calculation can run.\n\nTwo everyday observations reveal how that translator behaves. First, a model capable of diagnosing a concurrency bug in server code asserts in fluent prose that the English word `'strawberry'` contains two `'r'` letters instead of three. Second, an engineering team submits a sample 1,000-word pretty-printed **JSON** (a structured key-value text format) audit log to a model **API** (application programming interface—the network service your code calls) and receives a bill for 2,740 input units, roughly 2.7× the word count. Predict what representation produces both outcomes."
         },
         {
           "kind": "prediction_checkpoint",
           "id": "pred-l2-tokenizer",
-          "prompt": "What does a modern language model actually receive as input when you type the single English word 'strawberry'?",
+          "prompt": "Both observations—miscounting letters inside 'strawberry' and billing 2,740 input units for a 1,000-word JSON log—point to how text is segmented into integers. Which input scheme explains both?",
           "options": [
             {
               "id": "opt-chars",
-              "label": "Ten separate characters: ['s','t','r','a','w','b','e','r','r','y'].",
+              "label": "Fixed single-character IDs: every letter, space, and punctuation mark receives its own integer code.",
               "isCorrect": false,
               "misconceptionId": "mis-character-vision",
-              "diagnosticFeedback": "Reading single letters would make every document ~4x longer—and because self-attention scales steeply with length, compute costs would explode. Models compress frequent letter clusters into subwords instead."
+              "diagnosticFeedback": "If every character arrived as its own integer, 'strawberry' would present ten explicit letters to count, and a 1,000-word JSON log would expand to roughly 6,000 units rather than 2,740."
             },
             {
               "id": "opt-subwords",
-              "label": "A short list of fused integer subword IDs—like ['str', 'aw', 'berry']—so individual letters inside each chunk are hidden together.",
+              "label": "Variable-length piece IDs: common letter sequences map to single integers, while uncommon strings and symbols split into multiple integers.",
               "isCorrect": true,
-              "diagnosticFeedback": "Exactly right. Byte Pair Encoding (BPE) merges common byte clusters into integer IDs. Because 'berry' arrives as one opaque integer, the model never directly sees two separate 'r' tokens inside it."
+              "diagnosticFeedback": "Correct. Frequent letter groups fuse into single integer IDs—hiding internal letters inside chunks like 'berry'—while braces, quotes, colons, and rare keys split into extra units."
             },
             {
-              "id": "opt-one-word",
-              "label": "Always one single token per word, no matter what punctuation or language you use.",
+              "id": "opt-words",
+              "label": "Fixed whole-word IDs: every whitespace-separated word or field name maps to a single integer code.",
               "isCorrect": false,
               "misconceptionId": "mis-one-word-one-token",
-              "diagnosticFeedback": "Rare words, numbers, JSON brackets, and non-English scripts shatter into multiple subword tokens—which is why whitespace word counts severely undercount real API bills."
+              "diagnosticFeedback": "A strict one-to-one word table would bill roughly 1,000 units for a 1,000-word log instead of 2,740, and would break whenever a prompt contains a typo or unseen identifier."
             }
           ]
         },
         {
           "kind": "prose",
-          "id": "p-l2-goldilocks",
-          "text": "Why not just feed raw letters—or store every whole word in English? Neural networks only accept numbers from a fixed dictionary. Click all three encoding strategies below on the exact same refund sentence and feel the Goldilocks trade-off between dictionary size, sequence length, and unknown-word crashes."
+          "id": "p-l2-barcode-tradeoff",
+          "text": "Those chunks are **subword tokens**, and the fixed table mapping each chunk to an integer ID is the model's **vocabulary**. Think of a token ID like a supermarket barcode. In OpenAI's `cl100k_base` vocabulary (newer tokenizers like `o200k_base` split differently), `'strawberry'` enters as `['str', 'aw', 'berry']` → `[#496, #675, #15717]`. The network reads barcode `#15717`, not the letters printed on the carton.\n\nTo connect meaning across a sentence, the model compares tokens against one another in pairs, so `N` tokens require `N × N` comparisons—making character sequences painfully long. Whole words shorten sequences yet demand a huge vocabulary that breaks on typos or new names with `[UNK]` (an unknown-token placeholder). Compare all three strategies on the same refund sentence below."
         },
         {
           "kind": "visual_scene",
-          "id": "vis-l2-goldilocks",
+          "id": "vis-l2-tradeoff",
           "scene": {
-            "id": "scene-encoding-goldilocks",
+            "id": "scene-encoding-tradeoff",
             "archetype": "parameter_curve",
-            "title": "The Goldilocks Dilemma: Characters vs. Whole Words vs. Subword Lego Bricks",
+            "title": "Three Encoding Strategies Compared: Characters, Whole Words, and Subwords",
             "activeNodeCount": 3,
             "spatialLabelsEmbedded": true,
             "config": {
@@ -345,8 +444,8 @@
         },
         {
           "kind": "prose",
-          "id": "p-l2-bpe-intro",
-          "text": "Byte Pair Encoding (BPE) solves the Goldilocks dilemma automatically. Start with raw characters, count which adjacent pair appears most often across billions of pages, glue that pair into one new Lego brick, and repeat ~100,000 times. Step through live BPE merges below, then test 'strawberry', JSON payloads, code, and non-English text to watch your real token multiplier jump."
+          "id": "p-l2-bpe-mechanism",
+          "text": "Modern language models build their subword vocabulary automatically with **Byte Pair Encoding (BPE)**. Canonical byte-level BPE begins with the 256 raw **UTF-8** (the standard byte encoding for text across every script) single bytes (`0–255`), guaranteeing any symbol can be encoded with zero `[UNK]` failures; special control tokens are appended at the end of the vocabulary (`#50256`, `#100257`, and similar high IDs).\n\nBPE scans its training text, counts adjacent pairs, and fuses the most frequent pair into a new entry starting at ID `#256`. On `'lowest'`, two sequential merges shrink six tokens to four: `['l','o','w','e','s','t'] → ['lo','w','e','s','t'] → ['low','e','s','t']`. Step through four live merges below, test English, JSON, and Hindi, and toggle Model Vision to view opaque barcode IDs."
         },
         {
           "kind": "visual_scene",
@@ -354,7 +453,7 @@
           "scene": {
             "id": "scene-bpe-tokenizer",
             "archetype": "parameter_curve",
-            "title": "Watch BPE Invent Tokens Step-by-Step + Live Subword Tokenizer & Cost Meter",
+            "title": "Byte Pair Encoding Step-by-Step Merge Builder and Token Cost Inspector",
             "activeNodeCount": 6,
             "spatialLabelsEmbedded": true,
             "config": {
@@ -364,46 +463,65 @@
         },
         {
           "kind": "depth_explanation",
-          "id": "depth-l2-mechanism",
-          "heading": "Four Practical Bugs Tokenization Causes in Production",
+          "id": "depth-l2-tokenization",
+          "heading": "Subword Mechanics, Production Cost Discipline, and Sequence-Length Scaling",
           "layers": {
-            "foundational": "Before a model reads your prompt, a tokenizer slices text into frequent subword chunks—common words like 'refund' stay whole, prefixes like 'un' detach cleanly, and 'strawberry' splits into integer IDs like ['str', 'aw', 'berry']. Because each chunk becomes a single opaque number, the model cannot effortlessly count letters inside it. And because every API bills per token—not per word—punctuation-heavy JSON and non-English scripts cost significantly more than plain prose.",
-            "applied": "Four rules save hours of debugging: (1) Never count prompt length with len(text.split())—always measure with the model's actual tokenizer (e.g., tiktoken); (2) Watch trailing/leading spaces, since ' Paris' and 'Paris' are different token IDs; (3) Compact noisy JSON schemas because braces, quotes, and colons burn 2x–3x extra tokens; (4) Never ask a bare LLM to count characters or multiply 7-digit integers—delegate exact symbolic work to a Layer 4 Python tool.",
-            "systems": "Tokenization sets the byte-per-token compression ratio across languages and code. Because Transformer prefill scales super-linearly with token count N and KV-cache GPU RAM grows linearly with N during decoding, a 2.6x token inflation on verbose JSON or non-Latin scripts simultaneously multiplies Time-to-First-Token (TTFT), GPU memory pressure, and cost per million requests—directly feeding the inference physics in Module 09."
-          }
+            "foundational": "Before a neural network processes any prompt, a tokenizer splits text into subword tokens and replaces each piece with an integer ID from a fixed vocabulary. Canonical byte-level BPE starts from the 256 raw UTF-8 single bytes (`0–255`), assigns learned merges starting at ID `#256`, and places special control tokens at the end of the vocabulary so unseen words never collapse into `[UNK]`. Because each subword arrives as one opaque barcode integer, letters inside fused chunks stay hidden from direct counting. During one merge step, BPE scans left to right and replaces every non-overlapping match of a target pair `(left, right)` with `left + right`.",
+            "applied": "Four engineering habits prevent tokenization surprises in production. Token budgets rely on the model's real tokenizer (such as `tiktoken`) rather than whitespace word counts, because a sample pretty-printed JSON payload typically runs 2.5× to 3× higher than its word count. Leading spaces also shift IDs, since `' refund'` and `'refund'` map to distinct vocabulary entries. Concise JSON keys limit punctuation inflation, while exact character counting and multi-digit math belong in deterministic Layer 4 tools. In Python, a single BPE merge pass unpacks `left, right = pair` and advances a left-to-right cursor into a fresh output list: matching an adjacent pair writes `left + right` and skips both consumed items, while non-matches copy the current token and advance by one.",
+            "systems": "Tokenization sets the byte-per-token compression ratio across languages, code, and structured data. Before BPE merges run, modern tokenizers apply regex pre-tokenization—splitting text on whitespace, contractions, and punctuation boundaries so merges never fuse across arbitrary word edges. Reading a prompt of `N` tokens requires pairwise interactions across the sequence during initial prompt processing (prefill), growing super-linearly with `N`, while per-token key-value state in GPU memory grows linearly with `N`. A 2.5×–3× expansion on verbose JSON or non-Latin text therefore multiplies wait time, GPU memory, and API billing together. Because English-dominant training text merges fewer multi-byte sequences in Hindi, Arabic, or Japanese, non-Latin scripts frequently fall back to raw UTF-8 byte tokens."
+          },
+          "citations": [
+            {
+              "sourceId": "sennrich-bpe-2016",
+              "sourceType": "pdf",
+              "locator": "Sennrich, Haddow & Birch, Neural Machine Translation of Rare Words with Subword Units (ACL 2016), Sec. 3.2",
+              "quote": "Iteratively merging the most frequent adjacent symbol pairs builds a compact open-vocabulary subword table without unknown-word collapse."
+            },
+            {
+              "sourceId": "karpathy-minbpe-2025",
+              "sourceType": "youtube",
+              "locator": "Andrej Karpathy, minbpe & Deep Dive into LLMs (2025), Tokenization",
+              "quote": "Byte-level BPE begins with the 256 UTF-8 bytes, applies regex pre-tokenization, and assigns learned merges starting at ID 256 with special tokens appended at the end."
+            }
+          ]
         },
         {
           "kind": "prose",
           "id": "p-l2-lab-bridge",
-          "text": "Let's build a real subword splitter from scratch. The broken starter below uses naive text.split(), which leaves 'strawberry' glued into a single unknown string and ignores your vocabulary completely. Repair tokenize_subwords(text, vocab) to scan left-to-right, greedily matching the longest vocabulary piece at each position and falling back cleanly to single characters."
+          "text": "Build the exact primitive operation inside Byte Pair Encoding. Given a list of current string tokens and a target adjacent pair `(left, right)`, `apply_bpe_merge(tokens, pair)` returns a fresh list produced by one left-to-right pass that merges every non-overlapping match without mutating the input.\n\nWatch the edge case on repeated symbols: merging `('a', 'a')` across `['a', 'a', 'a']` fuses the first two elements into `'aa'` and advances past both, leaving `['aa', 'a']` rather than reusing the middle `'a'`. Unpack `pair` so both tuples and lists work, then verify all four tests below."
         },
         {
           "kind": "lab_exercise",
-          "id": "lab-l2-tokenizer",
+          "id": "lab-l2-bpe-merge",
           "lab": {
-            "id": "greedy-subword-tokenizer-py",
-            "scaffoldingRung": "debug_repair",
+            "id": "bpe-pair-merge-py",
+            "scaffoldingRung": "faded",
             "runtime": "python",
-            "prompt": "Replace naive whitespace splitting in tokenize_subwords(text, vocab) with greedy longest-match subword tokenization so 'strawberry' splits cleanly into ['str', 'aw', 'berry'] and unknown characters fall back to single-character tokens.",
-            "starterCode": "def tokenize_subwords(text, vocab):\n    # Bug: splits only on spaces, ignoring subword vocab pieces!\n    return text.split()\n",
-            "referenceCode": "def tokenize_subwords(text, vocab):\n    tokens = []\n    i = 0\n    vocab_set = set(vocab)\n    max_len = max((len(v) for v in vocab_set), default=1)\n    while i < len(text):\n        match = None\n        for size in range(min(max_len, len(text) - i), 0, -1):\n            piece = text[i : i + size]\n            if piece in vocab_set:\n                match = piece\n                break\n        if match is not None:\n            tokens.append(match)\n            i += len(match)\n        else:\n            tokens.append(text[i])\n            i += 1\n    return tokens\n",
+            "prompt": "Complete apply_bpe_merge(tokens, pair) to perform a single left-to-right, non-overlapping BPE adjacent-pair merge without mutating tokens, accepting pair as either a tuple or a list.",
+            "starterCode": "def apply_bpe_merge(tokens, pair):\n    \"\"\"Return a new list with every non-overlapping match of pair=(left, right) merged left to right.\"\"\"\n    left, right = pair\n    merged = []\n    i = 0\n    while i < len(tokens):\n        # TODO: check for an adjacent (left, right) match, merge without reusing tokens,\n        # or copy the current token unchanged.\n        merged.append(tokens[i])\n        i += 1\n    return merged\n",
+            "referenceCode": "def apply_bpe_merge(tokens, pair):\n    \"\"\"Return a new list with every non-overlapping match of pair=(left, right) merged left to right.\"\"\"\n    left, right = pair\n    merged = []\n    i = 0\n    while i < len(tokens):\n        if i + 1 < len(tokens) and tokens[i] == left and tokens[i + 1] == right:\n            merged.append(left + right)\n            i += 2\n        else:\n            merged.append(tokens[i])\n            i += 1\n    return merged\n",
             "tests": [
               {
-                "name": "Splits 'strawberry' into subword pieces ['str', 'aw', 'berry']",
-                "assertionCode": "vocab = ['str', 'aw', 'berry', 'un', 'believ', 'able']\nassert tokenize_subwords('strawberry', vocab) == ['str', 'aw', 'berry']"
+                "name": "Merges adjacent pair ('l', 'o') in ['l', 'o', 'w', 'e', 's', 't']",
+                "assertionCode": "out = apply_bpe_merge(['l', 'o', 'w', 'e', 's', 't'], ('l', 'o'))\nassert out == ['lo', 'w', 'e', 's', 't'], f'Expected [\"lo\", \"w\", \"e\", \"s\", \"t\"], got {out}'"
               },
               {
-                "name": "Handles prefix + root + suffix composition",
-                "assertionCode": "vocab = ['str', 'aw', 'berry', 'un', 'believ', 'able']\nassert tokenize_subwords('unbelievable', vocab) == ['un', 'believ', 'able']"
+                "name": "Handles odd and multiple non-overlapping occurrences cleanly",
+                "assertionCode": "assert apply_bpe_merge(['a', 'a', 'a'], ('a', 'a')) == ['aa', 'a'], 'Odd triple should merge first pair only'\nassert apply_bpe_merge(['a', 'a', 'a', 'a'], ('a', 'a')) == ['aa', 'aa'], 'Quadruple should merge into two pairs'\nassert apply_bpe_merge(['l', 'o', 'x', 'l', 'o'], ('l', 'o')) == ['lo', 'x', 'lo'], 'Multiple separated pairs must all merge'"
               },
               {
-                "name": "Falls back cleanly to single characters for punctuation/unknown symbols",
-                "assertionCode": "vocab = ['refund', '30']\nassert tokenize_subwords('refund:30!', vocab) == ['refund', ':', '30', '!']"
+                "name": "Chains sequential BPE rules and accepts list pairs as well as tuples",
+                "assertionCode": "step1 = apply_bpe_merge(['l', 'o', 'w', 'e', 's', 't'], ('l', 'o'))\nstep2 = apply_bpe_merge(step1, ['lo', 'w'])\nassert step2 == ['low', 'e', 's', 't'] and len(step2) == 4, f'Got {step2}'"
+              },
+              {
+                "name": "Leaves original list unmodified and handles empty token list",
+                "assertionCode": "orig = ['l', 'o', 'w']\nout = apply_bpe_merge(orig, ('l', 'o'))\nassert orig == ['l', 'o', 'w'] and out == ['lo', 'w'], f'Input list was mutated: orig={orig}, out={out}'\nassert apply_bpe_merge([], ('a', 'b')) == [], 'Empty token list must return []'"
               }
             ],
             "constraints": [
-              "Always match the longest vocabulary piece starting at index i",
-              "Never infinite-loop on characters absent from vocab"
+              "Return a new list without mutating tokens in place",
+              "Unpack pair so both 2-tuples and 2-element lists work",
+              "Never reuse a token across two overlapping merges"
             ],
             "idiomChecks": []
           }
@@ -411,64 +529,202 @@
         {
           "kind": "transfer_check",
           "id": "transfer-l2-tokens",
-          "prompt": "A teammate estimates API cost by multiplying English word count by $1 per million words, then gets hit by a 2.6x higher invoice on compact JSON logs. Explain in 1–2 sentences why word count broke their budget.",
+          "prompt": "A global brokerage adds Japanese equity disclosures and nested XML trade confirmations to its assistant prompts. Total word counts barely change, yet monthly API token usage nearly triples. Explain in two sentences how BPE subword tokenization produces that jump.",
           "requiredInvariants": [
-            "models bill and process subword tokens not whitespace words",
-            "punctuation keys and rare strings split into multiple tokens"
+            "models measure and bill subword tokens rather than whitespace-separated words",
+            "dense XML tags/punctuation and less-frequent Japanese characters fragment into multiple subword or raw UTF-8 byte tokens"
           ]
         }
       ]
     },
     {
-      "id": "l3-training-and-attention-window",
-      "title": "How Models Are Born & Why Huge Context Windows Still Forget",
-      "coreConceptId": "model-training-and-attention-window",
-      "estimatedMinutes": 14,
+      "id": "l3-next-token-and-temperature",
+      "title": "Next-Token Prediction, Probabilities, and Temperature",
+      "coreConceptId": "next-token-softmax-temperature",
+      "estimatedMinutes": 10,
       "blocks": [
         {
           "kind": "prose",
           "id": "p-l3-tension",
-          "text": "Two shocks greet engineers when they graduate from chat toys to real AI systems. First, you download an open-weight base model and ask 'How do I reset my password?'—instead of helping, it prints '2. How do I delete my account? 3. FAQ © 2023.' Second, you upgrade to a 200,000-token assistant, delete your search step, and paste your entire 120-page handbook into every prompt. The API returns 200 OK—yet accuracy drops on rules buried on page 64 while latency jumps 6x."
+          "text": "Return to the standalone help desk where Layer 2 has not been wired yet and the real 30-day handbook is absent from the prompt. Hoping to stop invented numbers without building document retrieval, an engineer turns the model's **temperature** setting all the way down to `0.0`.\n\nTen consecutive retries return word-for-word identical text, and every single run prints: \"Annual plans qualify for a 90-day refund.\" The wording stopped changing, yet the fabricated policy stayed intact. Before examining how tokens are selected, predict why setting `temperature = 0.0` failed to make the reply factual."
         },
         {
           "kind": "prediction_checkpoint",
-          "id": "pred-l3-training-context",
-          "prompt": "Why does stuffing 120 pages of loosely related handbook text into a 200k-token context window hurt accuracy even though every single rule fits inside the prompt?",
+          "id": "pred-l3-temperature",
+          "prompt": "Why does setting temperature to 0.0 still produce the invented '90-day refund' sentence when your company's real 30-day handbook is absent from the prompt?",
           "options": [
             {
-              "id": "opt-trunc",
-              "label": "The API quietly deletes everything past the first 4,000 tokens.",
+              "id": "opt-verifier",
+              "label": "Temperature 0.0 enables a built-in fact checker, yet that checker stays dormant unless the user prompt explicitly requests citations.",
               "isCorrect": false,
-              "misconceptionId": "mis-bigger-window-free-recall",
-              "diagnosticFeedback": "The model actually reads all 120 pages—that is why latency jumps 6x! The real culprit is attention dilution across distracting tokens, not silent truncation."
+              "misconceptionId": "mis-temperature-truth-knob",
+              "diagnosticFeedback": "Temperature has no connection to fact verification. It is strictly a numerical divisor applied to candidate token scores before picking the next token."
             },
             {
-              "id": "opt-dilution",
-              "label": "Every token in the window competes for finite attention weight, so irrelevant pages dilute focus on middle-document rules while multiplying latency and cost.",
+              "id": "opt-greedy",
+              "label": "Temperature 0.0 only picks the single top-scoring candidate token at each step, which stays ungrounded when source facts are absent.",
               "isCorrect": true,
-              "diagnosticFeedback": "Exactly right. A context window is finite working memory, not a lossless hard drive. Selecting sharp, relevant evidence (Modules 2 and 3) consistently beats dumping entire wikis."
+              "diagnosticFeedback": "Correct. At temperature 0.0, greedy decoding deterministically selects the single top-scoring continuation from training patterns—so missing context still yields a fluent, ungrounded guess."
             },
             {
-              "id": "opt-pretrain",
-              "label": "Pre-training was supposed to memorize the company handbook automatically.",
+              "id": "opt-raise-temp",
+              "label": "Temperature 0.0 is too narrow to weigh uncertainty; raising temperature toward 1.0 encourages the model to hesitate and admit missing facts.",
               "isCorrect": false,
-              "misconceptionId": "mis-base-vs-assistant",
-              "diagnosticFeedback": "Pre-training only sees public internet data before the training cutoff—and yields a raw document completer until post-training (SFT and RL) shapes assistant behavior."
+              "misconceptionId": "mis-higher-temp-caution",
+              "diagnosticFeedback": "Higher temperature flattens probability differences across candidate tokens, giving lower-ranked continuations more chance of selection rather than prompting factual refusal."
             }
           ]
         },
         {
           "kind": "prose",
-          "id": "p-l3-three-births",
-          "text": "Start with the first shock: how does a blank matrix of random numbers become a helpful reasoning engineer? Every frontier model goes through three distinct birth stages—Pre-Training, Supervised Post-Training (SFT), and Reinforcement Learning (RL). Switch across all three stages and three real prompts below to see how the exact same question gets wildly different behavior at each stage."
+          "id": "p-l3-loop",
+          "text": "A language model never drafts a full paragraph privately and prints it afterward. It runs **next-token prediction** one step at a time. Given the prompt tokens, the network assigns an unbounded raw score—a **logit**—to every token in its vocabulary. The decoder scales each logit by `temperature`, applies **softmax** to obtain probabilities summing to `1.0`, samples one token, and appends it to the prompt. That loop repeats until the model emits a special end-of-turn stop token (`EOS`) or reaches the caller's `max_output_tokens` cap.\n\nRun two experiments below. First, toggle Policy Grounding to watch Layer 2 shift the highest raw logit from the token `90` to `30`. Second, drag `Temperature T` from `0.0` to `1.4` and observe the sampling ribbon and branching continuations."
         },
         {
           "kind": "visual_scene",
-          "id": "vis-l3-stages",
+          "id": "vis-l3-softmax",
+          "scene": {
+            "id": "scene-next-token-softmax",
+            "archetype": "parameter_curve",
+            "title": "Next-Token Decoding: Raw Logits, Temperature Scaling, Softmax Ribbon, and Branching",
+            "activeNodeCount": 5,
+            "spatialLabelsEmbedded": true,
+            "config": {
+              "mode": "next_token_softmax"
+            }
+          }
+        },
+        {
+          "kind": "prose",
+          "id": "p-l3-worked-math",
+          "text": "Trace three candidate logits—`[4.0, 2.0, 1.0]`—by hand. First subtract the largest raw logit `m = 4.0`, giving `[0.0, -2.0, -3.0]`, then divide by `temperature`. At `T = 1.0`, applying `exp(x)` (`e ≈ 2.718` raised to `x`, `math.exp(x)` in Python) turns scores strictly positive and amplifies gaps into `[1.000, 0.135, 0.050]`, totaling `1.185`. Dividing by `1.185` yields `[0.844, 0.114, 0.042]`, summing to `1.0`. At `T = 0.5`, the shifted gaps double to `[0.0, -4.0, -6.0]`, lifting the leader from `84.4%` to `98.0%`. Subtracting `max(logits)` before dividing cancels identically in every ratio while keeping the top exponent at `0.0`—preventing floating-point overflow even at tiny `T`, where dividing first produces `inf - inf = NaN`."
+        },
+        {
+          "kind": "depth_explanation",
+          "id": "depth-l3-decoding",
+          "heading": "Logits, Temperature Scaling, and Numerical Stability in Decoding",
+          "layers": {
+            "foundational": "At every generation step, the model assigns a raw score (logit) to each vocabulary entry and uses softmax to turn scores into positive probabilities summing to `1.0`. Temperature rescales gaps before `exp(x)`: low values concentrate weight on the leader, while high values flatten the spread. Generation stops when the model emits an `EOS` stop token or hits `max_output_tokens`. Context and temperature serve separate roles across domains: a clinical dosing lookup pairs grounded formulary text with `T = 0.0` for repeatability, whereas drafting creative marketing headlines pairs the brief with `T = 0.7` for varied phrasing.",
+            "applied": "Low temperatures (`0.0–0.2`) suit repeatable tasks such as clinical dosing extraction, classification, and code repair, while moderate values (`0.6–0.9`) suit creative marketing copy where varied phrasing helps. A production `softmax_probs(logits, temperature)` function enforces three clean invariants. Empty `logits` returns `[]` immediately. Any `temperature <= 0` takes a greedy branch before division—preventing `ZeroDivisionError`—and places `1.0` on the first winning index (`logits.index(max(logits))`) so ties still sum strictly to `1.0`. For positive `temperature`, subtracting `m = max(logits)` before dividing computes `(x - m) / temperature`, keeping the largest exponent at `0.0` and avoiding overflow or `inf - inf = NaN` at tiny temperatures.",
+            "systems": "Formally, `p_i = exp((z_i - m) / T) / sum_j exp((z_j - m) / T)` with `m = max(z)`. In IEEE-754 float64 arithmetic, dividing before subtracting fails on extreme inputs: at `T = 1e-308`, `1000.0 / T` overflows to `+inf`, turning `x / T - max(z / T)` into `inf - inf = NaN`. Shifting raw logits first evaluates `(1000.0 - 1000.0) / 1e-308 = 0.0` and `(999.0 - 1000.0) / 1e-308 = -1e+308` (`math.exp(-1e+308) == 0.0`), returning `[1.0, 0.0]` cleanly. Production servers also layer `top-p` (nucleus) and `top-k` tail caps before sampling, terminating on `EOS` or `max_output_tokens`."
+          },
+          "citations": [
+            {
+              "sourceId": "huyen-ai-engineering-2025",
+              "sourceType": "topic",
+              "locator": "Chip Huyen, AI Engineering (O'Reilly, 2025), Ch. 2: Sampling & Temperature",
+              "quote": "Temperature rescales raw logits before softmax to control output diversity, while stop tokens and maximum output limits terminate autoregressive generation."
+            },
+            {
+              "sourceId": "karpathy-llm-deep-dive-2025",
+              "sourceType": "youtube",
+              "locator": "Andrej Karpathy, Deep Dive into LLMs (2025), Autoregressive Sampling",
+              "quote": "Each next token is sampled from the vocabulary probability distribution, appended to the prompt, and fed back into the next forward pass until an end-of-sequence token appears."
+            }
+          ]
+        },
+        {
+          "kind": "lab_exercise",
+          "id": "lab-l3-softmax",
+          "lab": {
+            "id": "temperature-softmax-sampler-py",
+            "scaffoldingRung": "debug_repair",
+            "runtime": "python",
+            "prompt": "Repair softmax_probs(logits, temperature) in Python. The starter crashes with ZeroDivisionError at temperature = 0.0 and overflows on large or tiny-T scaled logits. Return [] when logits is empty, handle temperature <= 0 as greedy decoding that places 1.0 on the first winning index on ties, and subtract max(logits) before dividing by temperature so floating-point arithmetic stays stable even at tiny temperatures.",
+            "starterCode": "import math\n\ndef softmax_probs(logits, temperature):\n    if not logits:\n        return []\n    # Bugs: raises ZeroDivisionError when temperature == 0.0 and overflows on large or tiny-T scaled logits\n    scaled = [x / temperature for x in logits]\n    exps = [math.exp(x) for x in scaled]\n    total = sum(exps)\n    return [e / total for e in exps]\n",
+            "referenceCode": "import math\n\ndef softmax_probs(logits, temperature):\n    if not logits:\n        return []\n    if temperature <= 0:\n        best_idx = logits.index(max(logits))\n        return [1.0 if i == best_idx else 0.0 for i in range(len(logits))]\n    m = max(logits)\n    scaled = [(x - m) / temperature for x in logits]\n    exps = [math.exp(x) for x in scaled]\n    total = sum(exps)\n    return [e / total for e in exps]\n",
+            "tests": [
+              {
+                "name": "Probabilities sum to 1.0 and match worked [4.0, 2.0, 1.0] trace at T = 1.0",
+                "assertionCode": "p = softmax_probs([4.0, 2.0, 1.0], 1.0)\nassert abs(sum(p) - 1.0) < 1e-6 and abs(p[0] - 0.843795) < 1e-3, f'Unexpected probs: {p}'"
+              },
+              {
+                "name": "Lower temperature sharpens top probability compared to higher temperature",
+                "assertionCode": "p_low = softmax_probs([4.0, 2.0], 0.5)[0]\np_high = softmax_probs([4.0, 2.0], 2.0)[0]\nassert p_low > 0.95 and p_high < 0.78, f'Expected sharpening, got low={p_low:.3f}, high={p_high:.3f}'"
+              },
+              {
+                "name": "Greedy T = 0.0 places 1.0 on the first winning index even on tied maximums",
+                "assertionCode": "p_zero = softmax_probs([2.0, 6.2, 1.9], 0.0)\np_tie = softmax_probs([4.0, 4.0, 1.0], 0.0)\nassert p_zero == [0.0, 1.0, 0.0], f'Expected [0.0, 1.0, 0.0], got {p_zero}'\nassert p_tie == [1.0, 0.0, 0.0] and abs(sum(p_tie) - 1.0) < 1e-9, f'Expected first tie winner summing to 1.0, got {p_tie}'"
+              },
+              {
+                "name": "Returns empty list for empty logits at both positive and zero temperature",
+                "assertionCode": "assert softmax_probs([], 1.0) == [], 'Expected [] for empty logits at T = 1.0'\nassert softmax_probs([], 0.0) == [], 'Expected [] for empty logits at T = 0.0'"
+              },
+              {
+                "name": "Subtracting max(logits) before dividing stays stable on [1000.0, 999.0] at T = 1.0 and tiny T = 1e-308",
+                "assertionCode": "p_big = softmax_probs([1000.0, 999.0], 1.0)\nassert abs(sum(p_big) - 1.0) < 1e-6 and abs(p_big[0] - 0.731059) < 1e-3, f'Unexpected stable probs: {p_big}'\np_tiny = softmax_probs([1000.0, 999.0], 1e-308)\nassert p_tiny == [1.0, 0.0], f'Expected [1.0, 0.0] without overflow or NaN at tiny T, got {p_tiny}'"
+              }
+            ],
+            "constraints": [
+              "Return [] when logits is empty",
+              "At temperature <= 0, place 1.0 on the first winning index on ties so probabilities sum strictly to 1.0",
+              "Subtract max(logits) before dividing by temperature and calling math.exp to avoid floating-point overflow"
+            ],
+            "idiomChecks": []
+          }
+        },
+        {
+          "kind": "transfer_check",
+          "id": "transfer-l3-sampling",
+          "prompt": "A property-management assistant fabricates municipal tax-exemption deadlines for homes in Austin, and a teammate suggests lowering temperature from 0.8 to 0.0 to force factual replies. Explain in two sentences what lowering temperature actually changes during decoding and where the factual fix belongs instead.",
+          "requiredInvariants": [
+            "temperature scales candidate logits before softmax to narrow or widen sampling variation",
+            "greedy decoding at temperature 0.0 still locks onto the highest-scoring ungrounded guess when source facts are absent",
+            "Layer 2 context documents must supply the verified Austin tax-exemption schedule to shift raw logits"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l4-how-models-learn",
+      "title": "How Language Models Learn: Pre-Training, Supervised Fine-Tuning, and Reinforcement Learning",
+      "coreConceptId": "training-stages-and-chat-roles",
+      "estimatedMinutes": 9,
+      "blocks": [
+        {
+          "kind": "prose",
+          "id": "p-l4-tension",
+          "text": "Download an open-weight model straight out of its first training run and send it a plain user question: \"How do I reset my password?\" Instead of printing reset instructions, the model continues the text like an unfinished web page: \"2. How do I delete my account? 3. Billing FAQ (Updated 2024).\"\n\nNothing crashed, and the grammar is fluent. Before inspecting how modern assistants are trained, predict why a newly pre-trained base model responds with more questions instead of an answer."
+        },
+        {
+          "kind": "prediction_checkpoint",
+          "id": "pred-l4-base-behavior",
+          "prompt": "Why does a newly pre-trained base model respond to 'How do I reset my password?' by printing additional numbered FAQ questions instead of answering the user?",
+          "options": [
+            {
+              "id": "opt-missing-corpus",
+              "label": "The training dataset excluded technical help articles, so the model never encountered password-reset instructions in its public training text.",
+              "isCorrect": false,
+              "misconceptionId": "mis-base-lacks-knowledge",
+              "diagnosticFeedback": "Public training text contains thousands of password-reset guides. The behavior comes from the training objective itself, not from an absence of support articles."
+            },
+            {
+              "id": "opt-next-token-objective",
+              "label": "Pre-training optimizes pure next-token document continuation across web text, where numbered FAQ lines are often followed by further questions rather than replies.",
+              "isCorrect": true,
+              "diagnosticFeedback": "Correct. A base model predicts plausible document continuations. Direct question answering requires post-training built around structured dialogue roles."
+            },
+            {
+              "id": "opt-temp-drift",
+              "label": "Its default sampling temperature was configured too high, allowing low-probability tokens to steer a helpful answer into unrelated web headings.",
+              "isCorrect": false,
+              "misconceptionId": "mis-base-temp-confusion",
+              "diagnosticFeedback": "Even at temperature 0.0, a raw base model continues FAQ lists because predicting the next likely document line is what its first training stage optimized."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "id": "p-l4-three-objectives",
+          "text": "Every language model stores billions of numerical **weights** (**parameters**) shaped through three training stages. First, **Pre-Training** runs next-token prediction over trillions of public tokens, freezing broad language patterns at a knowledge cutoff inside a **Base Model** with no convention for answering a request or ending a turn. Second, **Supervised Fine-Tuning (SFT)** plus **Preference Alignment (RLHF / DPO)** tunes those weights on curated `system`, `user`, and `assistant` dialogues—teaching turn boundaries, helpfulness, and safe refusals so a fast assistant answers \"How do I reset my password?\" in one pass.\n\nThird, **Verifiable-Reward Reinforcement Learning (RLVR)** grades solutions against exact tests, training reasoning models to emit **thinking tokens** that check multi-step edge cases—like counting days from Nov 28 to Dec 31—before replying. Compare accuracy and **latency** (response wait time) below."
+        },
+        {
+          "kind": "visual_scene",
+          "id": "vis-l4-stages",
           "scene": {
             "id": "scene-training-stages",
             "archetype": "distributed_topology",
-            "title": "One Model, Three Birth Stages: Base Completer vs. SFT Assistant vs. RL Reasoner",
+            "title": "Three Training Objectives Compared: Base Completer, SFT Assistant, and RL Reasoner",
             "activeNodeCount": 3,
             "spatialLabelsEmbedded": true,
             "config": {
@@ -477,77 +733,240 @@
           }
         },
         {
-          "kind": "prose",
-          "id": "p-l3-attention-spotlight",
-          "text": "Now resolve the second shock. Once a model is trained, its Context Window is its active desk—every rule, retrieved document, and chat turn you hand it must fight for a share of finite attention. Drag the Context Load slider from 2k to 128k tokens and move your crucial refund rule between Start, Middle, and End below to watch the famous U-shaped recall sag and latency bill unfold."
-        },
-        {
-          "kind": "visual_scene",
-          "id": "vis-l3-training-attention",
-          "scene": {
-            "id": "scene-training-attention",
-            "archetype": "attention_matrix",
-            "title": "Inside the Context Window: U-Shaped Attention Recall Curve & Budget Simulator",
-            "activeNodeCount": 5,
-            "spatialLabelsEmbedded": true,
-            "config": {
-              "mode": "training_and_attention"
-            }
-          }
-        },
-        {
           "kind": "depth_explanation",
-          "id": "depth-l3-mechanism",
-          "heading": "Choosing Model Stages & Engineering Focused Working Memory",
+          "id": "depth-l4-stages-and-roles",
+          "heading": "Three Training Objectives, Structured Chat Messages, and Stage Routing Trade-Offs",
           "layers": {
-            "foundational": "Pre-Training reads trillions of public tokens to compress world knowledge into a raw Base Model that only continues documents. Post-Training (SFT) teaches clean question-and-answer dialogue. Reinforcement Learning (RL) rewards verified multi-step thinking on hard math and code. At runtime, treat the context window like a tidy desk—putting just the three relevant paragraphs in front of the model beats dumping an entire filing cabinet.",
-            "applied": "In production, you rarely pre-train from scratch. Instead, pick fast SFT chat models for simple extraction/routing, and RL reasoning models when extra test-time thinking tokens pay off on hard debugging or synthesis. Always budget context intentionally: pin immutable system rules at index 0, inject crisp retrieved evidence near the edges, and evict the oldest conversation turns cleanly before hitting token limits.",
-            "systems": "Self-attention computes pairwise relevance softmax(QK^T / sqrt(d_k))V across every active token. Distractor keys dilute probability mass on buried facts ('lost in the middle'), while prefill FLOPs and KV-cache GPU RAM scale steeply with sequence length N. Disciplined context packing protects recall accuracy, Time-to-First-Token (TTFT), and prefix-cache hit rates (explored in Modules 02 and 09)."
-          }
+            "foundational": "Each training stage reshapes the same underlying weights toward a sharper goal. Pre-Training compresses language structure, code patterns, and public facts up to a frozen knowledge cutoff into a Base Model that completes text. Supervised Fine-Tuning (SFT) plus Preference Alignment (RLHF / DPO) introduces explicit conversational roles—`system` (application rules), `user` (the request), and `assistant` (the reply)—while teaching helpfulness and safe refusals. Verifiable-Reward Reinforcement Learning (RLVR) rewards multi-step verification traces on checkable problems, trading extra thinking tokens and response wait time for higher accuracy on complex logic.",
+            "applied": "Standard OpenAI-compatible chat APIs expect a request dictionary containing a `model` name and a `messages` list of role dictionaries—`[{'role': 'system', 'content': system_rule}, {'role': 'user', 'content': user_msg}]`—while other providers expose top-level `system` or `developer` parameters enforcing the same rule boundary. Sending a flat concatenated string to a base model blurs role boundaries and invites document-completion drift. Production routers map explicit allow-lists rather than falling back silently: high-volume bounded tasks (`'extract'`, `'classify'`) route to `'sft-fast'`, multi-step verification tasks (`'verify_math'`, `'debug_code'`) route to `'rl-reasoner'`, and unrecognized task names raise `ValueError` immediately.",
+            "systems": "Pre-Training dominates upfront capital cost—running cross-entropy next-token loss over trillions of tokens across GPU clusters—leaving parametric knowledge frozen at a cutoff date. SFT updates those weights on curated dialogues wrapped in special role-delimiter tokens that mark turn boundaries inside the tokenizer, followed by RLHF or Direct Preference Optimization (DPO) to calibrate helpfulness and refusal boundaries. RLVR shifts compute from training into runtime (test-time compute): emitting 1,500 thinking tokens before a 40-token reply improves pass rates on code and math benchmarks while scaling output latency and token billing linearly."
+          },
+          "citations": [
+            {
+              "sourceId": "karpathy-llm-deep-dive-2025",
+              "sourceType": "youtube",
+              "locator": "Andrej Karpathy, Deep Dive into LLMs (2025), Pre-Training, SFT, RLHF & RLVR",
+              "quote": "Post-training transforms a pre-trained base completer into an assistant via SFT and preference tuning, and into a reasoning model via reinforcement learning on verifiable rewards."
+            },
+            {
+              "sourceId": "huyen-ai-engineering-2025",
+              "sourceType": "topic",
+              "locator": "Chip Huyen, AI Engineering (O'Reilly, 2025), Ch. 2",
+              "quote": "Pre-trained weights reflect a fixed knowledge cutoff, whereas post-training establishes conversational roles, refusal boundaries, and multi-step reasoning behavior."
+            }
+          ]
         },
         {
           "kind": "prose",
-          "id": "p-l3-lab-bridge",
-          "text": "Put working-memory discipline into Python. The buggy starter function pack_context(system_msg, turns, max_tokens) blindly appends every old turn until the prompt overflows max_tokens. Fix it so system_msg always stays pinned at index 0 and only the most recent conversation turns that fit the remaining token budget survive—preserved in chronological order."
+          "id": "p-l4-lab-bridge",
+          "text": "Repair a misconfigured chat client in Python. The starter `build_chat_request(task_type, system_rule, user_msg)` targets `'base-model'` with a legacy concatenated `'prompt'` string and ignores task routing completely.\n\nUpdate `build_chat_request` to validate `task_type` explicitly against `FAST_TASKS` (`'extract'`, `'classify'` → `'sft-fast'`) and `REASONING_TASKS` (`'verify_math'`, `'debug_code'` → `'rl-reasoner'`), raising `ValueError` for unknown tasks. Return a dictionary containing only `'model'` and `'messages'`, with whitespace-trimmed `system` and `user` role entries."
         },
         {
           "kind": "lab_exercise",
-          "id": "lab-l3-context-packer",
+          "id": "lab-l4-router",
           "lab": {
-            "id": "context-window-packer-py",
+            "id": "chat-request-router-py",
             "scaffoldingRung": "debug_repair",
             "runtime": "python",
-            "prompt": "Fix pack_context(system_msg, turns, max_tokens) so system_msg is ALWAYS preserved first and the MOST RECENT conversation turns are kept in chronological order within max_tokens (each message dict has 'role', 'text', and 'tokens').",
-            "starterCode": "def pack_context(system_msg, turns, max_tokens):\n    # Bug: keeps OLDEST turns instead of newest and can overflow max_tokens!\n    result = [system_msg]\n    for turn in turns:\n        result.append(turn)\n    return result\n",
-            "referenceCode": "def pack_context(system_msg, turns, max_tokens):\n    budget = max_tokens - system_msg['tokens']\n    kept_reversed = []\n    for turn in reversed(turns):\n        if turn['tokens'] <= budget:\n            kept_reversed.append(turn)\n            budget -= turn['tokens']\n    kept_reversed.reverse()\n    return [system_msg] + kept_reversed\n",
+            "prompt": "Repair build_chat_request(task_type, system_rule, user_msg) to validate task_type against FAST_TASKS ('extract', 'classify' → 'sft-fast') and REASONING_TASKS ('verify_math', 'debug_code' → 'rl-reasoner'), raise ValueError for unknown task_type values, and return only {'model', 'messages'} with stripped system and user message content.",
+            "starterCode": "FAST_TASKS = {\"extract\", \"classify\"}\nREASONING_TASKS = {\"verify_math\", \"debug_code\"}\n\n\ndef build_chat_request(task_type, system_rule, user_msg):\n    \"\"\"Build a validated OpenAI-compatible chat request routed to 'sft-fast' or 'rl-reasoner'.\"\"\"\n    # Bugs: targets raw base-model, sends flat string prompt instead of role messages, ignores routing & validation\n    return {\n        \"model\": \"base-model\",\n        \"prompt\": system_rule + \"\\n\" + user_msg,\n    }\n",
+            "referenceCode": "FAST_TASKS = {\"extract\", \"classify\"}\nREASONING_TASKS = {\"verify_math\", \"debug_code\"}\n\n\ndef build_chat_request(task_type, system_rule, user_msg):\n    \"\"\"Build a validated OpenAI-compatible chat request routed to 'sft-fast' or 'rl-reasoner'.\"\"\"\n    if task_type in FAST_TASKS:\n        model = \"sft-fast\"\n    elif task_type in REASONING_TASKS:\n        model = \"rl-reasoner\"\n    else:\n        raise ValueError(f\"Unknown task_type: {task_type}\")\n    return {\n        \"model\": model,\n        \"messages\": [\n            {\"role\": \"system\", \"content\": system_rule.strip()},\n            {\"role\": \"user\", \"content\": user_msg.strip()},\n        ],\n    }\n",
             "tests": [
               {
-                "name": "Always preserves system instructions at index 0",
-                "assertionCode": "sys_m = {'role': 'system', 'text': 'Cite policy.', 'tokens': 20}\nturns = [{'role': 'user', 'text': 'old', 'tokens': 50}, {'role': 'user', 'text': 'new', 'tokens': 40}]\nout = pack_context(sys_m, turns, 70)\nassert out[0]['role'] == 'system', 'System prompt must stay at index 0'"
+                "name": "Routes 'extract' and 'classify' to 'sft-fast' with trimmed system/user messages and exact keys",
+                "assertionCode": "req = build_chat_request('extract', '  Return JSON only.  ', ' Invoice #42 total $80 ')\nassert set(req.keys()) == {'model', 'messages'}, f'Expected exact keys model & messages, got {set(req.keys())}'\nassert req['model'] == 'sft-fast', f\"Expected 'sft-fast', got {req.get('model')}\"\nassert req['messages'] == [{'role': 'system', 'content': 'Return JSON only.'}, {'role': 'user', 'content': 'Invoice #42 total $80'}], f\"Unexpected messages: {req['messages']}\"\nreq_cls = build_chat_request('classify', 'Tag intent.', 'Cancel subscription')\nassert req_cls['model'] == 'sft-fast', f\"Expected 'sft-fast' for classify, got {req_cls.get('model')}\""
               },
               {
-                "name": "Drops oldest turns first and keeps newest turns in chronological order",
-                "assertionCode": "sys_m = {'role': 'system', 'text': 'Rules', 'tokens': 20}\nturns = [\n  {'role': 'user', 'text': 't1', 'tokens': 40},\n  {'role': 'assistant', 'text': 't2', 'tokens': 30},\n  {'role': 'user', 'text': 't3', 'tokens': 35}\n]\nout = pack_context(sys_m, turns, 90)\nassert [m['text'] for m in out] == ['Rules', 't2', 't3'], f'Got {[m[\"text\"] for m in out]}'"
+                "name": "Routes 'verify_math' and 'debug_code' to 'rl-reasoner' with verified structured messages",
+                "assertionCode": "req_math = build_chat_request('verify_math', 'Verify calendar days.', 'Nov 28 to Dec 31')\nreq_code = build_chat_request('debug_code', 'Spot mutation bug.', 'for x in items: items.pop()')\nassert set(req_math.keys()) == {'model', 'messages'}, f'Expected exact keys on math request, got {set(req_math.keys())}'\nassert req_math['model'] == 'rl-reasoner' and req_code['model'] == 'rl-reasoner', f\"Expected 'rl-reasoner', got {req_math['model']}, {req_code['model']}\"\nassert req_math['messages'] == [{'role': 'system', 'content': 'Verify calendar days.'}, {'role': 'user', 'content': 'Nov 28 to Dec 31'}], f\"Unexpected math messages: {req_math['messages']}\""
               },
               {
-                "name": "Never exceeds max_tokens ceiling",
-                "assertionCode": "sys_m = {'role': 'system', 'text': 'Rules', 'tokens': 25}\nturns = [{'role': 'user', 'text': f'm{i}', 'tokens': 30} for i in range(5)]\nout = pack_context(sys_m, turns, 100)\nassert sum(m['tokens'] for m in out) <= 100"
+                "name": "Raises ValueError on unrecognized task_type instead of falling back silently",
+                "assertionCode": "raised = False\ntry:\n    build_chat_request('unknown', 'Rule.', 'Question?')\nexcept ValueError:\n    raised = True\nassert raised, \"Expected ValueError for unknown task_type 'unknown'\""
+              },
+              {
+                "name": "Drops legacy 'prompt' key and never targets 'base-model'",
+                "assertionCode": "req = build_chat_request('debug_code', 'Check edge cases.', 'Trace recursion')\nassert set(req.keys()) == {'model', 'messages'} and 'prompt' not in req, f'Legacy prompt key leaked: {req}'\nassert req['model'] != 'base-model' and len(req['messages']) == 2, f'Invalid request structure: {req}'"
               }
             ],
             "constraints": [
-              "System message must never be evicted",
-              "Surviving conversation turns must stay in chronological order"
+              "Validate task_type against FAST_TASKS and REASONING_TASKS, raising ValueError for unknown values",
+              "Return a dictionary containing only 'model' and 'messages' with trimmed message content",
+              "Preserve system role at index 0 and user role at index 1"
             ],
             "idiomChecks": []
           }
         },
         {
           "kind": "transfer_check",
-          "id": "transfer-l3-context",
-          "prompt": "A CTO says 'We just got a 1-million-token context window—let's cancel Modules 2 and 3 (Context Engineering and RAG) and dump every file straight into the prompt.' Write 2 crisp sentences explaining what breaks.",
+          "id": "transfer-l4-stages",
+          "prompt": "A fintech team operates two production jobs: (A) tagging 60,000 card receipts per hour into eight expense categories, and (B) auditing multi-file payment-contract diffs for subtle race conditions. Explain in two sentences which training stage (Base, SFT/aligned, or RLVR reasoning) fits each job and why routing both to a reasoning model wastes latency and budget.",
           "requiredInvariants": [
-            "attention is a finite budget diluted by irrelevant tokens",
-            "dumping extra context hurts recall and multiplies latency and cost"
+            "an SFT/aligned fast assistant handles high-volume receipt tagging with low latency and no thinking-token overhead",
+            "an RLVR reasoning model fits multi-step race-condition verification across code diffs",
+            "base models lack conversational role boundaries and reasoning thinking tokens add unnecessary latency and cost to simple tagging"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "l5-context-window-and-attention",
+      "title": "Stateless Context Windows and Finite Self-Attention",
+      "coreConceptId": "stateless-context-and-attention",
+      "estimatedMinutes": 9,
+      "blocks": [
+        {
+          "kind": "prose",
+          "id": "p-l5-stateless-window",
+          "text": "Every language model API call is **stateless**. Once the model finishes generating Turn 1, its servers retain zero memory of the exchange. To maintain a multi-turn conversation, your application must resend `system` instructions, retrieved evidence, and prior `user` and `assistant` turns inside one bounded token budget—the **context window**—shared by both your input prompt and the model's generated output (including thinking) tokens.\n\nWhen a provider expands that context window from 8,000 to 200,000 tokens, a tempting shortcut follows: stop searching your 120-page company handbook and paste the entire manual into every request. Every call returns `HTTP 200` (a normal success status code) with zero truncation errors—yet accuracy falls on policy clauses buried on page 64. Predict why full-handbook pasting hurts recall even when everything fits."
+        },
+        {
+          "kind": "prediction_checkpoint",
+          "id": "pred-l5-context-dilution",
+          "prompt": "Why does pasting a full 120-page handbook into a 200,000-token context window degrade accuracy on mid-document rules even when every page fits well below the limit?",
+          "options": [
+            {
+              "id": "opt-silent-drop",
+              "label": "The API quietly drops all tokens past the first 8,000 while returning HTTP 200 so clients never receive a truncation error.",
+              "isCorrect": false,
+              "misconceptionId": "mis-silent-truncation",
+              "diagnosticFeedback": "The model reads all 120 pages—which is why wait time and token billing climb sharply with prompt length. Recall drops because unrelated pages dilute focus, not because text was deleted."
+            },
+            {
+              "id": "opt-attention-dilution",
+              "label": "The model spreads a finite focus budget across all tokens in the prompt, so tens of thousands of unrelated tokens dilute buried middle passages.",
+              "isCorrect": true,
+              "diagnosticFeedback": "Correct. Inside the model, self-attention distributes finite weight across the entire input sequence. Unrelated pages pull focus away from the single clause that matters while multiplying compute and cost."
+            },
+            {
+              "id": "opt-stateless-midcall",
+              "label": "Because model APIs are stateless, the server clears intermediate paragraphs from memory halfway through reading a long prompt to conserve space.",
+              "isCorrect": false,
+              "misconceptionId": "mis-stateless-forgets-middle",
+              "diagnosticFeedback": "Statelessness resets memory between separate API calls, not midway through one call. Inside a single request, every token stays present and competes for finite attention."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "id": "p-l5-attention-spotlight",
+          "text": "To understand why 120 pages blur focus, inspect **self-attention** on a single thirteen-word sentence first. In a causal decoder, each token resolves context by looking strictly backwards—distributing a fixed `100%` budget of **attention weights** across itself and earlier tokens, never peering ahead into future tokens.\n\nCompare two sentences differing only at the final word: \"The trophy did not fit in the suitcase because it was too big.\" versus \"...because it was too small.\" Flip between `big.` and `small.` below and watch the backward attention beams from that final clue token swing between `trophy` and `suitcase` while the weights always sum to `100%`."
+        },
+        {
+          "kind": "visual_scene",
+          "id": "vis-l5-attention",
+          "scene": {
+            "id": "scene-attention-spotlight",
+            "archetype": "attention_matrix",
+            "title": "Self-Attention Spotlight: Causal Backward Weights Summing to 100%",
+            "activeNodeCount": 5,
+            "spatialLabelsEmbedded": true,
+            "config": {
+              "mode": "attention_spotlight"
+            }
+          }
+        },
+        {
+          "kind": "prose",
+          "id": "p-l5-context-tray",
+          "text": "Now stretch that fixed `100%` attention budget from one short sentence to `128,000` tokens. As unrelated pages crowd the context window, attention weight spreads thin across distractors, conflicting clauses, and multi-hop links—a degradation called **context rot**, sharpest for facts buried mid-prompt (**lost in the middle**). Meanwhile, processing longer inputs drives **Time to First Token (TTFT)**—the wait while the model reads your prompt before printing its first word—sharply upward and multiplies per-request input charges.\n\nIn the simulator below, sweep context load from `2k` to `128k` tokens and shift the 30-day clause across Start, Middle, and End. Focused selection beats bulk pasting, which is why production systems rely on **Retrieval-Augmented Generation (RAG)**—searching a document store first to attach only relevant passages."
+        },
+        {
+          "kind": "visual_scene",
+          "id": "vis-l5-context-lab",
+          "scene": {
+            "id": "scene-context-window-lab",
+            "archetype": "attention_matrix",
+            "title": "Inside the Context Window: Attention Dilution, U-Shaped Recall, TTFT, and Cost",
+            "activeNodeCount": 5,
+            "spatialLabelsEmbedded": true,
+            "config": {
+              "mode": "context_window_lab"
+            }
+          }
+        },
+        {
+          "kind": "depth_explanation",
+          "id": "depth-l5-context-packing",
+          "heading": "Stateless History, Contiguous Context Packing, and Attention Scaling Limits",
+          "layers": {
+            "foundational": "Because every API call is stateless, your application manages conversation memory itself. On each turn, it assembles a bounded prompt containing the `system` message, focused evidence fetched by Layer 2, and recent dialogue turns—reserving room inside the shared context window for generated output and thinking tokens. Inside that window, causal self-attention allocates a fixed `100%` weight budget across earlier tokens. Crowding the window with stale turns or entire manuals induces context rot, weakens recall on buried middle clauses, and raises both Time to First Token (TTFT) and dollar cost.",
+            "applied": "In production, `pack_context(system_msg, turns, max_tokens)` allocates the input share of the context window after reserving output headroom. Three invariants keep packed payloads valid. First, if `system_msg['tokens'] > max_tokens`, the packer raises `ValueError` rather than dropping system rules. Second, iterating backwards from the newest turn stops immediately on the first turn exceeding remaining budget, preventing a silent gap that breaks pronouns and follow-up references, then reverses the kept suffix into chronological order. Third, any leading non-`'user'` turns are stripped after reversing so packed history never begins with an orphaned `'assistant'` message—which triggers `HTTP 400` rejections on strict chat APIs including Claude, Bedrock, Gemini, and vLLM/Llama-3.",
+            "systems": "Inside each causal Transformer layer, self-attention computes `softmax((QK^T + M) / sqrt(d_k))V`, where the causal mask `M` sets future positions to `-inf` so every token attends strictly to itself and earlier tokens. Because prefill compares tokens across the prompt, compute grows super-linearly with input length `N` (driving TTFT), while cached key-value states occupy GPU memory linearly in `N`. Softmax normalization over tens of thousands of distractor or conflicting keys causes context rot and mid-prompt recall decay. Pinning an immutable `system_msg` at index 0 preserves prefix-cache hits for the static system prefix, whereas evicting early turns invalidates cached KV states for later turns."
+          },
+          "citations": [
+            {
+              "sourceId": "vaswani-attention-2017",
+              "sourceType": "pdf",
+              "locator": "Vaswani et al., Attention Is All You Need (NeurIPS 2017), Sec. 3.2.1",
+              "quote": "Scaled dot-product self-attention computes softmax((QK^T + M) / sqrt(d_k))V, with causal masking preventing each position from attending to future tokens."
+            },
+            {
+              "sourceId": "liu-lost-in-the-middle-2024",
+              "sourceType": "pdf",
+              "locator": "Liu et al., Lost in the Middle: How Language Models Use Long Contexts (TACL 2024)",
+              "quote": "Performance is highest when relevant information sits at the start or end of the context and degrades significantly when models must access evidence in the middle."
+            },
+            {
+              "sourceId": "anthropic-context-engineering-2025",
+              "sourceType": "url",
+              "locator": "Anthropic, Effective Context Engineering for AI Agents (2025)",
+              "quote": "As token counts grow, distractor context induces context rot, making compact, high-signal context curation essential even inside large context windows."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "id": "p-l5-lab-bridge",
+          "text": "Put stateless memory management into practice by building a production context-window packer in Python. Every message dictionary has the shape `{'role': str, 'text': str, 'tokens': int}`, and `max_tokens` represents the input budget remaining after reserving headroom for output tokens.\n\nRight now `pack_context(system_msg, turns, max_tokens)` appends every turn oldest-first and ignores `max_tokens`. Update it so an oversized `system_msg` raises `ValueError`, `system_msg` stays pinned at index 0, only the newest strictly contiguous chronological suffix of `turns` fits within budget, and any leading non-`'user'` turn is removed so packed history never opens with an orphaned `'assistant'` reply."
+        },
+        {
+          "kind": "lab_exercise",
+          "id": "lab-l5-context-packer",
+          "lab": {
+            "id": "context-window-packer-py",
+            "scaffoldingRung": "milestone",
+            "runtime": "python",
+            "prompt": "Implement pack_context(system_msg, turns, max_tokens) where each message dict has {'role': str, 'text': str, 'tokens': int}. Raise ValueError if system_msg['tokens'] > max_tokens, pin system_msg at index 0, keep only the newest strictly contiguous suffix of turns that fits within max_tokens in chronological order, and strip any leading non-'user' turns so packed history never starts with an orphaned 'assistant' message.",
+            "starterCode": "def pack_context(system_msg, turns, max_tokens):\n    \"\"\"Pack messages within max_tokens. Each dict has {'role': str, 'text': str, 'tokens': int}.\"\"\"\n    # Starter: keeps all turns oldest-first and ignores max_tokens budget\n    result = [system_msg]\n    for turn in turns:\n        result.append(turn)\n    return result\n",
+            "referenceCode": "def pack_context(system_msg, turns, max_tokens):\n    \"\"\"Pack messages within max_tokens. Each dict has {'role': str, 'text': str, 'tokens': int}.\"\"\"\n    if system_msg[\"tokens\"] > max_tokens:\n        raise ValueError(\"system_msg exceeds max_tokens\")\n    budget = max_tokens - system_msg[\"tokens\"]\n    kept = []\n    for turn in reversed(turns):\n        if turn[\"tokens\"] > budget:\n            break\n        kept.append(turn)\n        budget -= turn[\"tokens\"]\n    kept.reverse()\n    while kept and kept[0][\"role\"] != \"user\":\n        kept.pop(0)\n    return [system_msg] + kept\n",
+            "tests": [
+              {
+                "name": "Pins system_msg at index 0 while dropping stale turns and handles empty turns",
+                "assertionCode": "sys_m = {'role': 'system', 'text': 'Cite policy.', 'tokens': 20}\nturns = [{'role': 'user', 'text': 'old', 'tokens': 50}, {'role': 'user', 'text': 'new', 'tokens': 40}]\nout = pack_context(sys_m, turns, 70)\nassert out[0]['role'] == 'system' and [m['text'] for m in out] == ['Cite policy.', 'new'], f'Got {out}'\nassert pack_context(sys_m, [], 70) == [sys_m], 'Empty turns must return [system_msg]'"
+              },
+              {
+                "name": "Keeps contiguous newest turns starting on a 'user' role and strips orphaned leading 'assistant' turns",
+                "assertionCode": "sys_m = {'role': 'system', 'text': 'Rules', 'tokens': 20}\nturns_orphan = [{'role': 'user', 'text': 't1', 'tokens': 40}, {'role': 'assistant', 'text': 't2', 'tokens': 30}, {'role': 'user', 'text': 't3', 'tokens': 35}]\nout_orphan = pack_context(sys_m, turns_orphan, 90)\nassert [m['text'] for m in out_orphan] == ['Rules', 't3'], f\"Expected orphaned assistant stripped → ['Rules', 't3'], got {[m['text'] for m in out_orphan]}\"\nturns_clean = [{'role': 'user', 'text': 'u1', 'tokens': 50}, {'role': 'assistant', 'text': 'a1', 'tokens': 40}, {'role': 'user', 'text': 'u2', 'tokens': 25}, {'role': 'assistant', 'text': 'a2', 'tokens': 20}, {'role': 'user', 'text': 'u3', 'tokens': 20}]\nout_clean = pack_context(sys_m, turns_clean, 90)\nassert [m['text'] for m in out_clean] == ['Rules', 'u2', 'a2', 'u3'], f\"Expected contiguous user-led suffix, got {[m['text'] for m in out_clean]}\""
+              },
+              {
+                "name": "Includes turns cleanly at the exact max_tokens boundary",
+                "assertionCode": "sys_m = {'role': 'system', 'text': 'Rules', 'tokens': 20}\nturns = [{'role': 'user', 'text': 'q1', 'tokens': 30}, {'role': 'assistant', 'text': 'a1', 'tokens': 25}, {'role': 'user', 'text': 'q2', 'tokens': 25}]\nout = pack_context(sys_m, turns, 100)\nassert sum(m['tokens'] for m in out) == 100 and [m['text'] for m in out] == ['Rules', 'q1', 'a1', 'q2'], f'Exact-fit boundary failed: {out}'"
+              },
+              {
+                "name": "Raises ValueError when system_msg alone exceeds max_tokens",
+                "assertionCode": "sys_big = {'role': 'system', 'text': 'Oversized rules', 'tokens': 120}\nraised = False\ntry:\n    pack_context(sys_big, [], 100)\nexcept ValueError:\n    raised = True\nassert raised, 'Expected ValueError when system_msg exceeds max_tokens'"
+              },
+              {
+                "name": "Breaks immediately on oversized turn so history never skips to an older turn",
+                "assertionCode": "sys_m = {'role': 'system', 'text': 'Rules', 'tokens': 20}\nturns = [{'role': 'user', 'text': 't1', 'tokens': 20}, {'role': 'user', 'text': 't2', 'tokens': 60}, {'role': 'user', 'text': 't3', 'tokens': 30}]\nout = pack_context(sys_m, turns, 75)\nassert [m['text'] for m in out] == ['Rules', 't3'], f\"Expected contiguous ['Rules', 't3'], got {[m['text'] for m in out]}\""
+              }
+            ],
+            "constraints": [
+              "Raise ValueError if system_msg['tokens'] exceeds max_tokens",
+              "Keep system_msg pinned at index 0 and stop on the first turn exceeding remaining budget so history stays strictly contiguous",
+              "Strip any leading non-'user' turns after reversing so packed history never begins with an orphaned 'assistant' message"
+            ],
+            "idiomChecks": []
+          }
+        },
+        {
+          "kind": "transfer_check",
+          "id": "transfer-l5-context",
+          "prompt": "After upgrading to a 1-million-token model, a procurement lead proposes removing the Retrieval-Augmented Generation (RAG) search layer and pasting all 350 vendor contracts into every prompt instead. Explain in two sentences what degrades inside the model and on the infrastructure bill even though every contract fits.",
+          "requiredInvariants": [
+            "self-attention spreads a fixed 100% weight budget across distractor contracts, causing context rot and lost-in-the-middle recall drops on buried clauses",
+            "sending unneeded input tokens raises Time to First Token (TTFT) latency and multiplies per-request input charges"
           ]
         }
       ]

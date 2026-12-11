@@ -23,6 +23,15 @@ const BANNED_CLICHES: RegExp[] = [
   /\bplays a crucial role\b/i,
   /\bgame[- ]changer\b/i,
   /\bit is important to note that\b/i,
+  /\bfeels magical\b/i,
+  /\bproduction shock\b/i,
+  /\btwo shocks\b/i,
+  /\bchat toys\b/i,
+  /\bbirth stages\b/i,
+  /\bappear before your eyes\b/i,
+  /\bmake that math yours\b/i,
+  /\bspot on\./i,
+  /\bexactly right\./i,
 ];
 
 const MAX_PROSE_WORDS = 150;
@@ -204,6 +213,8 @@ export function lintCourse(rawInput: unknown): GateReport {
       });
     }
 
+    checkTextForSlop(lesson.title, `lessons.${lesson.id}.title`, violations);
+
     let firstPredictionIdx = -1;
     let firstFormalDepthIdx = -1;
     let hasVisual = false;
@@ -243,14 +254,20 @@ export function lintCourse(rawInput: unknown): GateReport {
             message: 'Prediction checkpoint must have at least one correct option.',
           });
         }
+        checkTextForSlop(block.prompt, `${loc}.prompt`, violations);
+        for (const opt of block.options) {
+          checkTextForSlop(opt.diagnosticFeedback, `${loc}.options.${opt.id}.diagnosticFeedback`, violations);
+        }
       }
 
       if (block.kind === 'visual_scene') {
         hasVisual = true;
+        checkTextForSlop(block.scene.title, `${loc}.scene.title`, violations);
       }
 
       if (block.kind === 'depth_explanation') {
         if (firstFormalDepthIdx === -1) firstFormalDepthIdx = idx;
+        checkTextForSlop(block.heading, `${loc}.heading`, violations);
         for (const [tier, txt] of Object.entries(block.layers)) {
           const wc = wordCount(txt);
           if (wc > MAX_PROSE_WORDS) {
@@ -290,6 +307,7 @@ export function lintCourse(rawInput: unknown): GateReport {
 
       if (block.kind === 'transfer_check') {
         hasTransfer = true;
+        checkTextForSlop(block.prompt, `${loc}.prompt`, violations);
       }
     });
 
@@ -337,3 +355,6 @@ export function lintCourse(rawInput: unknown): GateReport {
     checksExecuted,
   };
 }
+
+export * from './blind-eval-rubric.js';
+

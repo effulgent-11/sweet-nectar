@@ -185,12 +185,12 @@ async function main() {
       )
     );
 
-    // 2. Desktop AI Engineering Module 01 Lesson 1.1 — Warm Ivory 3-Pane Workspace
+    // 2. Desktop AI Engineering Module 01 Lesson 1.1 (Five-Layer AI System) — Warm Ivory 3-Pane Workspace
     results.push(
       await auditPage(
         page,
         'AI Eng 1.1 · Desktop · Warm Ivory 3-Pane',
-        `${BASE_URL}/learn/ai-engineering-module-01/l1-ai-system-and-prediction`,
+        `${BASE_URL}/learn/ai-engineering-module-01/l1-five-layer-ai-system`,
         { width: 1440, height: 900 },
         'atelier',
         'lesson1-1-desktop-ivory.png'
@@ -222,12 +222,25 @@ async function main() {
       console.log(`PASS  Sidebar collapse dead-center verified (diffPx=${centerMetrics.diffPx.toFixed(1)}, fixed right Nandini rail active)`);
       await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'lesson1-1-collapsed-ivory.png'), fullPage: false });
     }
-    // Re-open sidebar for visual instrument + live lab proof
     await page.click('#toggle-sidebar-btn');
     await page.waitForTimeout(120);
 
-    // 3. Interactive Prediction + 5-Layer Map & Next-Token Stepper + Inline Depth + Real Python 3 Lab + Fixed Nandini!
-    await page.click('#pred-pred-l1-hallucination-opt-temp');
+    // Capture 5-Layer SVG Signal-Flow Schematic in Lesson 1.1
+    await page.locator('.sn-visual-instrument').nth(1).scrollIntoViewIfNeeded();
+    await page.waitForTimeout(160);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'lesson1-1-svg-schematic.png'), fullPage: false });
+
+    // 3. Desktop AI Engineering Lesson 1.3 (Glass-Box Softmax + Live Python 3 Lab + Fixed Nandini!)
+    results.push(
+      await auditPage(
+        page,
+        'AI Eng 1.3 · Desktop · Warm Ivory',
+        `${BASE_URL}/learn/ai-engineering-module-01/l3-next-token-and-temperature`,
+        { width: 1440, height: 900 },
+        'atelier',
+        'lesson1-3-softmax-ivory.png'
+      )
+    );
     await page.locator('#predict-next-token-btn').scrollIntoViewIfNeeded();
     await page.click('#predict-next-token-btn');
     await page.waitForTimeout(160);
@@ -238,15 +251,15 @@ async function main() {
     await page.waitForSelector('.sn-test-row.is-fail', { timeout: 6000 });
     await page.click('text=Compare Reference');
     await page.click('#lab-apply-ref-temperature-softmax-sampler-py');
-    await page.waitForSelector('.sn-badge-live:has-text("All 3 Tests Passed")', { timeout: 6000 });
+    await page.waitForSelector('.sn-badge-live:has-text("All 5 Tests Passed")', { timeout: 6000 });
     await page.click('.sn-nandini-rail button:has-text("Quiz me blind")');
     await page.waitForTimeout(180);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'lesson1-1-lab-nandini-ivory.png'), fullPage: false });
-    console.log('PASS  Live Python 3 Softmax Lab (Starter FAIL -> Reference PASS) + Fixed Right Nandini Rail verified');
+    console.log('PASS  Live Python 3 Softmax Lab (Starter FAIL -> Reference 5/5 PASS) + Fixed Right Nandini Rail verified');
 
     // 3b. Medium pane (960x820) — verify Nandini stays visible side-by-side!
     await page.setViewportSize({ width: 960, height: 820 });
-    await page.goto(`${BASE_URL}/learn/ai-engineering-module-01/l1-ai-system-and-prediction`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE_URL}/learn/ai-engineering-module-01/l1-five-layer-ai-system`, { waitUntil: 'networkidle' });
     await page.waitForTimeout(160);
     const midNandiniOk = await page.evaluate(() => {
       const nan = document.querySelector('.sn-nandini-rail')?.getBoundingClientRect();
@@ -273,6 +286,21 @@ async function main() {
     await page.locator('.sn-visual-instrument').nth(1).scrollIntoViewIfNeeded();
     await page.waitForTimeout(150);
     await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'lesson1-2-bpe-visual-midnight.png'), fullPage: false });
+
+    // 4b. Desktop AI Engineering Lesson 1.5 (Self-Attention Spotlight + Context Tray) — Warm Ivory
+    results.push(
+      await auditPage(
+        page,
+        'AI Eng 1.5 · Desktop · Warm Ivory',
+        `${BASE_URL}/learn/ai-engineering-module-01/l5-context-window-and-attention`,
+        { width: 1440, height: 900 },
+        'atelier',
+        'lesson1-5-attention-ivory.png'
+      )
+    );
+    await page.locator('.sn-visual-instrument').first().scrollIntoViewIfNeeded();
+    await page.waitForTimeout(150);
+    await page.screenshot({ path: path.join(SCREENSHOT_DIR, 'lesson1-5-attention-spotlight.png'), fullPage: false });
 
     // 5. Desktop Preserved Module 03 Lesson 3.2 (Hybrid RRF Retrieval Neighborhood) — Morning Sky (alabaster)
     results.push(
@@ -315,7 +343,7 @@ async function main() {
       await auditPage(
         page,
         'AI Eng 1.1 · Mobile 360px · Warm Ivory',
-        `${BASE_URL}/learn/ai-engineering-module-01/l1-ai-system-and-prediction`,
+        `${BASE_URL}/learn/ai-engineering-module-01/l1-five-layer-ai-system`,
         { width: 360, height: 800 },
         'atelier',
         'lesson1-1-mobile-360.png'

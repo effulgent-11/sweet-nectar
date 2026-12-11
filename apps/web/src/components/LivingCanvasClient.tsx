@@ -27,6 +27,81 @@ export interface LivingCanvasClientProps {
 
 type DepthTier = 'foundational' | 'applied' | 'systems';
 
+const INLINE_CODE_STYLE: React.CSSProperties = {
+  fontFamily: 'var(--font-mono)',
+  fontSize: '0.88em',
+  padding: '1px 5px',
+  borderRadius: 5,
+  background: 'var(--bg-subtle)',
+  color: 'var(--ink-heading)',
+  border: '1px solid var(--glass-hairline)',
+};
+
+const TRANSFER_STOP_WORDS = new Set([
+  'the',
+  'and',
+  'with',
+  'from',
+  'that',
+  'this',
+  'into',
+  'have',
+  'will',
+  'does',
+  'your',
+  'only',
+  'each',
+  'when',
+  'layer',
+  'data',
+  'missing',
+  'what',
+  'they',
+  'them',
+  'than',
+  'more',
+  'less',
+  'also',
+  'very',
+  'model',
+  'models',
+  'because',
+  'about',
+  'must',
+  'rather',
+  'against',
+]);
+
+const TRANSFER_DOMAIN_SHORT_TOKENS = new Set([
+  'sft',
+  'rl',
+  'rrf',
+  'bpe',
+  'rag',
+  'sql',
+  'cli',
+  'utf',
+  'kv',
+  'api',
+  'llm',
+]);
+
+function normalizeTransferStem(word: string): string {
+  if (word.length > 4 && word.endsWith('ies')) return `${word.slice(0, -3)}y`;
+  if (word.length > 4 && word.endsWith('es')) return word.slice(0, -2);
+  if (word.length > 3 && word.endsWith('s') && !word.endsWith('ss')) return word.slice(0, -1);
+  return word;
+}
+
+function transferTokensMatch(a: string, b: string): boolean {
+  if (a === b) return true;
+  const sa = normalizeTransferStem(a);
+  const sb = normalizeTransferStem(b);
+  if (sa === sb) return true;
+  if (sa.length >= 5 && sb.length >= 5 && sa.slice(0, 5) === sb.slice(0, 5)) return true;
+  return false;
+}
+
 export function LivingCanvasClient({
   course,
   lesson,
@@ -35,7 +110,8 @@ export function LivingCanvasClient({
   prevLesson,
   nextLesson,
 }: LivingCanvasClientProps) {
-  const { state, recordAttempt, addStudyNote, deleteStudyNote, markVisited } = useLearner();
+  const { state, updateProfile, recordAttempt, addStudyNote, deleteStudyNote, markVisited } =
+    useLearner();
 
   const isAiTrack = isAiEngineeringCourse(course.id);
   const activeModNum = course.id === AI_ENGINEERING_MODULE_03.id ? '03' : '01';
@@ -61,6 +137,11 @@ export function LivingCanvasClient({
 
   const firstLab = lesson.blocks.find((b) => b.kind === 'lab_exercise');
   const referenceSnippet = firstLab?.kind === 'lab_exercise' ? firstLab.lab.referenceCode : undefined;
+
+  // Keep adaptive depth synchronized with persisted learner profile across hydration and lessons
+  useEffect(() => {
+    setDepth(state.profile.defaultDepth);
+  }, [state.profile.defaultDepth]);
 
   // Keep Nandini visible beside the learner on desktop/medium panes; collapse sidebar first on tighter widths
   useEffect(() => {
@@ -106,9 +187,9 @@ export function LivingCanvasClient({
     (n) => n.courseId === course.id && n.lessonId === lesson.id
   );
 
-  const renderSyncedProse = (text: string) => {
+  const renderSyncTerms = (text: string, keyPrefix: string) => {
     const parts = text.split(
-      /(cosine similarity|angle|Query Vector|ERR_409|Recall@k|MRR|bucket=\[\]|temperature|softmax|context window|subword|token)/gi
+      /(?<![\w])(cosine similarity|angle|Query Vector|ERR_409|Recall@k|MRR|bucket=\[\]|temperature|softmax|context window|subword|token)(?![\w])/gi
     );
     return parts.map((part, idx) => {
       const low = part.toLowerCase();
@@ -121,7 +202,7 @@ export function LivingCanvasClient({
       ) {
         return (
           <span
-            key={idx}
+            key={`${keyPrefix}-${idx}`}
             className="sn-sync-term is-primary"
             onMouseEnter={() => setHighlightedToken('angle')}
             onMouseLeave={() => setHighlightedToken(null)}
@@ -138,7 +219,7 @@ export function LivingCanvasClient({
       ) {
         return (
           <span
-            key={idx}
+            key={`${keyPrefix}-${idx}`}
             className="sn-sync-term is-spark"
             onMouseEnter={() => setHighlightedToken('vectorA')}
             onMouseLeave={() => setHighlightedToken(null)}
@@ -147,21 +228,79 @@ export function LivingCanvasClient({
           </span>
         );
       }
-      return <React.Fragment key={idx}>{part}</React.Fragment>;
+      return <React.Fragment key={`${keyPrefix}-${idx}`}>{part}</React.Fragment>;
     });
   };
 
+  const renderSyncedProse = (text: string) => {
+    const tokens = text.split(/(`[^`]+`|\*\*[^*]+\*\*)/g);
+    return tokens.map((token, idx) => {
+      if (token.startsWith('`') && token.endsWith('`') && token.length > 2) {
+        return (
+          <code key={`code-${idx}`} className="sn-inline-code" style={INLINE_CODE_STYLE}>
+            {token.slice(1, -1)}
+          </code>
+        );
+      }
+      if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
+        return (
+          <strong key={`bold-${idx}`} style={{ color: 'var(--ink-strong)', fontWeight: 650 }}>
+            {renderSyncTerms(token.slice(2, -2), `b-${idx}`)}
+          </strong>
+        );
+      }
+      return (
+        <React.Fragment key={`txt-${idx}`}>
+          {renderSyncTerms(token, `t-${idx}`)}
+        </React.Fragment>
+      );
+    });
+  };
+
+  const renderParagraphs = (text: string) => {
+    const paragraphs = text
+      .split(/\n\n+/)
+      .map((para) => para.trim())
+      .filter(Boolean);
+    return paragraphs.map((para, idx) => (
+      <p
+        key={idx}
+        style={{ margin: 0, marginBottom: idx < paragraphs.length - 1 ? 14 : 0 }}
+      >
+        {renderSyncedProse(para)}
+      </p>
+    ));
+  };
+
   const evaluateTransfer = (requiredInvariants: string[]) => {
-    const lower = transferText.toLowerCase();
+    const learnerTokens = transferText
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, ' ')
+      .split(/\s+/)
+      .filter(
+        (w) =>
+          (w.length > 2 || TRANSFER_DOMAIN_SHORT_TOKENS.has(w)) &&
+          !TRANSFER_STOP_WORDS.has(w)
+      );
+
     const matched: string[] = [];
     const missing: string[] = [];
+
     for (const inv of requiredInvariants) {
       const keywords = inv
         .toLowerCase()
+        .replace(/[^a-z0-9_]+/g, ' ')
         .split(/\s+/)
-        .filter((w) => w.length > 3);
-      const hitCount = keywords.filter((kw) => lower.includes(kw)).length;
-      if (hitCount >= Math.max(1, Math.ceil(keywords.length * 0.35))) {
+        .filter(
+          (w) =>
+            (w.length > 3 || TRANSFER_DOMAIN_SHORT_TOKENS.has(w)) &&
+            !TRANSFER_STOP_WORDS.has(w)
+        );
+      const hitCount = keywords.filter((kw) =>
+        learnerTokens.some((lt) => transferTokensMatch(lt, kw))
+      ).length;
+
+      if (keywords.length > 0 && hitCount >= Math.max(1, Math.ceil(keywords.length * 0.35))) {
         matched.push(inv);
       } else {
         missing.push(inv);
@@ -201,7 +340,9 @@ export function LivingCanvasClient({
               <div>
                 <div className="sn-rail-course">{breadcrumbCourseName}</div>
                 <div className="sn-rail-sub">
-                  {isAiTrack ? '10 modules · 30 lessons' : 'Module 01 · Object Model'}
+                  {isAiTrack
+                    ? `${AI_ENGINEERING_CURRICULUM_10.length} modules · ${AI_ENGINEERING_CURRICULUM_10.reduce((sum, m) => sum + m.lessons.length, 0)} lessons`
+                    : 'Module 01 · Object Model'}
                 </div>
               </div>
               <Link href="/curriculum" className="sn-rail-map-link">
@@ -365,7 +506,7 @@ export function LivingCanvasClient({
               if (block.kind === 'prose') {
                 return (
                   <div key={block.id} className="sn-prose-block">
-                    <p>{renderSyncedProse(block.text)}</p>
+                    {renderParagraphs(block.text)}
                     <button
                       type="button"
                       className="sn-note-trigger"
@@ -427,7 +568,7 @@ export function LivingCanvasClient({
                     aria-label="Prediction checkpoint"
                   >
                     <span className="sn-prediction-kicker">Commit to a Prediction First</span>
-                    <p className="sn-prediction-prompt">{block.prompt}</p>
+                    <p className="sn-prediction-prompt">{renderSyncedProse(block.prompt)}</p>
                     <div className="sn-option-list">
                       {block.options.map((opt) => {
                         const isPicked = chosenId === opt.id;
@@ -457,9 +598,9 @@ export function LivingCanvasClient({
                     {chosen && (
                       <div className={`sn-feedback-box ${chosen.isCorrect ? 'is-correct' : 'is-wrong'}`}>
                         <strong>
-                          {chosen.isCorrect ? 'Verified intuition: ' : 'Model mismatch caught: '}
+                          {chosen.isCorrect ? 'Confirmed: ' : 'Model mismatch caught: '}
                         </strong>
-                        {chosen.diagnosticFeedback}
+                        {renderSyncedProse(chosen.diagnosticFeedback)}
                       </div>
                     )}
                   </section>
@@ -490,7 +631,10 @@ export function LivingCanvasClient({
                             id={`depth-tab-${tier}`}
                             className={`sn-depth-btn ${depth === tier ? 'is-active' : ''}`}
                             aria-pressed={depth === tier}
-                            onClick={() => setDepth(tier)}
+                            onClick={() => {
+                              setDepth(tier);
+                              updateProfile({ defaultDepth: tier });
+                            }}
                           >
                             {tier === 'foundational'
                               ? 'Foundational'
@@ -502,7 +646,7 @@ export function LivingCanvasClient({
                       </div>
                     </div>
                     <div className="sn-depth-body">
-                      <p style={{ margin: 0 }}>{renderSyncedProse(block.layers[depth])}</p>
+                      {renderParagraphs(block.layers[depth])}
                       <div className="sn-depth-foot">
                         <button
                           type="button"
@@ -541,11 +685,13 @@ export function LivingCanvasClient({
                   <section key={block.id} className="sn-transfer-card" aria-label="Transfer check">
                     <span className="sn-prediction-kicker">Explain It Back · Cold Transfer Check</span>
                     <h2 style={{ marginBottom: 8 }}>Prove the Model Transfers</h2>
-                    <p style={{ margin: 0, color: 'var(--ink-primary)' }}>{block.prompt}</p>
+                    <p style={{ margin: 0, color: 'var(--ink-primary)' }}>
+                      {renderSyncedProse(block.prompt)}
+                    </p>
                     <textarea
                       value={transferText}
                       onChange={(e) => setTransferText(e.target.value)}
-                      placeholder="Write 2–3 crisp sentences naming the real mechanism and which layer fixes it…"
+                      placeholder="Write 2–3 crisp sentences naming the underlying mechanism and concrete engineering fix…"
                       aria-label="Your transfer explanation"
                     />
                     <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, alignItems: 'center' }}>
@@ -632,6 +778,7 @@ export function LivingCanvasClient({
             failedTestNames={failedTests}
             detectedMisconceptionId={detectedMisconception}
             referenceSnippet={referenceSnippet}
+            activeDepth={depth}
             queuedPrompt={queuedPrompt}
             onConsumedPrompt={() => setQueuedPrompt(null)}
           />

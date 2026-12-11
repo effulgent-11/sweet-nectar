@@ -24,9 +24,19 @@ describe('@nectar/visuals — Real Mathematical Computation Proof', () => {
     expect(hybrid[0]?.doc.id).toBe('err_409');
   });
 
-  it('computes stable temperature-scaled softmax and exact greedy argmax at T = 0', () => {
+  it('computes stable temperature-scaled softmax, empty-array safety, and exact single-winner greedy argmax at T = 0', () => {
+    expect(computeSoftmaxProbs([], 1.0)).toEqual([]);
+    expect(computeSoftmaxProbs([], 0.0)).toEqual([]);
+
     const greedy = computeSoftmaxProbs([2.0, 6.2, 1.9], 0.0);
     expect(greedy).toEqual([0, 1, 0]);
+
+    const tiedGreedy = computeSoftmaxProbs([4.0, 4.0, 1.0], 0.0);
+    expect(tiedGreedy).toEqual([1, 0, 0]);
+    expect(tiedGreedy.reduce((a, b) => a + b, 0)).toBeCloseTo(1.0, 6);
+
+    const tinyT = computeSoftmaxProbs([1000.0, 999.0], 1e-308);
+    expect(tinyT).toEqual([1, 0]);
 
     const lowT = computeSoftmaxProbs([4.0, 2.0, 1.0], 0.5);
     const highT = computeSoftmaxProbs([4.0, 2.0, 1.0], 2.0);
