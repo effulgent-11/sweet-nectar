@@ -102,6 +102,58 @@ function transferTokensMatch(a: string, b: string): boolean {
   return false;
 }
 
+function ChevronRightIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M6 3.5L10.5 8L6 12.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ChevronLeftIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M10 3.5L5.5 8L10 12.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function ChevronDownIcon({ rotated = false }: { rotated?: boolean }) {
+  return (
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 16 16"
+      fill="none"
+      aria-hidden="true"
+      style={{
+        transform: rotated ? 'rotate(180deg)' : 'rotate(0deg)',
+        transition: 'transform 160ms ease',
+      }}
+    >
+      <path
+        d="M3.5 6L8 10.5L12.5 6"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export function LivingCanvasClient({
   course,
   lesson,
@@ -119,6 +171,7 @@ export function LivingCanvasClient({
   const breadcrumbCourseName = isAiTrack ? 'AI Engineering' : 'Python First Principles';
 
   const [depth, setDepth] = useState<DepthTier>(state.profile.defaultDepth);
+  const [expandedDepths, setExpandedDepths] = useState<Record<string, boolean>>({});
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [nandiniOpen, setNandiniOpen] = useState(true);
   const [openModules, setOpenModules] = useState<Record<string, boolean>>({ [activeModNum]: true });
@@ -154,6 +207,7 @@ export function LivingCanvasClient({
   useEffect(() => {
     markVisited(course.id, lesson.id);
     setSelectedPredictions({});
+    setExpandedDepths({});
     setTransferText('');
     setTransferResult(null);
     setFailedTests([]);
@@ -485,10 +539,10 @@ export function LivingCanvasClient({
         <div className="sn-center-stage" id="sn-center-stage">
           <article className="sn-lesson-column" id="sn-lesson-column">
             <header className="sn-lesson-head">
+              <h1 className="sn-lesson-title">{lesson.title}</h1>
               <div className="sn-lesson-meta-row">
-                <span className="sn-eyebrow">
-                  {isAiTrack ? `Module ${activeModNum}` : 'Python · Module 01'} · Lesson{' '}
-                  {lessonCodePrefix} · {lesson.estimatedMinutes} min
+                <span className="sn-lesson-readtime">
+                  {lesson.estimatedMinutes} min read
                 </span>
                 <button
                   type="button"
@@ -496,10 +550,10 @@ export function LivingCanvasClient({
                   className="sn-btn-ghost sn-btn-xs"
                   onClick={() => openNandiniWith('Quiz me blind on this concept')}
                 >
-                  Quiz me blind →
+                  <span>Quiz me blind</span>
+                  <ChevronRightIcon />
                 </button>
               </div>
-              <h1 className="sn-lesson-title">{lesson.title}</h1>
             </header>
 
             {lesson.blocks.map((block) => {
@@ -619,48 +673,73 @@ export function LivingCanvasClient({
               }
 
               if (block.kind === 'depth_explanation') {
+                const isExpanded = !!expandedDepths[block.id];
                 return (
-                  <section key={block.id} className="sn-depth-block" aria-label={block.heading}>
-                    <div className="sn-depth-header">
-                      <h2>{block.heading}</h2>
-                      <div className="sn-depth-segmented" role="group" aria-label="Explanation depth">
-                        {(['foundational', 'applied', 'systems'] as DepthTier[]).map((tier) => (
+                  <section
+                    key={block.id}
+                    className={`sn-depth-block ${isExpanded ? 'is-expanded' : ''}`}
+                    aria-label={block.heading}
+                  >
+                    <button
+                      type="button"
+                      className="sn-depth-disclosure-btn"
+                      aria-expanded={isExpanded}
+                      onClick={() =>
+                        setExpandedDepths((prev) => ({
+                          ...prev,
+                          [block.id]: !prev[block.id],
+                        }))
+                      }
+                    >
+                      <span className="sn-depth-disclosure-title">{block.heading}</span>
+                      <span className="sn-depth-disclosure-action">
+                        <span>{isExpanded ? 'Hide' : 'Read deeper'}</span>
+                        <ChevronDownIcon rotated={isExpanded} />
+                      </span>
+                    </button>
+
+                    {isExpanded && (
+                      <div className="sn-depth-body">
+                        <div className="sn-depth-toolbar">
+                          <div className="sn-depth-segmented" role="group" aria-label="Explanation depth">
+                            {(['foundational', 'applied', 'systems'] as DepthTier[]).map((tier) => (
+                              <button
+                                key={tier}
+                                type="button"
+                                id={`depth-tab-${tier}`}
+                                className={`sn-depth-btn ${depth === tier ? 'is-active' : ''}`}
+                                aria-pressed={depth === tier}
+                                onClick={() => {
+                                  setDepth(tier);
+                                  updateProfile({ defaultDepth: tier });
+                                }}
+                              >
+                                {tier === 'foundational'
+                                  ? 'Foundational'
+                                  : tier === 'applied'
+                                    ? 'Applied'
+                                    : 'Systems'}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                        {renderParagraphs(block.layers[depth])}
+                        <div className="sn-depth-foot">
                           <button
-                            key={tier}
                             type="button"
-                            id={`depth-tab-${tier}`}
-                            className={`sn-depth-btn ${depth === tier ? 'is-active' : ''}`}
-                            aria-pressed={depth === tier}
-                            onClick={() => {
-                              setDepth(tier);
-                              updateProfile({ defaultDepth: tier });
-                            }}
+                            className="sn-note-trigger sn-inline-action"
+                            onClick={() =>
+                              openNandiniWith(
+                                `Walk me through "${block.heading}" at the ${depth} level with a fresh concrete example.`
+                              )
+                            }
                           >
-                            {tier === 'foundational'
-                              ? 'Foundational'
-                              : tier === 'applied'
-                                ? 'Applied'
-                                : 'Systems'}
+                            <span>Ask Nandini to unpack this further</span>
+                            <ChevronRightIcon />
                           </button>
-                        ))}
+                        </div>
                       </div>
-                    </div>
-                    <div className="sn-depth-body">
-                      {renderParagraphs(block.layers[depth])}
-                      <div className="sn-depth-foot">
-                        <button
-                          type="button"
-                          className="sn-note-trigger"
-                          onClick={() =>
-                            openNandiniWith(
-                              `Walk me through "${block.heading}" at the ${depth} level with a fresh concrete example.`
-                            )
-                          }
-                        >
-                          Ask Nandini to unpack this further →
-                        </button>
-                      </div>
-                    </div>
+                    )}
                   </section>
                 );
               }
@@ -740,28 +819,33 @@ export function LivingCanvasClient({
             <nav className="sn-lesson-nav" aria-label="Lesson sequence">
               {prevLesson ? (
                 <Link href={`/learn/${course.id}/${prevLesson.id}`} className="sn-btn-secondary">
-                  ← {prevLesson.title}
+                  <ChevronLeftIcon />
+                  <span>{prevLesson.title}</span>
                 </Link>
               ) : (
                 <Link href="/curriculum" className="sn-btn-ghost">
-                  ← Curriculum Overview
+                  <ChevronLeftIcon />
+                  <span>Curriculum Overview</span>
                 </Link>
               )}
 
               {nextLesson ? (
                 <Link href={`/learn/${course.id}/${nextLesson.id}`} className="sn-btn-primary">
-                  Next: {nextLesson.title} →
+                  <span>Next: {nextLesson.title}</span>
+                  <ChevronRightIcon />
                 </Link>
               ) : course.id === 'ai-engineering-module-01' ? (
                 <Link
                   href={`/learn/${AI_ENGINEERING_MODULE_03.id}/${AI_ENGINEERING_MODULE_03.lessons[0]!.id}`}
                   className="sn-btn-primary"
                 >
-                  Next Live Module: Memory &amp; Retrieval (3.1) →
+                  <span>Next Module: Memory &amp; Retrieval (3.1)</span>
+                  <ChevronRightIcon />
                 </Link>
               ) : (
                 <Link href="/curriculum" className="sn-btn-primary">
-                  View Curriculum →
+                  <span>View Curriculum</span>
+                  <ChevronRightIcon />
                 </Link>
               )}
             </nav>

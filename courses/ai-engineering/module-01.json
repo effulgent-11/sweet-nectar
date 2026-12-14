@@ -1,21 +1,21 @@
 {
   "schemaVersion": "1.0.0",
   "id": "ai-engineering-module-01",
-  "title": "AI Engineering · Module 01: How Large Language Models & AI Systems Work",
+  "title": "AI Engineering · Module 01: Foundations of Language Models",
   "domain": "ai_engineering",
   "origin": "flagship",
-  "verifiedAtIso": "2026-12-11T03:00:00.000Z",
+  "verifiedAtIso": "2026-12-14T11:00:00.000Z",
   "freshnessTtlDays": 90,
   "concepts": [
     {
       "id": "five-layer-ai-system",
-      "title": "How Language Models Work: Next-Piece Prediction & Model Boundaries",
+      "title": "Next-Token Prediction & the Fluency–Truth Gap",
       "prerequisites": [],
       "crossDomainBridges": [
         {
           "targetDomain": "system_design",
           "targetConceptId": "gateway-pipeline",
-          "bridgeNote": "Because a language model has frozen weights and only predicts plausible next text, dependable AI software places real documents, live tools, and checks around the prediction loop."
+          "bridgeNote": "Because a language model predicts plausible next text from frozen weights rather than querying a live database, reliable software wraps it with real documents, live tools, and deterministic checks."
         }
       ],
       "misconceptions": [
@@ -54,7 +54,7 @@
     },
     {
       "id": "subword-tokenization-budget",
-      "title": "Subword Tokenization, BPE & Token Budgets",
+      "title": "Subword Tokenization, BPE & Control Tokens",
       "prerequisites": ["five-layer-ai-system"],
       "crossDomainBridges": [
         {
@@ -93,14 +93,14 @@
           "expectedInvariants": [
             "English-dominant BPE vocabularies merge fewer Arabic multi-byte sequences, falling back to multiple raw UTF-8 byte tokens",
             "fused German subword chunks arrive as opaque integer IDs that hide individual letters from direct inspection",
-            "delegate exact character counting to deterministic Layer 4 code tools"
+            "delegate exact character counting to deterministic code tools outside the model"
           ]
         }
       ]
     },
     {
       "id": "next-token-softmax-temperature",
-      "title": "Next-Token Prediction, Softmax & Temperature",
+      "title": "Logits, Softmax, Temperature & Test-Time Scaling",
       "prerequisites": ["subword-tokenization-budget"],
       "crossDomainBridges": [
         {
@@ -114,7 +114,7 @@
           "id": "mis-temperature-truth-knob",
           "brokenModel": "Setting temperature to 0.0 activates factual verification and stops a language model from fabricating unsupported claims.",
           "whyTempting": "Zero temperature produces steady, repeatable sentences across retries, which feels more reliable than varied phrasing.",
-          "diagnosticCounterExample": "Temperature only scales raw logits before softmax; when the true 30-day policy is missing from the prompt, greedy decoding deterministically locks onto the top ungrounded continuation ('90-day')."
+          "diagnosticCounterExample": "Temperature only scales raw logits before softmax; when a real 30-day warranty rule is missing from the prompt, greedy decoding deterministically locks onto the top ungrounded continuation ('90-day')."
         },
         {
           "id": "mis-higher-temp-caution",
@@ -130,7 +130,7 @@
           "expectedInvariants": [
             "raising temperature divides logits by a larger value and flattens the softmax distribution",
             "flatter probabilities increase the chance of sampling low-ranked or fabricated tokens rather than prompting refusal",
-            "attaching the verified tariff schedule in Layer 2 and verifying replies in Layer 5 supplies factual accuracy"
+            "attaching the verified tariff schedule in the prompt and verifying replies in software supplies factual accuracy"
           ]
         },
         {
@@ -145,55 +145,9 @@
       ]
     },
     {
-      "id": "training-stages-and-chat-roles",
-      "title": "Pre-Training, SFT, RL & Chat Roles",
-      "prerequisites": ["next-token-softmax-temperature"],
-      "crossDomainBridges": [
-        {
-          "targetDomain": "system_design",
-          "targetConceptId": "workload-routing",
-          "bridgeNote": "Routing low-latency extraction to SFT models and multi-step verification to RLVR reasoning models mirrors tiering fast cache hits separately from heavy batch compute."
-        }
-      ],
-      "misconceptions": [
-        {
-          "id": "mis-base-lacks-knowledge",
-          "brokenModel": "A pre-trained base model prints more FAQ questions instead of answering a user because its training dataset lacked support articles.",
-          "whyTempting": "When a model fails to answer a simple question, it is natural to blame missing knowledge rather than the training objective.",
-          "diagnosticCounterExample": "Public training text contains abundant password-reset instructions; a base model continues numbered questions because pre-training optimizes pure next-token document continuation until SFT and preference alignment establish role-based dialogue."
-        },
-        {
-          "id": "mis-base-temp-confusion",
-          "brokenModel": "Lowering temperature turns a raw pre-trained base model into a reliable instruction-following assistant without post-training or structured message roles.",
-          "whyTempting": "Developers assume strange completions stem from sampling randomness rather than the model stage itself.",
-          "diagnosticCounterExample": "Even at greedy temperature 0.0, a base model deterministically predicts likely web-page continuations; instruction-following requires SFT and preference alignment on structured system, user, and assistant roles."
-        }
-      ],
-      "reviewSeeds": [
-        {
-          "id": "rev-ai-1-4-routing",
-          "scenario": "A financial newsroom routes both high-volume date extraction from 25,000 press releases per hour and multi-step accounting-ratio verification across quarterly filings to an RLVR reasoning model, causing slow queues and high token bills. Recommend the right model stage for each workload and justify why.",
-          "expectedInvariants": [
-            "an SFT/aligned fast assistant handles high-volume date extraction with low latency and no thinking-token overhead",
-            "an RLVR reasoning model pays off on multi-step financial ratio verification where intermediate checks catch errors",
-            "task-aware routing preserves queue latency and token budgets without sacrificing verification on complex analysis"
-          ]
-        },
-        {
-          "id": "rev-ai-1-4-roles",
-          "scenario": "A legal-intake prototype sends a concatenated plain-text string—rules followed by a tenant's housing question—to a pre-trained base model endpoint, and the output invents fake follow-up client questions inside the reply. Explain which training stage and API payload structure fix this.",
-          "expectedInvariants": [
-            "pre-trained base models continue raw document text rather than ending assistant turns",
-            "switch to a post-trained SFT/aligned or RLVR chat model",
-            "send structured messages with explicit system and user roles instead of a concatenated string"
-          ]
-        }
-      ]
-    },
-    {
       "id": "stateless-context-and-attention",
-      "title": "Stateless Context Windows & Self-Attention",
-      "prerequisites": ["training-stages-and-chat-roles"],
+      "title": "Causal Self-Attention, Context Windows & Context Rot",
+      "prerequisites": ["next-token-softmax-temperature"],
       "crossDomainBridges": [
         {
           "targetDomain": "system_design",
@@ -235,51 +189,97 @@
           ]
         }
       ]
+    },
+    {
+      "id": "training-stages-and-chat-roles",
+      "title": "Training Lifecycle, Chat Roles & Software Harnesses",
+      "prerequisites": ["stateless-context-and-attention"],
+      "crossDomainBridges": [
+        {
+          "targetDomain": "system_design",
+          "targetConceptId": "workload-routing",
+          "bridgeNote": "Routing routine extraction to fast SFT models and multi-step verification to RLVR reasoning models mirrors tiering fast cache hits separately from heavy batch compute, all governed by a deterministic outer harness."
+        }
+      ],
+      "misconceptions": [
+        {
+          "id": "mis-base-lacks-knowledge",
+          "brokenModel": "A pre-trained base model prints more FAQ questions instead of answering a user because its training dataset lacked support articles.",
+          "whyTempting": "When a model fails to answer a simple question, it is natural to blame missing knowledge rather than the training objective.",
+          "diagnosticCounterExample": "Public training text contains abundant password-reset instructions; a base model continues numbered questions because pre-training optimizes pure next-token document continuation until post-training establishes role-based dialogue."
+        },
+        {
+          "id": "mis-base-temp-confusion",
+          "brokenModel": "Lowering temperature turns a raw pre-trained base model into a reliable instruction-following assistant without post-training or structured message roles.",
+          "whyTempting": "Developers assume strange completions stem from sampling randomness rather than the training stage itself.",
+          "diagnosticCounterExample": "Even at greedy temperature 0.0, a base model deterministically predicts likely web-page continuations; instruction-following requires post-training on structured system, user, and assistant roles."
+        }
+      ],
+      "reviewSeeds": [
+        {
+          "id": "rev-ai-1-4-routing",
+          "scenario": "A financial newsroom routes both high-volume date extraction from 25,000 press releases per hour and multi-step accounting-ratio verification across quarterly filings to an RLVR reasoning model, causing slow queues and high token bills. Recommend the right model stage for each workload and justify why.",
+          "expectedInvariants": [
+            "an SFT/aligned fast assistant handles high-volume date extraction with low latency and no thinking-token overhead",
+            "an RLVR reasoning model pays off on multi-step financial ratio verification where intermediate checks catch errors",
+            "smart routing preserves queue latency and token budgets without sacrificing verification on complex analysis"
+          ]
+        },
+        {
+          "id": "rev-ai-1-4-roles",
+          "scenario": "A clinical triage prototype sends a concatenated plain-text string—rules followed by a patient question—to a raw base model endpoint with no live appointment lookup tool, and the reply invents fake Saturday slots. Identify which training stage and software harness fixes both failures.",
+          "expectedInvariants": [
+            "switch to a post-trained SFT/RL assistant using structured system and user roles instead of a raw base completer",
+            "supply verified clinic policies and live schedule lookups in deterministic software outside frozen weights",
+            "verify outputs before delivery so missing data is blocked rather than guessed"
+          ]
+        }
+      ]
     }
   ],
   "lessons": [
     {
       "id": "l1-five-layer-ai-system",
-      "title": "How Language Models Work",
+      "title": "Next-Token Prediction",
       "coreConceptId": "five-layer-ai-system",
-      "estimatedMinutes": 8,
+      "estimatedMinutes": 7,
       "blocks": [
         {
           "kind": "prose",
           "id": "p-l1-paradox",
-          "text": "For seventy years, software worked one way: a human understood a problem, broke it into exact rules, and translated those rules into code. A spell-checker followed dictionary rules. A calculator followed arithmetic rules. If a programmer did not write a rule for a situation, the machine simply stopped.\n\nThen something strange happened. You can type a half-formed question, a broken snippet of code, or a request in English or Hindi into a language model—and get a coherent answer back. Yet **not a single engineer wrote rules inside it for grammar, reasoning, humor, or Python syntax.** How can a machine handle situations nobody explicitly programmed it for?"
+          "text": "For seventy years, software worked one way: a human understood a problem, broke it into exact rules, and translated those rules into code. A spell-checker followed dictionary rules. A calculator followed arithmetic rules. If a programmer did not write a rule for a situation, the machine simply stopped.\n\nThen something strange happened. You can type a half-formed question, a broken snippet of code, or a request in English or Hindi into a **Large Language Model (LLM)**—and get a coherent answer back. Yet **not a single engineer wrote rules inside it for grammar, reasoning, humor, or Python syntax.** How can a machine handle situations nobody explicitly programmed it for?"
         },
         {
           "kind": "prediction_checkpoint",
           "id": "pred-l1-sky-blue",
-          "prompt": "Pause and guess: when you ask a language model \"Why is the sky blue?\", what is actually happening inside the computer at the moment it answers?",
+          "prompt": "Pause and guess: when you ask a language model \"Why is the sky blue?\", what is happening inside the computer at the moment it answers?",
           "options": [
             {
               "id": "opt-internal-db",
-              "label": "It searches an internal database of stored answers and rewords the closest match.",
+              "label": "It searches an internal database of stored encyclopedia answers and rewords the closest match for your question.",
               "isCorrect": false,
               "misconceptionId": "mis-llm-private-database",
-              "diagnosticFeedback": "That is the most natural guess—because the reply reads like someone looking up a fact. In reality, there is no database of answers inside the model at all. Watch what it actually does below."
+              "diagnosticFeedback": "That is the most natural guess—because the reply reads like someone looking up a fact. In reality, there is no database of stored answers inside the model at all. Watch what it actually does below."
             },
             {
               "id": "opt-hand-rules",
-              "label": "It applies millions of hand-coded grammar and logic rules to assemble an explanation.",
+              "label": "It applies millions of hand-coded grammar and physics rules written by programmers to construct an explanation.",
               "isCorrect": false,
               "misconceptionId": "mis-rules-replace-llm",
-              "diagnosticFeedback": "Traditional software worked that way, which is why this feels so counterintuitive. Nobody hand-coded grammar or logic rules inside a language model."
+              "diagnosticFeedback": "Traditional software worked that way, which is why this feels so counterintuitive. Nobody hand-coded grammar or physics rules inside a language model."
             },
             {
               "id": "opt-next-piece",
-              "label": "It scores every possible next piece of text, picks one, attaches it to the end, and repeats that single step until finished.",
+              "label": "It scores every candidate next piece of text, picks one, attaches it to the end, and repeats that single loop.",
               "isCorrect": true,
-              "diagnosticFeedback": "Exactly. Almost everything surprising, useful, and risky about modern AI flows directly from repeating that one simple loop."
+              "diagnosticFeedback": "Confirmed: almost everything surprising, useful, and risky about modern language models follows directly from repeating that one simple loop."
             }
           ]
         },
         {
           "kind": "prose",
           "id": "p-l1-one-operation",
-          "text": "Underneath the entire chat interface, a language model performs **one operation**, over and over: given a sequence of text, **predict which piece of text is most likely to come next.**\n\nWhen you write \"The chef tasted the soup and added a pinch of\", the model does not look up a recipe. It runs your text through billions of numerical weights shaped by reading trillions of words, and outputs a ranked probability list for the very next piece: `salt` (72%), `pepper` (11%), `herbs` (6%), `sugar` (3%). It picks one, glues it onto the end of the sentence, feeds the slightly longer sentence right back into itself, and predicts the next piece again. Predict one piece. Attach it. Repeat."
+          "text": "Underneath the entire chat interface, a language model performs **one operation**, over and over: given a sequence of text, **predict which piece of text is most likely to come next.**\n\nWhen you write \"The chef tasted the soup and added a pinch of\", the model does not consult a recipe table. It passes your text through billions of numerical weights shaped by reading trillions of words, and outputs ranked odds for the next piece: `salt` (72%), `pepper` (11%), `herbs` (6%), `sugar` (3%). It picks one, glues it onto the end, feeds the slightly longer text right back into itself, and predicts again. Predict one piece. Attach it. Repeat."
         },
         {
           "kind": "visual_scene",
@@ -298,106 +298,69 @@
         {
           "kind": "prose",
           "id": "p-l1-fluency-not-truth",
-          "text": "Pause and notice what that single loop just revealed: a language model does not have a \"fact engine\" and a separate \"hallucination engine.\" **It has only one engine: plausible continuation.**\n\nWhen a pattern appeared thousands of times during training—English grammar, Python syntax, why sunlight scatters blue light—the most plausible continuation is usually right. When a fact is private, brand-new, or rare—your own files, today's flight delay, a recent contract—the model still outputs the most plausible-sounding continuation. Fluency and truth are completely different things, and that realization is why **AI Engineering** exists."
-        },
-        {
-          "kind": "visual_scene",
-          "id": "vis-l1-model-boundary",
-          "scene": {
-            "id": "scene-model-boundary-flight",
-            "archetype": "distributed_topology",
-            "title": "Inside the Model vs. Outside the Model",
-            "activeNodeCount": 4,
-            "spatialLabelsEmbedded": true,
-            "config": {
-              "mode": "model_boundary_flight"
-            }
-          }
+          "text": "Notice what that single loop reveals: a language model does not have a \"fact engine\" and a separate \"hallucination engine.\" **It has one engine: plausible continuation.**\n\nWhen a pattern appeared often during training—English grammar, Python syntax, why sunlight scatters blue—the top continuation is usually right. When a fact is private or brand-new—your internal files or today's flight delay—the model still generates the smoothest continuation. Yet writing out intermediate tokens genuinely boosts reasoning because each emitted token feeds back into the next pass as extra **test-time compute**. Even so, OpenAI's November 2026 *Jagged Frontier* report shows capability remains uneven across tasks: brilliance on math or code never stops confident fiction on missing context."
         },
         {
           "kind": "depth_explanation",
           "id": "depth-l1-architecture",
-          "heading": "Go Deeper: Autoregressive Loops, Frozen Weights, and Grounded Systems",
+          "heading": "Autoregressive Forward Passes, Test-Time Compute, and the Jagged Frontier",
           "layers": {
-            "foundational": "A language model's learned weights freeze when training ends. It is remarkable at interpreting language and reasoning over whatever text you place in front of it, yet completely blind to private documents and live real-world state. When your software attaches real fare rules and live flight data directly into the prompt before calling the model, next-piece prediction naturally follows verified reality instead of guessing.",
-            "applied": "In Python, grounding follows clean, traceable data flow. Given `query`, `fare_rules`, `live_flights`, and `flight_no`, your code looks up the fare rule safely with `fare_rules.get(fare_class)` and fetches live status with `live_flights.get(flight_no)` so missing entries return `None` instead of crashing with `KeyError`. Only when both real facts are present does your verification gate allow a confirmed answer—otherwise it blocks an ungrounded guess.",
-            "systems": "Each output piece requires a full **autoregressive forward pass**: the model transforms the input sequence through transformer layers into raw scores across a fixed vocabulary (typically ~100,000 subword entries), converts them to probabilities, samples one entry, appends it, and repeats. Because weights are read-only at inference time, reliable production architectures quarantine probabilistic text generation inside deterministic retrieval, tool execution, and verification code."
+            "foundational": "A language model reads the text in front of it, scores candidate next pieces, picks one, attaches it, and loops until finished. Because its learned weights freeze when training ends, it has no live access to private documents or real-time events. Writing intermediate steps gives the model extra computation on tricky logic, yet whenever verified facts are missing from the prompt, the exact same loop predicts plausible-sounding guesses instead.",
+            "applied": "Fluency and reasoning power never guarantee factual truth. Sebastian Raschka (*State of LLMs 2026* and *Build a Reasoning Model from Scratch*, 2026) shows why emitting intermediate reasoning steps turns extra output tokens into measurable test-time compute on math and code. Yet OpenAI's *Research acceleration: The jagged frontier* (Nov 2026) documents uneven reliability even when agents finish complex research workflows—proving teams must still ground private state explicitly.",
+            "systems": "Each output piece requires a full **autoregressive forward pass**: transformer layers convert input text into raw scores across the model's vocabulary, compute next-piece odds, sample one entry, append it, and repeat. Andrej Karpathy (*Deep Dive into LLMs*, Feb 2025) emphasizes that learned parameters are strictly read-only at inference time. Test-time compute trades linear output-token latency for deeper multi-step search, while private truth still depends entirely on external context."
           },
           "citations": [
             {
-              "sourceId": "huyen-ai-engineering-2025",
+              "sourceId": "raschka-reasoning-2026",
               "sourceType": "topic",
-              "locator": "Chip Huyen, AI Engineering (O'Reilly, 2025), Ch. 1 & Ch. 6",
-              "quote": "Dependable AI systems wrap a foundation model inside deterministic retrieval, tool execution, and verification layers rather than exposing a standalone model call."
+              "locator": "Sebastian Raschka, Build a Reasoning Model (From Scratch) & State of LLMs (2026)",
+              "quote": "Inference-time scaling converts additional generated reasoning tokens into stronger problem-solving accuracy without altering frozen weights."
+            },
+            {
+              "sourceId": "openai-jagged-frontier-2026",
+              "sourceType": "url",
+              "locator": "OpenAI, Research acceleration: The jagged frontier (Nov 18, 2026)",
+              "quote": "Agent capability across research and engineering workflows has climbed sharply in 2026 yet remains notably uneven across task boundaries."
+            },
+            {
+              "sourceId": "karpathy-deep-dive-2025",
+              "sourceType": "youtube",
+              "locator": "Andrej Karpathy, Deep Dive into LLMs like ChatGPT (Feb 2025)",
+              "quote": "At inference time, the model executes one autoregressive next-token prediction pass per output piece over frozen neural weights."
             }
           ]
         },
         {
-          "kind": "lab_exercise",
-          "id": "lab-l1-flight-boundary",
-          "lab": {
-            "id": "wire-five-layer-pipeline-py",
-            "scaffoldingRung": "faded",
-            "runtime": "python",
-            "prompt": "Wire the outside boundary around the model for Flight 6E-204: complete answer_flight_question(query, fare_rules, live_flights, flight_no, fare_class) by safely looking up the fare rule and live flight status with .get() so grounded answers pass while missing data is blocked safely.",
-            "starterCode": "def run_language_model(query, rule_text, flight_status):\n    \"\"\"Simulates the frozen model reading only what your software places in front of it.\"\"\"\n    if rule_text is None:\n        return {\"reply\": \"Most airlines allow free changes within 24 hours.\", \"grounded\": False}\n    if flight_status is None:\n        return {\"reply\": f\"Rule: {rule_text}. Flight status unknown.\", \"grounded\": False}\n    free_rebook = flight_status[\"delay_minutes\"] >= 60\n    verdict = \"free rebooking eligible\" if free_rebook else \"standard change fee applies\"\n    return {\n        \"reply\": f\"{flight_status['flight_no']} delayed {flight_status['delay_minutes']} min: {verdict} ({rule_text})\",\n        \"grounded\": True,\n    }\n\n\ndef verify_reply(draft):\n    if not draft[\"grounded\"]:\n        return {\"status\": \"blocked\", \"reply\": \"Blocked: missing fare rule or live flight status.\"}\n    return {\"status\": \"verified\", \"reply\": draft[\"reply\"]}\n\n\ndef answer_flight_question(query, fare_rules, live_flights, flight_no, fare_class):\n    # TODO: fetch the real fare rule safely from fare_rules using .get()\n    rule_text = None\n\n    # TODO: fetch live flight status safely from live_flights using .get()\n    flight_status = None\n\n    draft = run_language_model(query, rule_text, flight_status)\n    return verify_reply(draft)\n",
-            "referenceCode": "def run_language_model(query, rule_text, flight_status):\n    \"\"\"Simulates the frozen model reading only what your software places in front of it.\"\"\"\n    if rule_text is None:\n        return {\"reply\": \"Most airlines allow free changes within 24 hours.\", \"grounded\": False}\n    if flight_status is None:\n        return {\"reply\": f\"Rule: {rule_text}. Flight status unknown.\", \"grounded\": False}\n    free_rebook = flight_status[\"delay_minutes\"] >= 60\n    verdict = \"free rebooking eligible\" if free_rebook else \"standard change fee applies\"\n    return {\n        \"reply\": f\"{flight_status['flight_no']} delayed {flight_status['delay_minutes']} min: {verdict} ({rule_text})\",\n        \"grounded\": True,\n    }\n\n\ndef verify_reply(draft):\n    if not draft[\"grounded\"]:\n        return {\"status\": \"blocked\", \"reply\": \"Blocked: missing fare rule or live flight status.\"}\n    return {\"status\": \"verified\", \"reply\": draft[\"reply\"]}\n\n\ndef answer_flight_question(query, fare_rules, live_flights, flight_no, fare_class):\n    rule_text = fare_rules.get(fare_class)\n    flight_status = live_flights.get(flight_no)\n    draft = run_language_model(query, rule_text, flight_status)\n    return verify_reply(draft)\n",
-            "tests": [
-              {
-                "name": "Verifies free rebooking when Flight 6E-204 is delayed 95 min with Flex rule",
-                "assertionCode": "rules = {'flex': 'Delays >= 60 min qualify for free rebooking.'}\nflights = {'6E-204': {'flight_no': '6E-204', 'delay_minutes': 95}}\nres = answer_flight_question('Can I rebook 6E-204 free?', rules, flights, '6E-204', 'flex')\nassert res['status'] == 'verified' and 'free rebooking eligible' in res['reply'], f'Got {res}'\nassert '95 min' in res['reply'], f'Missing live delay: {res}'"
-              },
-              {
-                "name": "Applies standard fee when delay is only 15 min",
-                "assertionCode": "rules = {'flex': 'Delays >= 60 min qualify for free rebooking.'}\nflights = {'6E-204': {'flight_no': '6E-204', 'delay_minutes': 15}}\nres = answer_flight_question('Can I rebook 6E-204 free?', rules, flights, '6E-204', 'flex')\nassert res['status'] == 'verified' and 'standard change fee' in res['reply'], f'Got {res}'"
-              },
-              {
-                "name": "Blocks safely without KeyError when live flight is absent",
-                "assertionCode": "rules = {'flex': 'Delays >= 60 min qualify for free rebooking.'}\nres = answer_flight_question('Check 6E-999', rules, {}, '6E-999', 'flex')\nassert res['status'] == 'blocked', f'Expected blocked, got {res}'"
-              },
-              {
-                "name": "Blocks generic guess safely when fare rule is absent",
-                "assertionCode": "flights = {'6E-204': {'flight_no': '6E-204', 'delay_minutes': 95}}\nres = answer_flight_question('Check 6E-204', {}, flights, '6E-204', 'flex')\nassert res['status'] == 'blocked', f'Expected blocked, got {res}'"
-              }
-            ],
-            "constraints": [
-              "Use fare_rules.get(fare_class) and live_flights.get(flight_no) so missing keys return None cleanly",
-              "Do not modify run_language_model or verify_reply"
-            ],
-            "idiomChecks": ["fare_rules.get(", "live_flights.get("]
-          }
-        },
-        {
           "kind": "transfer_check",
           "id": "transfer-l1-math-teammate",
-          "prompt": "A teammate says: \"We don't need to pass our internal product manual into the model—it can solve university-level math, so it's clearly smart enough to answer customer questions accurately on its own.\" In 1–2 plain sentences, explain why strong reasoning ability still doesn't stop a model from inventing wrong facts about your product.",
+          "prompt": "A teammate says: \"It solves university-level math, so it will answer questions about our private product docs accurately on its own.\" Explain in 1–2 plain sentences why strong reasoning does not stop confident fiction.",
           "requiredInvariants": [
-            "a language model predicts plausible continuations from frozen training weights rather than knowing private documents",
-            "without placing the real product manual into the prompt it will confidently generate plausible fiction"
+            "a language model predicts plausible continuations from frozen weights rather than knowing private documents",
+            "without placing real product docs in the prompt it will generate confident fiction"
           ]
         },
         {
           "kind": "prose",
           "id": "p-l1-bridge-tokens",
-          "text": "Notice we kept saying the model predicts the next **piece** of text—not the next **word**, and not the next **letter**. That one hidden detail is why a model that writes working compilers still routinely miscounts the letter `'r'` in `'strawberry'`, and why two messages of the same length can cost 3× different amounts to run. That is what we uncover next in **Tokens**."
+          "text": "Notice we kept saying the model predicts the next **piece** of text—not the next word, and not the next letter. That single detail explains why a model that writes compilers still miscounts the letter `'r'` in `'strawberry'`—which we explore next in **Tokens**."
         }
       ]
     },
     {
       "id": "l2-tokens-and-subwords",
-      "title": "Tokens and Subwords: How Text Becomes Numbers",
+      "title": "Tokens",
       "coreConceptId": "subword-tokenization-budget",
       "estimatedMinutes": 9,
       "blocks": [
         {
           "kind": "prose",
           "id": "p-l2-two-anomalies",
-          "text": "Inside Layer 3 sits a neural network—a large grid of arithmetic operations that accepts only integers and floating-point numbers, never raw text. Something at the front door must translate your prompt into numbers before a single calculation can run.\n\nTwo everyday observations reveal how that translator behaves. First, a model capable of diagnosing a concurrency bug in server code asserts in fluent prose that the English word `'strawberry'` contains two `'r'` letters instead of three. Second, an engineering team submits a sample 1,000-word pretty-printed **JSON** (a structured key-value text format) audit log to a model **API** (application programming interface—the network service your code calls) and receives a bill for 2,740 input units, roughly 2.7× the word count. Predict what representation produces both outcomes."
+          "text": "In the last lesson, we noticed a quiet clue: a language model predicts the next **piece** of text—not the next word, and not the next letter. Because neural networks only multiply and add numbers, a front-door translator must convert raw text into integers before any computation runs.\n\nTwo everyday puzzles reveal how that translator behaves. First, a model capable of debugging server code routinely insists that `'strawberry'` contains two `'r'` letters instead of three. Second, a 1,000-word pretty-printed **JSON** (JavaScript Object Notation) audit log arrives on an **API** (application programming interface) bill as 2,740 input units—nearly 2.7× the word count. Predict what representation produces both outcomes."
         },
         {
           "kind": "prediction_checkpoint",
           "id": "pred-l2-tokenizer",
-          "prompt": "Both observations—miscounting letters inside 'strawberry' and billing 2,740 input units for a 1,000-word JSON log—point to how text is segmented into integers. Which input scheme explains both?",
+          "prompt": "Both puzzles—miscounting letters inside 'strawberry' and billing 2,740 input units for a 1,000-word JSON log—point to how text is split into integers. Which input scheme explains both?",
           "options": [
             {
               "id": "opt-chars",
@@ -410,7 +373,7 @@
               "id": "opt-subwords",
               "label": "Variable-length piece IDs: common letter sequences map to single integers, while uncommon strings and symbols split into multiple integers.",
               "isCorrect": true,
-              "diagnosticFeedback": "Correct. Frequent letter groups fuse into single integer IDs—hiding internal letters inside chunks like 'berry'—while braces, quotes, colons, and rare keys split into extra units."
+              "diagnosticFeedback": "Frequent letter groups fuse into single integer IDs—hiding internal letters inside chunks like 'berry'—while braces, quotes, colons, and rare keys split into extra units."
             },
             {
               "id": "opt-words",
@@ -424,7 +387,7 @@
         {
           "kind": "prose",
           "id": "p-l2-barcode-tradeoff",
-          "text": "Those chunks are **subword tokens**, and the fixed table mapping each chunk to an integer ID is the model's **vocabulary**. Think of a token ID like a supermarket barcode. In OpenAI's `cl100k_base` vocabulary (newer tokenizers like `o200k_base` split differently), `'strawberry'` enters as `['str', 'aw', 'berry']` → `[#496, #675, #15717]`. The network reads barcode `#15717`, not the letters printed on the carton.\n\nTo connect meaning across a sentence, the model compares tokens against one another in pairs, so `N` tokens require `N × N` comparisons—making character sequences painfully long. Whole words shorten sequences yet demand a huge vocabulary that breaks on typos or new names with `[UNK]` (an unknown-token placeholder). Compare all three strategies on the same refund sentence below."
+          "text": "Those pieces are **subword tokens**, and the table mapping each piece to an integer ID is the model's **vocabulary**. Think of a token ID like a supermarket barcode. In OpenAI's `cl100k_base` vocabulary, `'strawberry'` enters as `['str', 'aw', 'berry']` → `[#496, #675, #15717]`. The network receives barcode `#15717`, never the individual letters printed inside `'berry'`.\n\nWhy not tokenize single characters or whole words instead? Single-byte sequences stretch prompts into huge `N × N` pairwise grids that explode compute. Whole-word vocabularies keep sequences short yet choke on typos, prices, and unseen identifiers with `[UNK]` (unknown-token errors). Compare all three strategies on the same sentence below."
         },
         {
           "kind": "visual_scene",
@@ -432,7 +395,7 @@
           "scene": {
             "id": "scene-encoding-tradeoff",
             "archetype": "parameter_curve",
-            "title": "Three Encoding Strategies Compared: Characters, Whole Words, and Subwords",
+            "title": "Characters vs. Whole Words vs. Subwords",
             "activeNodeCount": 3,
             "spatialLabelsEmbedded": true,
             "config": {
@@ -443,7 +406,7 @@
         {
           "kind": "prose",
           "id": "p-l2-bpe-mechanism",
-          "text": "Modern language models build their subword vocabulary automatically with **Byte Pair Encoding (BPE)**. Canonical byte-level BPE begins with the 256 raw **UTF-8** (the standard byte encoding for text across every script) single bytes (`0–255`), guaranteeing any symbol can be encoded with zero `[UNK]` failures; special control tokens are appended at the end of the vocabulary (`#50256`, `#100257`, and similar high IDs).\n\nBPE scans its training text, counts adjacent pairs, and fuses the most frequent pair into a new entry starting at ID `#256`. On `'lowest'`, two sequential merges shrink six tokens to four: `['l','o','w','e','s','t'] → ['lo','w','e','s','t'] → ['low','e','s','t']`. Step through four live merges below, test English, JSON, and Hindi, and toggle Model Vision to view opaque barcode IDs."
+          "text": "Modern language models build subword vocabularies automatically using **Byte-Pair Encoding (BPE)**. Byte-level BPE starts from the 256 raw **UTF-8** (Unicode Transformation Format, 8-bit) single bytes (`0–255`), so any symbol encodes with zero `[UNK]` failures. BPE scans training text, counts adjacent pairs, and fuses the most frequent pair starting at ID `#256`: `'lowest'` merges `['l','o','w','e','s','t'] → ['lo','w','e','s','t'] → ['low','e','s','t']`.\n\nBecause English-heavy training text learns fewer merges for JSON syntax or non-English scripts—such as Devanagari, Arabic, and emojis—those inputs split into 2–3× more tokens. Finally, **special chat control tokens** (such as `<|im_start|>` and `<|im_end|>`) sit at high IDs to separate system, user, and assistant turns."
         },
         {
           "kind": "visual_scene",
@@ -451,7 +414,7 @@
           "scene": {
             "id": "scene-bpe-tokenizer",
             "archetype": "parameter_curve",
-            "title": "Byte Pair Encoding Step-by-Step Merge Builder and Token Cost Inspector",
+            "title": "Watch Byte-Pair Encoding Build Subwords",
             "activeNodeCount": 6,
             "spatialLabelsEmbedded": true,
             "config": {
@@ -462,11 +425,11 @@
         {
           "kind": "depth_explanation",
           "id": "depth-l2-tokenization",
-          "heading": "Subword Mechanics, Production Cost Discipline, and Sequence-Length Scaling",
+          "heading": "Byte-Level BPE, Multilingual Cost Inflation, and Chat Control Tokens",
           "layers": {
-            "foundational": "Before a neural network processes any prompt, a tokenizer splits text into subword tokens and replaces each piece with an integer ID from a fixed vocabulary. Canonical byte-level BPE starts from the 256 raw UTF-8 single bytes (`0–255`), assigns learned merges starting at ID `#256`, and places special control tokens at the end of the vocabulary so unseen words never collapse into `[UNK]`. Because each subword arrives as one opaque barcode integer, letters inside fused chunks stay hidden from direct counting. During one merge step, BPE scans left to right and replaces every non-overlapping match of a target pair `(left, right)` with `left + right`.",
-            "applied": "Four engineering habits prevent tokenization surprises in production. Token budgets rely on the model's real tokenizer (such as `tiktoken`) rather than whitespace word counts, because a sample pretty-printed JSON payload typically runs 2.5× to 3× higher than its word count. Leading spaces also shift IDs, since `' refund'` and `'refund'` map to distinct vocabulary entries. Concise JSON keys limit punctuation inflation, while exact character counting and multi-digit math belong in deterministic Layer 4 tools. In Python, a single BPE merge pass unpacks `left, right = pair` and advances a left-to-right cursor into a fresh output list: matching an adjacent pair writes `left + right` and skips both consumed items, while non-matches copy the current token and advance by one.",
-            "systems": "Tokenization sets the byte-per-token compression ratio across languages, code, and structured data. Before BPE merges run, modern tokenizers apply regex pre-tokenization—splitting text on whitespace, contractions, and punctuation boundaries so merges never fuse across arbitrary word edges. Reading a prompt of `N` tokens requires pairwise interactions across the sequence during initial prompt processing (prefill), growing super-linearly with `N`, while per-token key-value state in GPU memory grows linearly with `N`. A 2.5×–3× expansion on verbose JSON or non-Latin text therefore multiplies wait time, GPU memory, and API billing together. Because English-dominant training text merges fewer multi-byte sequences in Hindi, Arabic, or Japanese, non-Latin scripts frequently fall back to raw UTF-8 byte tokens."
+            "foundational": "Before any math runs inside a model, a tokenizer splits text into subword pieces and swaps each piece for an integer ID. Byte-level BPE begins with the 256 raw UTF-8 single bytes (`0–255`), adds learned merges starting at ID `#256`, and reserves high IDs for special control tokens like `<|im_start|>`. Because fused pieces arrive as single integers, letters inside `'berry'` stay hidden from direct inspection. One merge pass replaces every non-overlapping match of `(left, right)` with `left + right`.",
+            "applied": "Four habits prevent token surprises in production. Always budget with the model's real tokenizer rather than `text.split()`, because pretty-printed JSON and nested syntax expand to 2.5–3× word count. Leading spaces alter IDs too (`' day'` vs. `'day'`). Non-English scripts and emojis consume more tokens per sentence, while exact letter counting belongs in deterministic Python tools outside the model. In code, `apply_bpe_merge(tokens, pair)` unpacks `left, right = pair` and advances a left-to-right cursor into a new list.",
+            "systems": "Sennrich et al. (ACL 2016) introduced BPE subwords for open-vocabulary translation; Andrej Karpathy (*minbpe*, 2025) and Stanford CS336 (Spring 2026) detail regex pre-tokenization—preventing merges across punctuation or whitespace boundaries—paired with byte-level BPE. Hugging Face chat templates serialize structured turns using special control tokens (`<|im_start|>role`, `<|im_end|>`) encoded as atomic single IDs rather than plain text. Higher byte-per-token compression reduces sequence length `N`, directly cutting prompt prefill compute and GPU memory."
           },
           "citations": [
             {
@@ -478,15 +441,21 @@
             {
               "sourceId": "karpathy-minbpe-2025",
               "sourceType": "youtube",
-              "locator": "Andrej Karpathy, minbpe & Deep Dive into LLMs (2025), Tokenization",
+              "locator": "Andrej Karpathy, minbpe & Deep Dive into LLMs (Feb 2025), Tokenization",
               "quote": "Byte-level BPE begins with the 256 UTF-8 bytes, applies regex pre-tokenization, and assigns learned merges starting at ID 256 with special tokens appended at the end."
+            },
+            {
+              "sourceId": "stanford-cs336-hf-2026",
+              "sourceType": "url",
+              "locator": "Stanford CS336 (Spring 2026), Lecture 1: Tokenization & Hugging Face Chat Templates",
+              "quote": "Special control tokens delimit system, user, and assistant message spans atomically inside the tokenizer vocabulary."
             }
           ]
         },
         {
           "kind": "prose",
           "id": "p-l2-lab-bridge",
-          "text": "Build the exact primitive operation inside Byte Pair Encoding. Given a list of current string tokens and a target adjacent pair `(left, right)`, `apply_bpe_merge(tokens, pair)` returns a fresh list produced by one left-to-right pass that merges every non-overlapping match without mutating the input.\n\nWatch the edge case on repeated symbols: merging `('a', 'a')` across `['a', 'a', 'a']` fuses the first two elements into `'aa'` and advances past both, leaving `['aa', 'a']` rather than reusing the middle `'a'`. Unpack `pair` so both tuples and lists work, then verify all four tests below."
+          "text": "Build the exact primitive step inside Byte-Pair Encoding. Given a list `tokens` and a target pair `(left, right)`, `apply_bpe_merge(tokens, pair)` returns a fresh list produced by one left-to-right pass merging every non-overlapping match without mutating `tokens`.\n\nWatch repeated symbols: merging `('a', 'a')` across `['a', 'a', 'a']` fuses the first two items into `'aa'` and skips past both, leaving `['aa', 'a']` instead of reusing the middle `'a'`. Unpack `pair` so tuples and lists both work."
         },
         {
           "kind": "lab_exercise",
@@ -527,56 +496,61 @@
         {
           "kind": "transfer_check",
           "id": "transfer-l2-tokens",
-          "prompt": "A global brokerage adds Japanese equity disclosures and nested XML trade confirmations to its assistant prompts. Total word counts barely change, yet monthly API token usage nearly triples. Explain in two sentences how BPE subword tokenization produces that jump.",
+          "prompt": "A global brokerage adds Japanese equity disclosures and nested XML (Extensible Markup Language) trade confirmations to its assistant prompts. Total word counts barely change, yet monthly API token usage nearly triples. Explain in two sentences how BPE subword tokenization produces that jump.",
           "requiredInvariants": [
             "models measure and bill subword tokens rather than whitespace-separated words",
             "dense XML tags/punctuation and less-frequent Japanese characters fragment into multiple subword or raw UTF-8 byte tokens"
           ]
+        },
+        {
+          "kind": "prose",
+          "id": "p-l2-bridge-probability",
+          "text": "Every piece of your prompt—and every chat control boundary—is now an integer token ID. On each pass, the model assigns a raw score to every token in its vocabulary, turns those scores into odds, and picks the next token—which we inspect next in **Probability & Temperature**."
         }
       ]
     },
     {
       "id": "l3-next-token-and-temperature",
-      "title": "Next-Token Prediction, Probabilities, and Temperature",
+      "title": "Probability & Temperature",
       "coreConceptId": "next-token-softmax-temperature",
-      "estimatedMinutes": 10,
+      "estimatedMinutes": 9,
       "blocks": [
         {
           "kind": "prose",
           "id": "p-l3-tension",
-          "text": "Return to the standalone help desk where Layer 2 has not been wired yet and the real 30-day handbook is absent from the prompt. Hoping to stop invented numbers without building document retrieval, an engineer turns the model's **temperature** setting all the way down to `0.0`.\n\nTen consecutive retries return word-for-word identical text, and every single run prints: \"Annual plans qualify for a 90-day refund.\" The wording stopped changing, yet the fabricated policy stayed intact. Before examining how tokens are selected, predict why setting `temperature = 0.0` failed to make the reply factual."
+          "text": "Every piece of your prompt is now an integer token ID. On each pass, the model assigns a raw score—a **logit**—to every token in its vocabulary (often 100,000+ entries) and selects one to append.\n\nSuppose an account assistant lacks your company's actual 30-day policy text in its prompt and keeps inventing a \"90-day\" allowance. Hoping to stop fabricated claims without fixing the missing document, an engineer dials **temperature** down to `0.0`. Ten consecutive retries print identical wording—yet every single run still asserts \"90-day.\" Before inspecting the math, predict why setting `temperature = 0.0` preserved the invented claim."
         },
         {
           "kind": "prediction_checkpoint",
           "id": "pred-l3-temperature",
-          "prompt": "Why does setting temperature to 0.0 still produce the invented '90-day refund' sentence when your company's real 30-day handbook is absent from the prompt?",
+          "prompt": "Why does setting temperature to 0.0 still produce an invented '90-day' claim when your company's real 30-day rule is absent from the prompt?",
           "options": [
             {
               "id": "opt-verifier",
               "label": "Temperature 0.0 enables a built-in fact checker, yet that checker stays dormant unless the user prompt explicitly requests citations.",
               "isCorrect": false,
               "misconceptionId": "mis-temperature-truth-knob",
-              "diagnosticFeedback": "Temperature has no connection to fact verification. It is strictly a numerical divisor applied to candidate token scores before picking the next token."
+              "diagnosticFeedback": "Temperature has no connection to fact verification. It is strictly a numerical divisor applied to raw logits before picking the next token."
             },
             {
               "id": "opt-greedy",
               "label": "Temperature 0.0 only picks the single top-scoring candidate token at each step, which stays ungrounded when source facts are absent.",
               "isCorrect": true,
-              "diagnosticFeedback": "Correct. At temperature 0.0, greedy decoding deterministically selects the single top-scoring continuation from training patterns—so missing context still yields a fluent, ungrounded guess."
+              "diagnosticFeedback": "At temperature 0.0, greedy decoding deterministically selects the highest-scoring continuation from training patterns—so missing context still yields a fluent, ungrounded guess."
             },
             {
               "id": "opt-raise-temp",
               "label": "Temperature 0.0 is too narrow to weigh uncertainty; raising temperature toward 1.0 encourages the model to hesitate and admit missing facts.",
               "isCorrect": false,
               "misconceptionId": "mis-higher-temp-caution",
-              "diagnosticFeedback": "Higher temperature flattens probability differences across candidate tokens, giving lower-ranked continuations more chance of selection rather than prompting factual refusal."
+              "diagnosticFeedback": "Higher temperature flattens probability differences across candidate tokens, giving lower-ranked continuations higher odds rather than prompting factual refusal."
             }
           ]
         },
         {
           "kind": "prose",
           "id": "p-l3-loop",
-          "text": "A language model never drafts a full paragraph privately and prints it afterward. It runs **next-token prediction** one step at a time. Given the prompt tokens, the network assigns an unbounded raw score—a **logit**—to every token in its vocabulary. The decoder scales each logit by `temperature`, applies **softmax** to obtain probabilities summing to `1.0`, samples one token, and appends it to the prompt. That loop repeats until the model emits a special end-of-turn stop token (`EOS`) or reaches the caller's `max_output_tokens` cap.\n\nRun two experiments below. First, toggle Policy Grounding to watch Layer 2 shift the highest raw logit from the token `90` to `30`. Second, drag `Temperature T` from `0.0` to `1.4` and observe the sampling ribbon and branching continuations."
+          "text": "A model picks one token per forward pass. First it computes a raw **logit** (`z`) for each vocabulary token. Next, **temperature `T`** scales those logits before **softmax** converts them into positive probabilities summing to `1.0`.\n\nLow `T` concentrates weight on the top logit (`T = 0` picks deterministically); high `T` flattens odds so runner-ups appear more often. APIs also apply **top-p (nucleus) sampling**, keeping only the smallest set of top tokens whose cumulative odds reach `p`. Generation stops when the model emits an **`EOS`** (end-of-sequence) token or hits `max_output_tokens`. Toggle Policy Context and sweep `Temperature T` below."
         },
         {
           "kind": "visual_scene",
@@ -584,7 +558,7 @@
           "scene": {
             "id": "scene-next-token-softmax",
             "archetype": "parameter_curve",
-            "title": "Next-Token Decoding: Raw Logits, Temperature Scaling, Softmax Ribbon, and Branching",
+            "title": "Logits, Softmax, and Temperature",
             "activeNodeCount": 5,
             "spatialLabelsEmbedded": true,
             "config": {
@@ -595,29 +569,29 @@
         {
           "kind": "prose",
           "id": "p-l3-worked-math",
-          "text": "Trace three candidate logits—`[4.0, 2.0, 1.0]`—by hand. First subtract the largest raw logit `m = 4.0`, giving `[0.0, -2.0, -3.0]`, then divide by `temperature`. At `T = 1.0`, applying `exp(x)` (`e ≈ 2.718` raised to `x`, `math.exp(x)` in Python) turns scores strictly positive and amplifies gaps into `[1.000, 0.135, 0.050]`, totaling `1.185`. Dividing by `1.185` yields `[0.844, 0.114, 0.042]`, summing to `1.0`. At `T = 0.5`, the shifted gaps double to `[0.0, -4.0, -6.0]`, lifting the leader from `84.4%` to `98.0%`. Subtracting `max(logits)` before dividing cancels identically in every ratio while keeping the top exponent at `0.0`—preventing floating-point overflow even at tiny `T`, where dividing first produces `inf - inf = NaN`."
+          "text": "Trace three logits—`[4.0, 2.0, 1.0]`—by hand. Subtract `m = 4.0` first (`[0.0, -2.0, -3.0]`), divide by `T`, then apply `exp(x)` (`math.exp(x)`). At `T = 1.0`, `exp` yields `[1.000, 0.135, 0.050]` (sum `1.185`), normalizing to `[0.844, 0.114, 0.042]`. At `T = 0.5`, shifted gaps double to `[0.0, -4.0, -6.0]`, lifting the leader from `84.4%` to `98.0%`. Subtracting `max(logits)` before dividing prevents `inf - inf = NaN` overflow even at tiny `T`.\n\nIn 2026 **Train-to-Test Scaling** (Sebastian Raschka, June 2026), teams also harness nonzero sampling intentionally: drawing `k` diverse paths and keeping those passing checks (**self-consistency / `pass@k`**) lets smaller models match larger ones."
         },
         {
           "kind": "depth_explanation",
           "id": "depth-l3-decoding",
-          "heading": "Logits, Temperature Scaling, and Numerical Stability in Decoding",
+          "heading": "Softmax Numerical Stability, Nucleus Sampling, and Train-to-Test Scaling",
           "layers": {
-            "foundational": "At every generation step, the model assigns a raw score (logit) to each vocabulary entry and uses softmax to turn scores into positive probabilities summing to `1.0`. Temperature rescales gaps before `exp(x)`: low values concentrate weight on the leader, while high values flatten the spread. Generation stops when the model emits an `EOS` stop token or hits `max_output_tokens`. Context and temperature serve separate roles across domains: a clinical dosing lookup pairs grounded formulary text with `T = 0.0` for repeatability, whereas drafting creative marketing headlines pairs the brief with `T = 0.7` for varied phrasing.",
-            "applied": "Low temperatures (`0.0–0.2`) suit repeatable tasks such as clinical dosing extraction, classification, and code repair, while moderate values (`0.6–0.9`) suit creative marketing copy where varied phrasing helps. A production `softmax_probs(logits, temperature)` function enforces three clean invariants. Empty `logits` returns `[]` immediately. Any `temperature <= 0` takes a greedy branch before division—preventing `ZeroDivisionError`—and places `1.0` on the first winning index (`logits.index(max(logits))`) so ties still sum strictly to `1.0`. For positive `temperature`, subtracting `m = max(logits)` before dividing computes `(x - m) / temperature`, keeping the largest exponent at `0.0` and avoiding overflow or `inf - inf = NaN` at tiny temperatures.",
-            "systems": "Formally, `p_i = exp((z_i - m) / T) / sum_j exp((z_j - m) / T)` with `m = max(z)`. In IEEE-754 float64 arithmetic, dividing before subtracting fails on extreme inputs: at `T = 1e-308`, `1000.0 / T` overflows to `+inf`, turning `x / T - max(z / T)` into `inf - inf = NaN`. Shifting raw logits first evaluates `(1000.0 - 1000.0) / 1e-308 = 0.0` and `(999.0 - 1000.0) / 1e-308 = -1e+308` (`math.exp(-1e+308) == 0.0`), returning `[1.0, 0.0]` cleanly. Production servers also layer `top-p` (nucleus) and `top-k` tail caps before sampling, terminating on `EOS` or `max_output_tokens`."
+            "foundational": "At each step, the model assigns a raw score (logit) to every vocabulary token and applies softmax to turn scores into positive odds summing to `1.0`. Temperature rescales gaps before exponentiation: low values sharpen onto the top pick, while higher values flatten spread. Generation stops on an `EOS` stop token or `max_output_tokens`. Neither setting verifies truth—attaching real source context in the prompt shifts raw logits onto the facts.",
+            "applied": "Use `T = 0.0–0.2` for repeatable classification, extraction, and code repair, or `T = 0.6–0.8` paired with `top-p` (such as `0.9`) when generating diverse candidates for `pass@k` checks. In Python `softmax_probs(logits, temperature)`, return `[]` for empty input, branch on `temperature <= 0` before division (placing `1.0` at the first maximum index on ties), and subtract `max(logits)` before dividing by `temperature`.",
+            "systems": "Chip Huyen (*AI Engineering*, 2025, Ch. 2) defines temperature-scaled softmax as `p_i = exp((z_i - m) / T) / sum_j exp((z_j - m) / T)` with `m = max(z)`, composed with `top-p` nucleus filtering and `EOS`/`max_output_tokens` halting. In float64, dividing first at `T = 1e-308` overflows `1000.0 / T` into `inf - inf = NaN`, whereas shifting first evaluates cleanly to `[1.0, 0.0]`. Sebastian Raschka (*Train-to-Test Scaling*, June 2026) shows pairing heavily trained smaller models with `pass@k` test-time sampling redefines compute-optimal inference."
           },
           "citations": [
             {
               "sourceId": "huyen-ai-engineering-2025",
               "sourceType": "topic",
               "locator": "Chip Huyen, AI Engineering (O'Reilly, 2025), Ch. 2: Sampling & Temperature",
-              "quote": "Temperature rescales raw logits before softmax to control output diversity, while stop tokens and maximum output limits terminate autoregressive generation."
+              "quote": "Temperature rescales raw logits before softmax to control output diversity, while nucleus filtering, stop tokens, and maximum output limits govern decoding."
             },
             {
-              "sourceId": "karpathy-llm-deep-dive-2025",
-              "sourceType": "youtube",
-              "locator": "Andrej Karpathy, Deep Dive into LLMs (2025), Autoregressive Sampling",
-              "quote": "Each next token is sampled from the vocabulary probability distribution, appended to the prompt, and fed back into the next forward pass until an end-of-sequence token appears."
+              "sourceId": "raschka-train-to-test-2026",
+              "sourceType": "url",
+              "locator": "Sebastian Raschka, LLM Research Papers 2026: Train-to-Test Scaling (June 2026)",
+              "quote": "Combining pre-training scaling with pass@k self-consistency test-time sampling can make smaller, more heavily trained models compute-optimal."
             }
           ]
         },
@@ -668,160 +642,31 @@
           "requiredInvariants": [
             "temperature scales candidate logits before softmax to narrow or widen sampling variation",
             "greedy decoding at temperature 0.0 still locks onto the highest-scoring ungrounded guess when source facts are absent",
-            "Layer 2 context documents must supply the verified Austin tax-exemption schedule to shift raw logits"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "l4-how-models-learn",
-      "title": "How Language Models Learn: Pre-Training, Supervised Fine-Tuning, and Reinforcement Learning",
-      "coreConceptId": "training-stages-and-chat-roles",
-      "estimatedMinutes": 9,
-      "blocks": [
-        {
-          "kind": "prose",
-          "id": "p-l4-tension",
-          "text": "Download an open-weight model straight out of its first training run and send it a plain user question: \"How do I reset my password?\" Instead of printing reset instructions, the model continues the text like an unfinished web page: \"2. How do I delete my account? 3. Billing FAQ (Updated 2024).\"\n\nNothing crashed, and the grammar is fluent. Before inspecting how modern assistants are trained, predict why a newly pre-trained base model responds with more questions instead of an answer."
-        },
-        {
-          "kind": "prediction_checkpoint",
-          "id": "pred-l4-base-behavior",
-          "prompt": "Why does a newly pre-trained base model respond to 'How do I reset my password?' by printing additional numbered FAQ questions instead of answering the user?",
-          "options": [
-            {
-              "id": "opt-missing-corpus",
-              "label": "The training dataset excluded technical help articles, so the model never encountered password-reset instructions in its public training text.",
-              "isCorrect": false,
-              "misconceptionId": "mis-base-lacks-knowledge",
-              "diagnosticFeedback": "Public training text contains thousands of password-reset guides. The behavior comes from the training objective itself, not from an absence of support articles."
-            },
-            {
-              "id": "opt-next-token-objective",
-              "label": "Pre-training optimizes pure next-token document continuation across web text, where numbered FAQ lines are often followed by further questions rather than replies.",
-              "isCorrect": true,
-              "diagnosticFeedback": "Correct. A base model predicts plausible document continuations. Direct question answering requires post-training built around structured dialogue roles."
-            },
-            {
-              "id": "opt-temp-drift",
-              "label": "Its default sampling temperature was configured too high, allowing low-probability tokens to steer a helpful answer into unrelated web headings.",
-              "isCorrect": false,
-              "misconceptionId": "mis-base-temp-confusion",
-              "diagnosticFeedback": "Even at temperature 0.0, a raw base model continues FAQ lists because predicting the next likely document line is what its first training stage optimized."
-            }
+            "attaching the verified Austin tax-exemption schedule in the prompt shifts raw logits onto real facts"
           ]
         },
         {
           "kind": "prose",
-          "id": "p-l4-three-objectives",
-          "text": "Every language model stores billions of numerical **weights** (**parameters**) shaped through three training stages. First, **Pre-Training** runs next-token prediction over trillions of public tokens, freezing broad language patterns at a knowledge cutoff inside a **Base Model** with no convention for answering a request or ending a turn. Second, **Supervised Fine-Tuning (SFT)** plus **Preference Alignment (RLHF / DPO)** tunes those weights on curated `system`, `user`, and `assistant` dialogues—teaching turn boundaries, helpfulness, and safe refusals so a fast assistant answers \"How do I reset my password?\" in one pass.\n\nThird, **Verifiable-Reward Reinforcement Learning (RLVR)** grades solutions against exact tests, training reasoning models to emit **thinking tokens** that check multi-step edge cases—like counting days from Nov 28 to Dec 31—before replying. Compare accuracy and **latency** (response wait time) below."
-        },
-        {
-          "kind": "visual_scene",
-          "id": "vis-l4-stages",
-          "scene": {
-            "id": "scene-training-stages",
-            "archetype": "distributed_topology",
-            "title": "Three Training Objectives Compared: Base Completer, SFT Assistant, and RL Reasoner",
-            "activeNodeCount": 3,
-            "spatialLabelsEmbedded": true,
-            "config": {
-              "mode": "training_stages_comparator"
-            }
-          }
-        },
-        {
-          "kind": "depth_explanation",
-          "id": "depth-l4-stages-and-roles",
-          "heading": "Three Training Objectives, Structured Chat Messages, and Stage Routing Trade-Offs",
-          "layers": {
-            "foundational": "Each training stage reshapes the same underlying weights toward a sharper goal. Pre-Training compresses language structure, code patterns, and public facts up to a frozen knowledge cutoff into a Base Model that completes text. Supervised Fine-Tuning (SFT) plus Preference Alignment (RLHF / DPO) introduces explicit conversational roles—`system` (application rules), `user` (the request), and `assistant` (the reply)—while teaching helpfulness and safe refusals. Verifiable-Reward Reinforcement Learning (RLVR) rewards multi-step verification traces on checkable problems, trading extra thinking tokens and response wait time for higher accuracy on complex logic.",
-            "applied": "Standard OpenAI-compatible chat APIs expect a request dictionary containing a `model` name and a `messages` list of role dictionaries—`[{'role': 'system', 'content': system_rule}, {'role': 'user', 'content': user_msg}]`—while other providers expose top-level `system` or `developer` parameters enforcing the same rule boundary. Sending a flat concatenated string to a base model blurs role boundaries and invites document-completion drift. Production routers map explicit allow-lists rather than falling back silently: high-volume bounded tasks (`'extract'`, `'classify'`) route to `'sft-fast'`, multi-step verification tasks (`'verify_math'`, `'debug_code'`) route to `'rl-reasoner'`, and unrecognized task names raise `ValueError` immediately.",
-            "systems": "Pre-Training dominates upfront capital cost—running cross-entropy next-token loss over trillions of tokens across GPU clusters—leaving parametric knowledge frozen at a cutoff date. SFT updates those weights on curated dialogues wrapped in special role-delimiter tokens that mark turn boundaries inside the tokenizer, followed by RLHF or Direct Preference Optimization (DPO) to calibrate helpfulness and refusal boundaries. RLVR shifts compute from training into runtime (test-time compute): emitting 1,500 thinking tokens before a 40-token reply improves pass rates on code and math benchmarks while scaling output latency and token billing linearly."
-          },
-          "citations": [
-            {
-              "sourceId": "karpathy-llm-deep-dive-2025",
-              "sourceType": "youtube",
-              "locator": "Andrej Karpathy, Deep Dive into LLMs (2025), Pre-Training, SFT, RLHF & RLVR",
-              "quote": "Post-training transforms a pre-trained base completer into an assistant via SFT and preference tuning, and into a reasoning model via reinforcement learning on verifiable rewards."
-            },
-            {
-              "sourceId": "huyen-ai-engineering-2025",
-              "sourceType": "topic",
-              "locator": "Chip Huyen, AI Engineering (O'Reilly, 2025), Ch. 2",
-              "quote": "Pre-trained weights reflect a fixed knowledge cutoff, whereas post-training establishes conversational roles, refusal boundaries, and multi-step reasoning behavior."
-            }
-          ]
-        },
-        {
-          "kind": "prose",
-          "id": "p-l4-lab-bridge",
-          "text": "Repair a misconfigured chat client in Python. The starter `build_chat_request(task_type, system_rule, user_msg)` targets `'base-model'` with a legacy concatenated `'prompt'` string and ignores task routing completely.\n\nUpdate `build_chat_request` to validate `task_type` explicitly against `FAST_TASKS` (`'extract'`, `'classify'` → `'sft-fast'`) and `REASONING_TASKS` (`'verify_math'`, `'debug_code'` → `'rl-reasoner'`), raising `ValueError` for unknown tasks. Return a dictionary containing only `'model'` and `'messages'`, with whitespace-trimmed `system` and `user` role entries."
-        },
-        {
-          "kind": "lab_exercise",
-          "id": "lab-l4-router",
-          "lab": {
-            "id": "chat-request-router-py",
-            "scaffoldingRung": "debug_repair",
-            "runtime": "python",
-            "prompt": "Repair build_chat_request(task_type, system_rule, user_msg) to validate task_type against FAST_TASKS ('extract', 'classify' → 'sft-fast') and REASONING_TASKS ('verify_math', 'debug_code' → 'rl-reasoner'), raise ValueError for unknown task_type values, and return only {'model', 'messages'} with stripped system and user message content.",
-            "starterCode": "FAST_TASKS = {\"extract\", \"classify\"}\nREASONING_TASKS = {\"verify_math\", \"debug_code\"}\n\n\ndef build_chat_request(task_type, system_rule, user_msg):\n    \"\"\"Build a validated OpenAI-compatible chat request routed to 'sft-fast' or 'rl-reasoner'.\"\"\"\n    # Bugs: targets raw base-model, sends flat string prompt instead of role messages, ignores routing & validation\n    return {\n        \"model\": \"base-model\",\n        \"prompt\": system_rule + \"\\n\" + user_msg,\n    }\n",
-            "referenceCode": "FAST_TASKS = {\"extract\", \"classify\"}\nREASONING_TASKS = {\"verify_math\", \"debug_code\"}\n\n\ndef build_chat_request(task_type, system_rule, user_msg):\n    \"\"\"Build a validated OpenAI-compatible chat request routed to 'sft-fast' or 'rl-reasoner'.\"\"\"\n    if task_type in FAST_TASKS:\n        model = \"sft-fast\"\n    elif task_type in REASONING_TASKS:\n        model = \"rl-reasoner\"\n    else:\n        raise ValueError(f\"Unknown task_type: {task_type}\")\n    return {\n        \"model\": model,\n        \"messages\": [\n            {\"role\": \"system\", \"content\": system_rule.strip()},\n            {\"role\": \"user\", \"content\": user_msg.strip()},\n        ],\n    }\n",
-            "tests": [
-              {
-                "name": "Routes 'extract' and 'classify' to 'sft-fast' with trimmed system/user messages and exact keys",
-                "assertionCode": "req = build_chat_request('extract', '  Return JSON only.  ', ' Invoice #42 total $80 ')\nassert set(req.keys()) == {'model', 'messages'}, f'Expected exact keys model & messages, got {set(req.keys())}'\nassert req['model'] == 'sft-fast', f\"Expected 'sft-fast', got {req.get('model')}\"\nassert req['messages'] == [{'role': 'system', 'content': 'Return JSON only.'}, {'role': 'user', 'content': 'Invoice #42 total $80'}], f\"Unexpected messages: {req['messages']}\"\nreq_cls = build_chat_request('classify', 'Tag intent.', 'Cancel subscription')\nassert req_cls['model'] == 'sft-fast', f\"Expected 'sft-fast' for classify, got {req_cls.get('model')}\""
-              },
-              {
-                "name": "Routes 'verify_math' and 'debug_code' to 'rl-reasoner' with verified structured messages",
-                "assertionCode": "req_math = build_chat_request('verify_math', 'Verify calendar days.', 'Nov 28 to Dec 31')\nreq_code = build_chat_request('debug_code', 'Spot mutation bug.', 'for x in items: items.pop()')\nassert set(req_math.keys()) == {'model', 'messages'}, f'Expected exact keys on math request, got {set(req_math.keys())}'\nassert req_math['model'] == 'rl-reasoner' and req_code['model'] == 'rl-reasoner', f\"Expected 'rl-reasoner', got {req_math['model']}, {req_code['model']}\"\nassert req_math['messages'] == [{'role': 'system', 'content': 'Verify calendar days.'}, {'role': 'user', 'content': 'Nov 28 to Dec 31'}], f\"Unexpected math messages: {req_math['messages']}\""
-              },
-              {
-                "name": "Raises ValueError on unrecognized task_type instead of falling back silently",
-                "assertionCode": "raised = False\ntry:\n    build_chat_request('unknown', 'Rule.', 'Question?')\nexcept ValueError:\n    raised = True\nassert raised, \"Expected ValueError for unknown task_type 'unknown'\""
-              },
-              {
-                "name": "Drops legacy 'prompt' key and never targets 'base-model'",
-                "assertionCode": "req = build_chat_request('debug_code', 'Check edge cases.', 'Trace recursion')\nassert set(req.keys()) == {'model', 'messages'} and 'prompt' not in req, f'Legacy prompt key leaked: {req}'\nassert req['model'] != 'base-model' and len(req['messages']) == 2, f'Invalid request structure: {req}'"
-              }
-            ],
-            "constraints": [
-              "Validate task_type against FAST_TASKS and REASONING_TASKS, raising ValueError for unknown values",
-              "Return a dictionary containing only 'model' and 'messages' with trimmed message content",
-              "Preserve system role at index 0 and user role at index 1"
-            ],
-            "idiomChecks": []
-          }
-        },
-        {
-          "kind": "transfer_check",
-          "id": "transfer-l4-stages",
-          "prompt": "A fintech team operates two production jobs: (A) tagging 60,000 card receipts per hour into eight expense categories, and (B) auditing multi-file payment-contract diffs for subtle race conditions. Explain in two sentences which training stage (Base, SFT/aligned, or RLVR reasoning) fits each job and why routing both to a reasoning model wastes latency and budget.",
-          "requiredInvariants": [
-            "an SFT/aligned fast assistant handles high-volume receipt tagging with low latency and no thinking-token overhead",
-            "an RLVR reasoning model fits multi-step race-condition verification across code diffs",
-            "base models lack conversational role boundaries and reasoning thinking tokens add unnecessary latency and cost to simple tagging"
-          ]
+          "id": "p-l3-bridge-attention",
+          "text": "Earlier we noticed a striking shift: after *chef + soup*, `salt` scored 72%, while after *baker + frosting*, `vanilla` jumped to 48%. How did words ten tokens earlier steer the final logits—and why does accuracy degrade when you paste 120 pages in front of them? We inspect the context window next in **Attention & Context Windows**."
         }
       ]
     },
     {
       "id": "l5-context-window-and-attention",
-      "title": "Stateless Context Windows and Finite Self-Attention",
+      "title": "Attention & Context Windows",
       "coreConceptId": "stateless-context-and-attention",
       "estimatedMinutes": 9,
       "blocks": [
         {
           "kind": "prose",
           "id": "p-l5-stateless-window",
-          "text": "Every language model API call is **stateless**. Once the model finishes generating Turn 1, its servers retain zero memory of the exchange. To maintain a multi-turn conversation, your application must resend `system` instructions, retrieved evidence, and prior `user` and `assistant` turns inside one bounded token budget—the **context window**—shared by both your input prompt and the model's generated output (including thinking) tokens.\n\nWhen a provider expands that context window from 8,000 to 200,000 tokens, a tempting shortcut follows: stop searching your 120-page company handbook and paste the entire manual into every request. Every call returns `HTTP 200` (a normal success status code) with zero truncation errors—yet accuracy falls on policy clauses buried on page 64. Predict why full-handbook pasting hurts recall even when everything fits."
+          "text": "When the model scored `salt` at 72% for *chef + soup* and `vanilla` at 48% for *baker + frosting*, how did words ten tokens earlier steer the prediction at the end?\n\nFirst, every language model API call is **stateless**. Once Turn 1 finishes, the server keeps zero memory. Your software must resend system rules, retrieved evidence, and chat history inside one bounded **context window** shared by input, thinking, and output tokens. Yet when teams paste a whole 120-page manual into a 200,000-token window, every call returns `HTTP 200` with zero truncation errors—while accuracy on page 64 drops sharply. Predict why."
         },
         {
           "kind": "prediction_checkpoint",
           "id": "pred-l5-context-dilution",
-          "prompt": "Why does pasting a full 120-page handbook into a 200,000-token context window degrade accuracy on mid-document rules even when every page fits well below the limit?",
+          "prompt": "Why does pasting a full 120-page manual into a 200,000-token context window degrade accuracy on mid-document rules even when every page fits well below the limit?",
           "options": [
             {
               "id": "opt-silent-drop",
@@ -834,7 +679,7 @@
               "id": "opt-attention-dilution",
               "label": "The model spreads a finite focus budget across all tokens in the prompt, so tens of thousands of unrelated tokens dilute buried middle passages.",
               "isCorrect": true,
-              "diagnosticFeedback": "Correct. Inside the model, self-attention distributes finite weight across the entire input sequence. Unrelated pages pull focus away from the single clause that matters while multiplying compute and cost."
+              "diagnosticFeedback": "Inside the model, self-attention distributes finite weight across the entire input sequence. Unrelated pages pull focus away from the clause that matters while multiplying compute and cost."
             },
             {
               "id": "opt-stateless-midcall",
@@ -848,7 +693,7 @@
         {
           "kind": "prose",
           "id": "p-l5-attention-spotlight",
-          "text": "To understand why 120 pages blur focus, inspect **self-attention** on a single thirteen-word sentence first. In a causal decoder, each token resolves context by looking strictly backwards—distributing a fixed `100%` budget of **attention weights** across itself and earlier tokens, never peering ahead into future tokens.\n\nCompare two sentences differing only at the final word: \"The trophy did not fit in the suitcase because it was too big.\" versus \"...because it was too small.\" Flip between `big.` and `small.` below and watch the backward attention beams from that final clue token swing between `trophy` and `suitcase` while the weights always sum to `100%`."
+          "text": "To see why 120 pages blur focus, inspect **causal self-attention** on one thirteen-word sentence. In a causal decoder, each token resolves meaning by looking strictly backwards—distributing a fixed `100%` **attention weight** budget across itself and earlier tokens, never peering ahead into future tokens.\n\nCompare two sentences differing only at the final word: \"The trophy did not fit in the suitcase because it was too big.\" versus \"...because it was too small.\" Flip between `big.` and `small.` below and watch the backward attention beams swing between `trophy` and `suitcase` while the weights always sum to `100%`."
         },
         {
           "kind": "visual_scene",
@@ -856,7 +701,7 @@
           "scene": {
             "id": "scene-attention-spotlight",
             "archetype": "attention_matrix",
-            "title": "Self-Attention Spotlight: Causal Backward Weights Summing to 100%",
+            "title": "Causal Self-Attention",
             "activeNodeCount": 5,
             "spatialLabelsEmbedded": true,
             "config": {
@@ -867,7 +712,7 @@
         {
           "kind": "prose",
           "id": "p-l5-context-tray",
-          "text": "Now stretch that fixed `100%` attention budget from one short sentence to `128,000` tokens. As unrelated pages crowd the context window, attention weight spreads thin across distractors, conflicting clauses, and multi-hop links—a degradation called **context rot**, sharpest for facts buried mid-prompt (**lost in the middle**). Meanwhile, processing longer inputs drives **Time to First Token (TTFT)**—the wait while the model reads your prompt before printing its first word—sharply upward and multiplies per-request input charges.\n\nIn the simulator below, sweep context load from `2k` to `128k` tokens and shift the 30-day clause across Start, Middle, and End. Focused selection beats bulk pasting, which is why production systems rely on **Retrieval-Augmented Generation (RAG)**—searching a document store first to attach only relevant passages."
+          "text": "Stretch that `100%` budget across hundreds of thousands of tokens and **context rot** sets in. Chroma Research (July 2025 – May 2026, arXiv `2605.12366`) proved model reliability degrades long before windows fill as distractors and conflicting clauses dilute attention—often sharpest mid-prompt (**lost in the middle**)—while raising **Time to First Token (TTFT)** and spend.\n\nIn 2026, **Sparse and Hybrid Attention** (Raschka 2026) scales models past 1M tokens, while Google DeepMind's **TurboQuant** (ICLR 2026) compresses **KV-cache** (stored key–value token states) 5–6× with near-zero loss. Even so, Chroma's *Context-1* (March 2026) confirms bounded, self-edited retrieval outperforms bulk document pasting."
         },
         {
           "kind": "visual_scene",
@@ -875,7 +720,7 @@
           "scene": {
             "id": "scene-context-window-lab",
             "archetype": "attention_matrix",
-            "title": "Inside the Context Window: Attention Dilution, U-Shaped Recall, TTFT, and Cost",
+            "title": "Context Window Budget & Context Rot",
             "activeNodeCount": 5,
             "spatialLabelsEmbedded": true,
             "config": {
@@ -886,11 +731,11 @@
         {
           "kind": "depth_explanation",
           "id": "depth-l5-context-packing",
-          "heading": "Stateless History, Contiguous Context Packing, and Attention Scaling Limits",
+          "heading": "Causal Self-Attention, KV-Cache Compression, and Context Rot",
           "layers": {
-            "foundational": "Because every API call is stateless, your application manages conversation memory itself. On each turn, it assembles a bounded prompt containing the `system` message, focused evidence fetched by Layer 2, and recent dialogue turns—reserving room inside the shared context window for generated output and thinking tokens. Inside that window, causal self-attention allocates a fixed `100%` weight budget across earlier tokens. Crowding the window with stale turns or entire manuals induces context rot, weakens recall on buried middle clauses, and raises both Time to First Token (TTFT) and dollar cost.",
-            "applied": "In production, `pack_context(system_msg, turns, max_tokens)` allocates the input share of the context window after reserving output headroom. Three invariants keep packed payloads valid. First, if `system_msg['tokens'] > max_tokens`, the packer raises `ValueError` rather than dropping system rules. Second, iterating backwards from the newest turn stops immediately on the first turn exceeding remaining budget, preventing a silent gap that breaks pronouns and follow-up references, then reverses the kept suffix into chronological order. Third, any leading non-`'user'` turns are stripped after reversing so packed history never begins with an orphaned `'assistant'` message—which triggers `HTTP 400` rejections on strict chat APIs including Claude, Bedrock, Gemini, and vLLM/Llama-3.",
-            "systems": "Inside each causal Transformer layer, self-attention computes `softmax((QK^T + M) / sqrt(d_k))V`, where the causal mask `M` sets future positions to `-inf` so every token attends strictly to itself and earlier tokens. Because prefill compares tokens across the prompt, compute grows super-linearly with input length `N` (driving TTFT), while cached key-value states occupy GPU memory linearly in `N`. Softmax normalization over tens of thousands of distractor or conflicting keys causes context rot and mid-prompt recall decay. Pinning an immutable `system_msg` at index 0 preserves prefix-cache hits for the static system prefix, whereas evicting early turns invalidates cached KV states for later turns."
+            "foundational": "Because every API call is stateless, your application manages memory itself. On each turn, it packs system instructions, focused evidence retrieved into the prompt, and recent dialogue turns inside the shared context window—leaving headroom for output and thinking tokens. Inside that window, causal self-attention splits a fixed `100%` weight budget across earlier tokens, so crowding prompts with whole manuals causes context rot and drives up latency and spend.",
+            "applied": "In Python, `pack_context(system_msg, turns, max_tokens)` allocates the input share of the context window. Three invariants keep packed history valid: raise `ValueError` if `system_msg['tokens'] > max_tokens`; walk backwards from the newest turn and `break` immediately on the first turn exceeding remaining budget so history stays strictly contiguous; and strip leading non-`'user'` turns after reversing so payloads never start with an orphaned `'assistant'` reply (preventing `HTTP 400` rejections on strict chat APIs).",
+            "systems": "Vaswani et al. (2017) define causal self-attention as `softmax((QK^T + M) / sqrt(d_k))V`, where mask `M` blocks future positions. Prefill compute scales super-linearly with input tokens `N`, while KV-cache memory grows linearly in `N`—mitigated in 2026 by Sparse/Hybrid Attention (Raschka 2026) and DeepMind's *TurboQuant* (ICLR 2026) online KV quantization. Yet Chroma (*Context Rot*, 2025; arXiv `2605.12366`, May 2026; *Context-1*, Mar 2026) shows softmax dilution persists at long `N`, making focused curation essential."
           },
           "citations": [
             {
@@ -900,23 +745,23 @@
               "quote": "Scaled dot-product self-attention computes softmax((QK^T + M) / sqrt(d_k))V, with causal masking preventing each position from attending to future tokens."
             },
             {
-              "sourceId": "liu-lost-in-the-middle-2024",
+              "sourceId": "chroma-context-rot-2026",
               "sourceType": "pdf",
-              "locator": "Liu et al., Lost in the Middle: How Language Models Use Long Contexts (TACL 2024)",
-              "quote": "Performance is highest when relevant information sits at the start or end of the context and degrades significantly when models must access evidence in the middle."
+              "locator": "Chroma Research, Context Rot (July 2025), Context-1 (Mar 2026) & arXiv:2605.12366 (May 2026)",
+              "quote": "Model performance degrades steadily as input token length and distractor count grow, long before hitting maximum context capacity."
             },
             {
-              "sourceId": "anthropic-context-engineering-2025",
+              "sourceId": "deepmind-turboquant-raschka-2026",
               "sourceType": "url",
-              "locator": "Anthropic, Effective Context Engineering for AI Agents (2025)",
-              "quote": "As token counts grow, distractor context induces context rot, making compact, high-signal context curation essential even inside large context windows."
+              "locator": "Google DeepMind, TurboQuant (ICLR 2026) & Sebastian Raschka, Sparse Attention (2026)",
+              "quote": "KV-cache quantization and sparse/hybrid attention reduce memory and prefill cost across million-token contexts without fixing distractor interference alone."
             }
           ]
         },
         {
           "kind": "prose",
           "id": "p-l5-lab-bridge",
-          "text": "Put stateless memory management into practice by building a production context-window packer in Python. Every message dictionary has the shape `{'role': str, 'text': str, 'tokens': int}`, and `max_tokens` represents the input budget remaining after reserving headroom for output tokens.\n\nRight now `pack_context(system_msg, turns, max_tokens)` appends every turn oldest-first and ignores `max_tokens`. Update it so an oversized `system_msg` raises `ValueError`, `system_msg` stays pinned at index 0, only the newest strictly contiguous chronological suffix of `turns` fits within budget, and any leading non-`'user'` turn is removed so packed history never opens with an orphaned `'assistant'` reply."
+          "text": "Put stateless memory management into practice with a context-window packer in Python. Every message dict has `{'role': str, 'text': str, 'tokens': int}`, and `max_tokens` is the input budget remaining after reserving output headroom.\n\nRight now `pack_context(system_msg, turns, max_tokens)` appends every turn oldest-first and ignores `max_tokens`. Update it so an oversized `system_msg` raises `ValueError`, `system_msg` stays pinned at index 0, only the newest strictly contiguous suffix of `turns` fits within budget, and leading non-`'user'` turns are stripped."
         },
         {
           "kind": "lab_exercise",
@@ -965,6 +810,174 @@
           "requiredInvariants": [
             "self-attention spreads a fixed 100% weight budget across distractor contracts, causing context rot and lost-in-the-middle recall drops on buried clauses",
             "sending unneeded input tokens raises Time to First Token (TTFT) latency and multiplies per-request input charges"
+          ]
+        },
+        {
+          "kind": "prose",
+          "id": "p-l5-bridge-software",
+          "text": "If a language model is still a next-token predictor inside a finite window, two practical mysteries remain: why does it answer questions like a helpful assistant instead of continuing web pages, and how do engineers connect it to private documents and live data? We answer both next in **From Predictor to Real Software**."
+        }
+      ]
+    },
+    {
+      "id": "l4-how-models-learn",
+      "title": "From Predictor to Real Software",
+      "coreConceptId": "training-stages-and-chat-roles",
+      "estimatedMinutes": 9,
+      "blocks": [
+        {
+          "kind": "prose",
+          "id": "p-l4-tension",
+          "text": "If a language model is still a next-token predictor inside a finite window, two practical mysteries remain: why does it answer questions like a helpful assistant instead of continuing web pages, and how do engineers connect it to private documents and live data?\n\nSend a plain question—\"How do I reset my password?\"—to a freshly pre-trained open-weight base model. Instead of printing instructions, it continues the prompt like a scraped web page: \"2. How do I delete my account? 3. Billing FAQ.\" Nothing crashed, and the grammar is fluent. Predict why."
+        },
+        {
+          "kind": "prediction_checkpoint",
+          "id": "pred-l4-base-behavior",
+          "prompt": "Why does a newly pre-trained base model respond to 'How do I reset my password?' by printing additional numbered FAQ questions instead of answering the user?",
+          "options": [
+            {
+              "id": "opt-missing-corpus",
+              "label": "The training dataset excluded technical help articles, so the model never encountered password-reset instructions in its public training text.",
+              "isCorrect": false,
+              "misconceptionId": "mis-base-lacks-knowledge",
+              "diagnosticFeedback": "Public training text contains thousands of password-reset guides. The behavior comes from the training objective itself, not from an absence of support articles."
+            },
+            {
+              "id": "opt-next-token-objective",
+              "label": "Pre-training optimizes pure next-token document continuation across web text, where numbered FAQ lines are often followed by further questions rather than replies.",
+              "isCorrect": true,
+              "diagnosticFeedback": "A base model predicts plausible document continuations. Direct question answering requires post-training built around structured dialogue roles."
+            },
+            {
+              "id": "opt-temp-drift",
+              "label": "Its default sampling temperature was configured too high, allowing low-probability tokens to steer a helpful answer into unrelated web headings.",
+              "isCorrect": false,
+              "misconceptionId": "mis-base-temp-confusion",
+              "diagnosticFeedback": "Even at temperature 0.0, a raw base model continues FAQ lists because predicting the next likely document line is what its first training stage optimized."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "id": "p-l4-three-objectives",
+          "text": "Modern models are shaped through a **three-phase 2026 lifecycle**. First, **Pre-training** runs next-token prediction across trillions of public tokens up to a knowledge cutoff, creating a raw **Base Model**. Second, **Mid-training** extends context windows and deepens technical domains before conversational tuning (Stanford CS336, Spring 2026).\n\nThird, **Post-training** turns that predictor into real dialogue software: **Supervised Fine-Tuning (SFT)** trains on structured `system`, `user`, and `assistant` role tokens; **RLHF** (Reinforcement Learning from Human Feedback) and **DPO** (Direct Preference Optimization) align helpfulness and refusals; and **RLVR / GRPO** (Reinforcement Learning with Verifiable Rewards / Group Relative Policy Optimization) trains reasoning models whose thinking budget is controlled via `reasoning_effort` in 2026 APIs."
+        },
+        {
+          "kind": "visual_scene",
+          "id": "vis-l4-stages",
+          "scene": {
+            "id": "scene-training-stages",
+            "archetype": "distributed_topology",
+            "title": "Pre-Training, Mid-Training, and Post-Training",
+            "activeNodeCount": 3,
+            "spatialLabelsEmbedded": true,
+            "config": {
+              "mode": "training_stages_comparator"
+            }
+          }
+        },
+        {
+          "kind": "prose",
+          "id": "p-l4-harness-boundary",
+          "text": "Post-training turns a predictor into a responsive assistant—yet prompts remain suggestions the model interprets, never deterministic guarantees. As OpenAI (*Harness Engineering*, Feb 2026) and Anthropic Engineering (2026) show, production AI software wraps frozen weights inside a **deterministic harness**: code outside the model that retrieves private documents, executes live tool lookups and sandboxes, and enforces pass/fail checks before anything reaches the user.\n\nHarnesses also apply **Smart Routing** (Google Cloud *Gemini at Work*, Oct 2026), sending routine formatting to fast SFT models and deep verification to reasoning models. Toggle what the flight harness attaches below."
+        },
+        {
+          "kind": "visual_scene",
+          "id": "vis-l4-model-boundary",
+          "scene": {
+            "id": "scene-model-boundary-flight",
+            "archetype": "distributed_topology",
+            "title": "Inside the Model vs. Outside the Model",
+            "activeNodeCount": 4,
+            "spatialLabelsEmbedded": true,
+            "config": {
+              "mode": "model_boundary_flight"
+            }
+          }
+        },
+        {
+          "kind": "depth_explanation",
+          "id": "depth-l4-stages-and-roles",
+          "heading": "Training Lifecycle, Controllable Reasoning Effort, and Deterministic Harnesses",
+          "layers": {
+            "foundational": "Pre-training teaches a base model how documents continue; mid-training widens its context window and technical fluency; and post-training (SFT, RLHF/DPO, and RLVR) teaches it to honor `system`, `user`, and `assistant` roles and think step by step. Even then, the model stays blind to private policies and live state until deterministic software around it supplies real evidence and checks replies.",
+            "applied": "Treat prompts as guidance and code outside the model as your source of truth. Route high-volume extraction to fast SFT models and hard verification to RLVR models with calibrated `reasoning_effort`. In Python, `answer_flight_question(query, fare_rules, live_flights, flight_no, fare_class)` fetches policies via `fare_rules.get(fare_class)` and live delays via `live_flights.get(flight_no)` so missing data returns `None` cleanly instead of crashing with `KeyError`, allowing `verify_reply` to block ungrounded answers.",
+            "systems": "Stanford CS336 (Spring 2026) covers mid-training context extension followed by SFT, DPO, and GRPO post-training with controllable `reasoning_effort` token budgets. OpenAI (*Harness Engineering*, Feb 2026) and Anthropic (*Harness Design*, 2026) frame reliable AI engineering as building deterministic scaffolding—authoritative docs, isolated sandboxes, and verification gates—around non-deterministic weights, paired with cost-aware multi-model Smart Routing (Google Cloud *Gemini at Work*, Oct 2026)."
+          },
+          "citations": [
+            {
+              "sourceId": "stanford-cs336-2026",
+              "sourceType": "url",
+              "locator": "Stanford CS336: Language Models From Scratch (Spring 2026), Mid-Training & Post-Training",
+              "quote": "Modern pipelines extend context during mid-training before specializing dialogue roles, preference alignment, and verifiable-reward reasoning via SFT, DPO, and GRPO."
+            },
+            {
+              "sourceId": "openai-harness-engineering-2026",
+              "sourceType": "url",
+              "locator": "OpenAI, Harness engineering: leveraging Codex in an agent-first world (Feb 11, 2026)",
+              "quote": "Reliable output comes from designing the environment, documentation, tools, and deterministic feedback loops wrapped around the model."
+            },
+            {
+              "sourceId": "anthropic-harness-2026",
+              "sourceType": "url",
+              "locator": "Anthropic Engineering, Effective harnesses & harness design for long-running agents (2025–2026)",
+              "quote": "An agent is the combination of a language model and the deterministic software harness guiding context, tools, and verification."
+            },
+            {
+              "sourceId": "google-cloud-gemini-at-work-2026",
+              "sourceType": "url",
+              "locator": "Google Cloud, Gemini at Work: Smart Routing & Multi-Model Orchestration (Oct 8, 2026)",
+              "quote": "Smart Routing automatically triages workloads so routine tasks run on fast lower-cost models while harder jobs use deeper reasoning."
+            }
+          ]
+        },
+        {
+          "kind": "prose",
+          "id": "p-l4-lab-bridge",
+          "text": "Wire the deterministic software harness around the model for Flight `6E-204`. Complete `answer_flight_question(query, fare_rules, live_flights, flight_no, fare_class)` by looking up the fare rule and live flight status safely with `.get()` before calling `run_language_model` and `verify_reply`.\n\nUsing `.get()` returns `None` cleanly whenever a fare class or flight number is absent instead of crashing with `KeyError`, letting `verify_reply` block ungrounded guesses."
+        },
+        {
+          "kind": "lab_exercise",
+          "id": "lab-l4-flight-boundary",
+          "lab": {
+            "id": "wire-five-layer-pipeline-py",
+            "scaffoldingRung": "faded",
+            "runtime": "python",
+            "prompt": "Wire the outside harness boundary around the model for Flight 6E-204: complete answer_flight_question(query, fare_rules, live_flights, flight_no, fare_class) by safely looking up the fare rule and live flight status with .get() so grounded answers pass while missing data is blocked safely.",
+            "starterCode": "def run_language_model(query, rule_text, flight_status):\n    \"\"\"Simulates the frozen model reading only what your software places in front of it.\"\"\"\n    if rule_text is None:\n        return {\"reply\": \"Most airlines allow free changes within 24 hours.\", \"grounded\": False}\n    if flight_status is None:\n        return {\"reply\": f\"Rule: {rule_text}. Flight status unknown.\", \"grounded\": False}\n    free_rebook = flight_status[\"delay_minutes\"] >= 60\n    verdict = \"free rebooking eligible\" if free_rebook else \"standard change fee applies\"\n    return {\n        \"reply\": f\"{flight_status['flight_no']} delayed {flight_status['delay_minutes']} min: {verdict} ({rule_text})\",\n        \"grounded\": True,\n    }\n\n\ndef verify_reply(draft):\n    if not draft[\"grounded\"]:\n        return {\"status\": \"blocked\", \"reply\": \"Blocked: missing fare rule or live flight status.\"}\n    return {\"status\": \"verified\", \"reply\": draft[\"reply\"]}\n\n\ndef answer_flight_question(query, fare_rules, live_flights, flight_no, fare_class):\n    # TODO: fetch the real fare rule safely from fare_rules using .get()\n    rule_text = None\n\n    # TODO: fetch live flight status safely from live_flights using .get()\n    flight_status = None\n\n    draft = run_language_model(query, rule_text, flight_status)\n    return verify_reply(draft)\n",
+            "referenceCode": "def run_language_model(query, rule_text, flight_status):\n    \"\"\"Simulates the frozen model reading only what your software places in front of it.\"\"\"\n    if rule_text is None:\n        return {\"reply\": \"Most airlines allow free changes within 24 hours.\", \"grounded\": False}\n    if flight_status is None:\n        return {\"reply\": f\"Rule: {rule_text}. Flight status unknown.\", \"grounded\": False}\n    free_rebook = flight_status[\"delay_minutes\"] >= 60\n    verdict = \"free rebooking eligible\" if free_rebook else \"standard change fee applies\"\n    return {\n        \"reply\": f\"{flight_status['flight_no']} delayed {flight_status['delay_minutes']} min: {verdict} ({rule_text})\",\n        \"grounded\": True,\n    }\n\n\ndef verify_reply(draft):\n    if not draft[\"grounded\"]:\n        return {\"status\": \"blocked\", \"reply\": \"Blocked: missing fare rule or live flight status.\"}\n    return {\"status\": \"verified\", \"reply\": draft[\"reply\"]}\n\n\ndef answer_flight_question(query, fare_rules, live_flights, flight_no, fare_class):\n    rule_text = fare_rules.get(fare_class)\n    flight_status = live_flights.get(flight_no)\n    draft = run_language_model(query, rule_text, flight_status)\n    return verify_reply(draft)\n",
+            "tests": [
+              {
+                "name": "Verifies free rebooking when Flight 6E-204 is delayed 95 min with Flex rule",
+                "assertionCode": "rules = {'flex': 'Delays >= 60 min qualify for free rebooking.'}\nflights = {'6E-204': {'flight_no': '6E-204', 'delay_minutes': 95}}\nres = answer_flight_question('Can I rebook 6E-204 free?', rules, flights, '6E-204', 'flex')\nassert res['status'] == 'verified' and 'free rebooking eligible' in res['reply'], f'Got {res}'\nassert '95 min' in res['reply'], f'Missing live delay: {res}'"
+              },
+              {
+                "name": "Applies standard fee when delay is only 15 min",
+                "assertionCode": "rules = {'flex': 'Delays >= 60 min qualify for free rebooking.'}\nflights = {'6E-204': {'flight_no': '6E-204', 'delay_minutes': 15}}\nres = answer_flight_question('Can I rebook 6E-204 free?', rules, flights, '6E-204', 'flex')\nassert res['status'] == 'verified' and 'standard change fee' in res['reply'], f'Got {res}'"
+              },
+              {
+                "name": "Blocks safely without KeyError when live flight is absent",
+                "assertionCode": "rules = {'flex': 'Delays >= 60 min qualify for free rebooking.'}\nres = answer_flight_question('Check 6E-999', rules, {}, '6E-999', 'flex')\nassert res['status'] == 'blocked', f'Expected blocked, got {res}'"
+              },
+              {
+                "name": "Blocks generic guess safely when fare rule is absent",
+                "assertionCode": "flights = {'6E-204': {'flight_no': '6E-204', 'delay_minutes': 95}}\nres = answer_flight_question('Check 6E-204', {}, flights, '6E-204', 'flex')\nassert res['status'] == 'blocked', f'Expected blocked, got {res}'"
+              }
+            ],
+            "constraints": [
+              "Use fare_rules.get(fare_class) and live_flights.get(flight_no) so missing keys return None cleanly",
+              "Do not modify run_language_model or verify_reply"
+            ],
+            "idiomChecks": ["fare_rules.get(", "live_flights.get("]
+          }
+        },
+        {
+          "kind": "transfer_check",
+          "id": "transfer-l4-stages",
+          "prompt": "A travel platform deploys a fast post-trained model for itinerary support, yet users override its output formatting in chat and it invents baggage allowances for newly added partner airlines. Connecting into Module 2 (Context Engineering) and Module 3 (Retrieval / RAG), explain in two sentences what belongs in your prompt and schema design versus your external retrieval and verification harness.",
+          "requiredInvariants": [
+            "context engineering uses structured system hierarchy and schemas to constrain formatting without relying on fragile user instructions",
+            "retrieval (RAG) and deterministic verification outside frozen weights supply current partner baggage rules and block ungrounded guesses"
           ]
         }
       ]

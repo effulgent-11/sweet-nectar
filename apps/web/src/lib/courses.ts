@@ -43,9 +43,9 @@ export interface CurriculumModuleRef {
 export const AI_ENGINEERING_CURRICULUM_10: CurriculumModuleRef[] = [
   {
     num: '01',
-    title: 'How Large Language Models & AI Systems Work',
-    why: 'Trace an AI request across all five architectural layers first, then master subword tokenization, temperature-scaled next-token prediction, training stages (Pre-Training, SFT/RLHF/DPO, RLVR), and stateless context windows with causal self-attention.',
-    outcome: 'Trace any AI request across 5 software layers and implement BPE pair merging, subtract-first softmax sampling, validated chat-role routing, and orphan-safe contiguous context packing.',
+    title: 'Foundations of Language Models',
+    why: 'Build a ground-up mental model of how language models work: next-token prediction, subword tokens, probability and temperature, causal self-attention inside bounded context windows, and how training phases plus a deterministic harness turn a raw predictor into reliable software.',
+    outcome: 'Implement BPE pair merging, numerically stable softmax sampling, orphan-safe contiguous context packing, and a deterministic flight-support harness while diagnosing fluency illusions, token inflation, and context rot.',
     status: 'live',
     courseId: AI_ENGINEERING_COURSE.id,
     lessons: AI_ENGINEERING_COURSE.lessons.map((l, idx) => ({

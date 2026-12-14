@@ -189,7 +189,7 @@ function detectMisconceptionClaim(message: string): string | null {
       message
     )
   ) {
-    return `Not quite—a language model has no built-in fact checker, and \`temperature = 0\` never checks truth. It simply switches softmax to greedy decoding, deterministically selecting whichever token has the highest raw logit. If the verified policy is missing from the prompt, \`T = 0\` locks onto the exact same fabricated continuation every time; attaching the real source text in Layer 2 is what moves the logits onto the true answer.`;
+    return `Not quite—a language model has no built-in fact checker, and \`temperature = 0\` never checks truth. It simply switches softmax to greedy decoding, deterministically selecting whichever token has the highest raw logit. If the verified policy is missing from the prompt, \`T = 0\` locks onto the exact same fabricated continuation every time; attaching the real source text in the prompt is what moves the logits onto the true answer.`;
   }
 
   if (
@@ -230,7 +230,7 @@ function detectMisconceptionClaim(message: string): string | null {
       message
     )
   ) {
-    return `A language model's weights do not store or query your private database. Unless your application supplies authoritative documents in Layer 2 and fetches live records through Layer 4 tools, the model only has training-time text patterns to extrapolate from—which is why it invents fluent but false policies.`;
+    return `A language model's weights do not store or query your private database. Unless your application supplies authoritative documents in the prompt and fetches live records through external tools, the model only has training-time text patterns to extrapolate from—which is why it invents fluent but false policies.`;
   }
 
   if (
@@ -259,21 +259,21 @@ function buildDepthUnpackWalkthrough(concept: ConceptNode, depth: DepthTier): st
   switch (concept.id) {
     case 'five-layer-ai-system':
       if (depth === 'foundational') {
-        return `At the **foundational** level, picture a sharp customer-support agent sitting in an empty room with no binder and no computer terminal. If a caller asks about your return window or order #4821, the agent can speak fluently—but without the policy binder (**Layer 2: Context & Documents**) and live terminal (**Layer 4: Live Tools**), they can only guess. Adding **Layer 5: Verification** acts like a supervisor who stops any reply that lacks a real lookup.`;
+        return `At the **foundational** level, a language model runs one core loop: **next-token prediction** over frozen weights learned during training. If someone asks whether Flight \`6E-204\` qualifies for free rebooking, the model has no internal fare manual and no live flight board—so your software must attach verified fare rules in the prompt, fetch live delay status with **Live Tools**, and run **Verification** to block any ungrounded guess.`;
       }
       if (depth === 'applied') {
-        return `At the **applied** level, treat the model call as one pure step inside an explicit pipeline: \`retrieve_policy(query)\` populates Layer 2, \`fetch_order(order_id)\` populates Layer 4, and only then does your app invoke the language model with both payloads attached. Before returning text to the user, a deterministic Layer 5 gate checks that required citations or order fields actually exist—and degrades cleanly to a fallback when either source is absent.`;
+        return `At the **applied** level, place deterministic lookups right outside the model call for Flight \`6E-204\`: \`fare_rules.get(fare_class)\` supplies the verified rule, \`live_flights.get(flight_no)\` fetches real-time delay minutes via Live Tools without throwing \`KeyError\`, and \`verify_reply(draft)\` enforces deterministic **Verification** so missing evidence blocks cleanly instead of shipping a guess.`;
       }
-      return `At the **systems** level, the five-layer split separates probabilistic synthesis from deterministic state ownership. Layer 1 enforces schema and prompt-boundary hygiene, Layer 2 bounds recall latency via indexed retrieval, Layer 3 isolates GPU inference behind stateless calls, Layer 4 executes idempotent read/write tools with strict auth scopes, and Layer 5 enforces hard post-conditions so ungrounded generations never cross the trust boundary.`;
+      return `At the **systems** level, autoregressive **next-token prediction** runs an iterative forward pass over read-only weights across the vocabulary. Separating probabilistic text generation from deterministic state ownership lets external retrieval, idempotent Live Tools, and post-generation Verification gates enforce truth without expecting frozen weights to store private or real-time facts.`;
 
     case 'subword-tokenization-budget':
       if (depth === 'foundational') {
-        return `At the **foundational** level, think of a tokenizer as a pre-built sticker book of common word pieces. Everyday English words like \`'refund'\` often get one sticker, while a rare word or dense punctuation gets built out of several tiny stickers—and the neural network only ever sees the sticker ID numbers, never the individual letters printed on them.`;
+        return `At the **foundational** level, think of a tokenizer as a fixed table of word pieces called **subword tokens**. Everyday English words like \`'flight'\` often map to one token ID, while rare strings or punctuation split into several tokens—and the neural network only ever receives those integer token IDs, never the individual letters inside them.`;
       }
       if (depth === 'applied') {
         return `At the **applied** level, replace \`len(text.split())\` with the model's actual tokenizer before setting rate limits or prompt budgets. Structured JSON payloads packed with braces, quotes, colons, and camelCase keys routinely expand to **2.5x–3x** their whitespace word count, and translating templates into non-Latin scripts like Hindi can double monthly token bills overnight without adding a single sentence.`;
       }
-      return `At the **systems** level, Byte Pair Encoding starts from the 256 raw UTF-8 bytes and greedily merges the highest-frequency adjacent pairs until reaching the target vocabulary size. That compression ratio directly controls Transformer prefill cost: because self-attention scales quadratically with token count \`N\`, poor byte-per-token compression on code or non-Latin scripts increases both memory bandwidth and Time to First Token.`;
+      return `At the **systems** level, Byte Pair Encoding starts from the 256 raw UTF-8 bytes and greedily merges the highest-frequency adjacent pairs until reaching the target vocabulary size. That compression ratio directly controls Transformer prefill cost: because self-attention pairs scale super-linearly with token count \`N\`, poor byte-per-token compression on code or non-Latin scripts increases both GPU memory and Time to First Token.`;
 
     case 'next-token-softmax-temperature':
       if (depth === 'foundational') {
@@ -343,10 +343,10 @@ function buildConceptCuriosityDetour(
 
   switch (concept.id) {
     case 'five-layer-ai-system':
-      return `A language model's weights are a frozen snapshot of statistical patterns learned during training—it has no live network socket into your database and no hidden shelf of private handbooks. Without **Layer 2 (Context & Documents)** to attach authoritative policies and **Layer 4 (Live Tools)** to fetch real-time records like an order status, the model has only general language priors to draw from, so it generates a fluent guess instead of reporting missing data. Surrounding the model with retrieval, live tools, and **Layer 5 (Verification)** lets deterministic software own truth while the model handles language.`;
+      return `A language model runs one operation: **next-token prediction** over frozen statistical weights learned during training—it has no internal database of private manuals and no live connection to real-time systems. When asked about Flight \`6E-204\`, a standalone model simply predicts plausible next tokens unless your software places verified fare rules in the prompt, fetches real-time delay data through **Live Tools**, and enforces deterministic **Verification** before returning an answer.`;
 
     case 'subword-tokenization-budget':
-      return `Writing Python succeeds because frequent keywords and patterns (\`def\`, \`return\`, \`for\`) align cleanly with common subword tokens seen millions of times during training. Counting letters inside \`'strawberry'\` hits a blind spot created before the neural network ever runs: a Byte Pair Encoding tokenizer compresses the word into fused integer IDs such as \`['str', 'aw', 'berry']\`. Because \`'berry'\` enters as a single opaque integer—never five separate letter tokens—the model cannot inspect the individual \`'r'\` characters directly.`;
+      return `Writing Python succeeds because common keywords and patterns (\`def\`, \`return\`, \`for\`) align cleanly with frequent **subword tokens** learned during training. Counting letters inside \`'strawberry'\` fails before next-token prediction even starts: a **Byte Pair Encoding** tokenizer compresses the word into fused integer token IDs such as \`['str', 'aw', 'berry']\`. Because \`'berry'\` enters the model as one opaque integer—never five separate letter tokens—the model cannot inspect the individual \`'r'\` characters directly.`;
 
     case 'next-token-softmax-temperature':
       return `Temperature never inspects factual truth—it only divides raw candidate scores (logits) before **softmax** turns them into next-token probabilities. Setting \`T = 0\` switches to greedy decoding, which deterministically picks whichever token scored highest at each step. If the real 30-day refund policy was never attached in the prompt, the model's top-scoring continuation can still be a plausible invented \`'90-day'\` rule—\`T = 0\` just makes that same fabrication repeat identically every single time until verified context shifts the logits.`;

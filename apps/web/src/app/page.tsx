@@ -15,6 +15,20 @@ import { useLearner } from '@/lib/learner-store';
 import { AppShell } from '@/components/AppShell';
 import { NandiniDrawer } from '@/components/NandiniDrawer';
 
+function ChevronRightIcon() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M6 3.5L10.5 8L6 12.5"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 export default function HomePage() {
   const { state, recordAttempt } = useLearner();
   const [studyQuery, setStudyQuery] = useState('');
@@ -70,9 +84,6 @@ export default function HomePage() {
               Sweet Nectar
             </h1>
           </div>
-          <p className="sn-home-lead" style={{ marginTop: 10 }}>
-            Choose a course below, or paste a topic to start studying.
-          </p>
 
           <form className="sn-universal-bar" onSubmit={handleUniversalSubmit}>
             <input
@@ -108,7 +119,8 @@ export default function HomePage() {
               id="continue-studying-link"
               className="sn-btn-primary"
             >
-              Resume →
+              <span>Resume</span>
+              <ChevronRightIcon />
             </Link>
           </div>
         </section>
@@ -159,10 +171,9 @@ export default function HomePage() {
         </div>
 
         <div className="sn-courses-grid">
-          <article className="sn-course-card is-featured">
+          <Link href="/curriculum" className="sn-course-card is-featured is-clickable">
             <div>
               <div className="sn-course-card-top">
-                <span className="sn-badge-live">Live</span>
                 <span className="sn-metric-label sn-mono">
                   {AI_ENGINEERING_CURRICULUM_10.length} modules
                 </span>
@@ -174,16 +185,19 @@ export default function HomePage() {
               </p>
             </div>
             <div className="sn-course-foot">
-              <Link href="/curriculum" className="sn-btn-primary">
-                Open Course →
-              </Link>
+              <span className="sn-course-start">
+                <span>Start</span>
+                <ChevronRightIcon />
+              </span>
             </div>
-          </article>
+          </Link>
 
-          <article className="sn-course-card">
+          <Link
+            href={`/learn/${PYTHON_COURSE.id}/${PYTHON_COURSE.lessons[0]!.id}`}
+            className="sn-course-card is-clickable"
+          >
             <div>
               <div className="sn-course-card-top">
-                <span className="sn-badge-live">Live</span>
                 <span className="sn-metric-label sn-mono">Module 01</span>
               </div>
               <h3 className="sn-course-title">Python</h3>
@@ -193,14 +207,12 @@ export default function HomePage() {
               </p>
             </div>
             <div className="sn-course-foot">
-              <Link
-                href={`/learn/${PYTHON_COURSE.id}/${PYTHON_COURSE.lessons[0]!.id}`}
-                className="sn-btn-secondary"
-              >
-                Open Course →
-              </Link>
+              <span className="sn-course-start">
+                <span>Start</span>
+                <ChevronRightIcon />
+              </span>
             </div>
-          </article>
+          </Link>
 
           {UPCOMING_TRACKS.map((track) => (
             <article key={track.id} className="sn-course-card is-planned">
