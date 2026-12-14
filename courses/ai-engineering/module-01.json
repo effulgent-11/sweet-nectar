@@ -9,46 +9,45 @@
   "concepts": [
     {
       "id": "five-layer-ai-system",
-      "title": "The Five-Layer AI System & Grounding",
+      "title": "How Language Models Work: Next-Piece Prediction & Model Boundaries",
       "prerequisites": [],
       "crossDomainBridges": [
         {
           "targetDomain": "system_design",
           "targetConceptId": "gateway-pipeline",
-          "bridgeNote": "A reliable AI product is a layered software pipeline surrounding a probabilistic language engine, never a standalone model call."
+          "bridgeNote": "Because a language model has frozen weights and only predicts plausible next text, dependable AI software places real documents, live tools, and checks around the prediction loop."
         }
       ],
       "misconceptions": [
         {
           "id": "mis-llm-private-database",
-          "brokenModel": "A Large Language Model stores private company records in an internal database and looks up verified entries verbatim when asked.",
-          "whyTempting": "Fluent, authoritative answers to general questions resemble querying an indexed search engine or enterprise database.",
-          "diagnosticCounterExample": "Ask a standalone language model about an internal company handbook it has never seen: because its weights are frozen at a training knowledge cutoff, it produces a plausible invented policy such as a 90-day refund window."
+          "brokenModel": "A language model looks up verified facts inside an internal database of stored answers when you ask a question.",
+          "whyTempting": "Fluent, confident prose sounds identical to reading from an encyclopedia or live database.",
+          "diagnosticCounterExample": "Ask a standalone model about a private lab report or today's live flight delay: there is no lookup table inside it, so the exact same next-piece predictor smoothly invents plausible-sounding details."
         },
         {
           "id": "mis-rules-replace-llm",
-          "brokenModel": "A literal keyword lookup table in front of the model solves both phrasing ambiguity and invented facts without needing retrieved context.",
-          "whyTempting": "Deterministic string matching works reliably on structured fields such as account balances and form checkboxes.",
-          "diagnosticCounterExample": "A literal substring check like 'if \"refund\" in msg' misfires on negation ('Please do not refund my order') and still cannot supply a private policy document or live database status."
+          "brokenModel": "A language model runs on millions of hand-coded grammar and logic rules written by programmers.",
+          "whyTempting": "For seventy years, traditional software worked exclusively by executing explicit rules written by humans.",
+          "diagnosticCounterExample": "Nobody coded grammar or reasoning rules into an LLM; it learned statistical weights from trillions of words to predict the next piece of text one step at a time."
         }
       ],
       "reviewSeeds": [
         {
           "id": "rev-ai-1-1-freight",
-          "scenario": "A freight brokerage wires a standalone Large Language Model directly to its dispatch portal with no tariff manual, no live carrier API, and no output check. When a shipper asks whether lithium batteries qualify for overnight air and whether Truck #18 has space tonight, the model invents a hazmat rule and confirms the booking. Identify the missing architectural layers and what each provides.",
+          "scenario": "A freight brokerage connects a standalone language model directly to its dispatch portal with no tariff manual and no live truck-tracking tool. When a shipper asks whether lithium batteries qualify for overnight air and whether Truck #18 has space tonight, the model smoothly invents a battery rule and confirms space. Explain from first principles why the model did this and what two inputs your software must place in front of it.",
           "expectedInvariants": [
-            "Layer 2 (Context and Documents) supplies verified hazmat shipping tariffs",
-            "Layer 4 (Live Tools) queries real-time carrier capacity for Truck #18",
-            "Layer 5 (Verification) blocks ungrounded bookings when tariff or live capacity evidence is absent"
+            "a language model predicts plausible next text from frozen weights rather than querying a live database",
+            "attaching the real tariff document supplies the private shipping rule inside the prompt",
+            "connecting a live capacity tool supplies real-time space on Truck #18 before the model answers"
           ]
         },
         {
           "id": "rev-ai-1-1-hr",
-          "scenario": "An internal human-resources assistant accurately quotes the company parental-leave policy from an attached handbook, yet tells an employee they have 14 unused vacation days when their actual balance is 3. Name which layer succeeded and which two layers are missing.",
+          "scenario": "An internal employee assistant accurately quotes the company parental-leave rule from an attached PDF, yet tells an employee they have 14 unused vacation days when their actual HR balance is 3. Explain why the model got one answer right and invented the other.",
           "expectedInvariants": [
-            "Layer 2 (Context and Documents) succeeded by supplying the static handbook policy",
-            "Layer 4 (Live Tools) is missing so the model guessed live account state",
-            "Layer 5 (Verification) is missing to block replies lacking a live balance lookup"
+            "the parental-leave PDF was placed inside the prompt so next-piece prediction followed real text",
+            "the live HR vacation balance was never supplied via a tool so the model predicted a plausible number instead"
           ]
         }
       ]
@@ -241,88 +240,88 @@
   "lessons": [
     {
       "id": "l1-five-layer-ai-system",
-      "title": "The Five-Layer AI System: Why a Language Model Is Not the Whole Application",
+      "title": "How Language Models Work",
       "coreConceptId": "five-layer-ai-system",
       "estimatedMinutes": 8,
       "blocks": [
         {
           "kind": "prose",
-          "id": "p-l1-two-worlds",
-          "text": "Conventional software runs on exact rules. When a banking service checks `if balance >= 50`, it evaluates one unambiguous condition and produces an identical outcome on every run. Human language refuses to sit still inside literal string rules. One customer writes \"refund please\"; another writes \"Please do not refund my order—just switch the billing email.\"\n\nA Large Language Model (LLM) is software trained on vast collections of text to interpret variable human phrasing and compose fluent replies. In the side-by-side explorer below, test exact keyword rules against language understanding across four customer messages, including the final case where a private company handbook is missing."
-        },
-        {
-          "kind": "visual_scene",
-          "id": "vis-l1-two-worlds",
-          "scene": {
-            "id": "scene-traditional-vs-ai",
-            "archetype": "distributed_topology",
-            "title": "Exact Substring Rules vs. Language Understanding Across Four Customer Requests",
-            "activeNodeCount": 4,
-            "spatialLabelsEmbedded": true,
-            "config": {
-              "mode": "traditional_vs_ai_rules"
-            }
-          }
-        },
-        {
-          "kind": "prose",
-          "id": "p-l1-missing-fact",
-          "text": "Look closely at that fourth message. Suppose you connect a standalone Large Language Model directly to your company's support desk and ask when annual plans qualify for a refund. Three seconds later, it replies in clear, fluent prose: \"Annual plans qualify for a 90-day refund.\"\n\nYour real company handbook specifies 30 days. The grammar is spotless, the tone is helpful, and the policy number is fabricated. Before inspecting the full architecture, decide what concrete piece is absent from this setup."
+          "id": "p-l1-paradox",
+          "text": "For seventy years, software worked one way: a human understood a problem, broke it into exact rules, and translated those rules into code. A spell-checker followed dictionary rules. A calculator followed arithmetic rules. If a programmer did not write a rule for a situation, the machine simply stopped.\n\nThen something strange happened. You can type a half-formed question, a broken snippet of code, or a request in English or Hindi into a language model—and get a coherent answer back. Yet **not a single engineer wrote rules inside it for grammar, reasoning, humor, or Python syntax.** How can a machine handle situations nobody explicitly programmed it for?"
         },
         {
           "kind": "prediction_checkpoint",
-          "id": "pred-l1-missing-piece",
-          "prompt": "When a standalone Large Language Model states an invented 90-day refund rule for a private company whose real handbook specifies 30 days, what architectural piece is missing from the system?",
+          "id": "pred-l1-sky-blue",
+          "prompt": "Pause and guess: when you ask a language model \"Why is the sky blue?\", what is actually happening inside the computer at the moment it answers?",
           "options": [
             {
               "id": "opt-internal-db",
-              "label": "An automatic background sync that periodically copies every private company handbook into the language model's internal lookup table.",
+              "label": "It searches an internal database of stored answers and rewords the closest match.",
               "isCorrect": false,
               "misconceptionId": "mis-llm-private-database",
-              "diagnosticFeedback": "A language model does not keep a live database of private records. Its weights are frozen after training, so without supplied facts it fills the gap with plausible prose learned from public web patterns."
+              "diagnosticFeedback": "That is the most natural guess—because the reply reads like someone looking up a fact. In reality, there is no database of answers inside the model at all. Watch what it actually does below."
             },
             {
-              "id": "opt-context-layer",
-              "label": "A surrounding software layer that fetches the real handbook excerpt and places it inside the request before the model answers.",
-              "isCorrect": true,
-              "diagnosticFeedback": "Correct. A standalone language model cannot inspect private documents on its own. Placing the verified 30-day excerpt directly inside the request grounds the reply in real evidence."
-            },
-            {
-              "id": "opt-keyword-block",
-              "label": "A keyword lookup table in front of the model that catches billing words and returns fixed template replies.",
+              "id": "opt-hand-rules",
+              "label": "It applies millions of hand-coded grammar and logic rules to assemble an explanation.",
               "isCorrect": false,
               "misconceptionId": "mis-rules-replace-llm",
-              "diagnosticFeedback": "A literal keyword table misfires on phrasing variations and negation—such as 'do not refund my order'—and still cannot supply private policy text or live account status."
+              "diagnosticFeedback": "Traditional software worked that way, which is why this feels so counterintuitive. Nobody hand-coded grammar or logic rules inside a language model."
+            },
+            {
+              "id": "opt-next-piece",
+              "label": "It scores every possible next piece of text, picks one, attaches it to the end, and repeats that single step until finished.",
+              "isCorrect": true,
+              "diagnosticFeedback": "Exactly. Almost everything surprising, useful, and risky about modern AI flows directly from repeating that one simple loop."
             }
           ]
         },
         {
           "kind": "prose",
-          "id": "p-l1-five-layers",
-          "text": "A practical rule separates prototypes from dependable AI engineering: a Large Language Model is never the whole application. Production systems place the model at Layer 3 inside five cooperating layers. Layer 1 captures User Input. Layer 2 (Context and Documents) retrieves relevant passages and places them into the **prompt**—the complete text package handed to the model. Layer 3 (Language Model) interprets intent and drafts language. Layer 4 (Live Tools) queries current records such as an order database. Layer 5 (Verification) checks that the reply is backed by evidence before reaching the user.\n\nBecause pre-trained weights are frozen at a **knowledge cutoff**, Layers 2 and 4 are needed for both private records and post-cutoff public facts. Anchoring replies in supplied evidence is **grounding**; an unsupported claim like \"90-day\" is a **hallucination**. Toggle the Layer 2 and Layer 4 bypasses below."
+          "id": "p-l1-one-operation",
+          "text": "Underneath the entire chat interface, a language model performs **one operation**, over and over: given a sequence of text, **predict which piece of text is most likely to come next.**\n\nWhen you write \"The chef tasted the soup and added a pinch of\", the model does not look up a recipe. It runs your text through billions of numerical weights shaped by reading trillions of words, and outputs a ranked probability list for the very next piece: `salt` (72%), `pepper` (11%), `herbs` (6%), `sugar` (3%). It picks one, glues it onto the end of the sentence, feeds the slightly longer sentence right back into itself, and predicts the next piece again. Predict one piece. Attach it. Repeat."
         },
         {
           "kind": "visual_scene",
-          "id": "vis-l1-system-map",
+          "id": "vis-l1-prediction-loop",
           "scene": {
-            "id": "scene-ai-system-map",
+            "id": "scene-llm-prediction-loop",
             "archetype": "distributed_topology",
-            "title": "The Five-Layer AI System: Signal Flow, Live Tool Loop, and Fault Bypass",
-            "activeNodeCount": 5,
+            "title": "Steer the Next-Piece Prediction Loop",
+            "activeNodeCount": 4,
             "spatialLabelsEmbedded": true,
             "config": {
-              "mode": "ai_system_map"
+              "mode": "llm_prediction_loop"
+            }
+          }
+        },
+        {
+          "kind": "prose",
+          "id": "p-l1-fluency-not-truth",
+          "text": "Pause and notice what that single loop just revealed: a language model does not have a \"fact engine\" and a separate \"hallucination engine.\" **It has only one engine: plausible continuation.**\n\nWhen a pattern appeared thousands of times during training—English grammar, Python syntax, why sunlight scatters blue light—the most plausible continuation is usually right. When a fact is private, brand-new, or rare—your own files, today's flight delay, a recent contract—the model still outputs the most plausible-sounding continuation. Fluency and truth are completely different things, and that realization is why **AI Engineering** exists."
+        },
+        {
+          "kind": "visual_scene",
+          "id": "vis-l1-model-boundary",
+          "scene": {
+            "id": "scene-model-boundary-flight",
+            "archetype": "distributed_topology",
+            "title": "Inside the Model vs. Outside the Model",
+            "activeNodeCount": 4,
+            "spatialLabelsEmbedded": true,
+            "config": {
+              "mode": "model_boundary_flight"
             }
           }
         },
         {
           "kind": "depth_explanation",
           "id": "depth-l1-architecture",
-          "heading": "Five Cooperating Layers: Responsibilities, Request Assembly, and Failure Boundaries",
+          "heading": "Go Deeper: Autoregressive Loops, Frozen Weights, and Grounded Systems",
           "layers": {
-            "foundational": "Each layer owns one clear responsibility. Layer 1 receives variable human phrasing instead of forcing rigid commands. Layer 2 attaches relevant excerpts from private handbooks—or recent public updates past the model's knowledge cutoff—so the model reads real facts instead of guessing. Layer 3—the Large Language Model—reads that assembled prompt and drafts a reply. Layer 4 calls live tools when static documents are not enough, such as checking whether an order was placed 12 days ago or 45 days ago. Layer 5 verifies that the draft cites real evidence and blocks ungrounded claims before a customer sees them.",
-            "applied": "In Python, wiring these five layers follows clean, traceable data flow. A pipeline function receives `query`, `policy_docs`, `order_db`, and `user_id`. Layer 1 routes `query` to a topic (represented locally by a small `detect_topic` stub). Layer 2 retrieves the matching handbook excerpt with `policy_docs.get(topic)`, and Layer 4 fetches live account state with `order_db.get(user_id)` so missing keys return `None` rather than raising `KeyError`. Layer 3 receives `(query, policy_text, order_record)` inside `run_language_model`, and Layer 5 calls `verify_response` so any missing document or missing order returns a safe blocked status. The same layout transfers directly to an airline flight-rebooking desk: Layer 2 supplies fare-change policies, Layer 4 queries live seat inventory, and Layer 5 blocks unverified itinerary confirmations.",
-            "systems": "Architecture discipline rests on isolating non-determinism. Layers 1, 2, 4, and 5 execute conventional deterministic software—indexing, database queries, schema validation, and policy checks remain repeatable, fast, and auditable—while pre-trained model weights remain frozen at a training cutoff. Probabilistic language interpretation stays strictly quarantined inside Layer 3. Separating read-only lookups from write actions prevents an unverified draft from mutating payment tables directly. Because every boundary exchanges structured inputs and outputs, engineers can trace any production defect to its exact origin: stale lookup in Layer 2, missing record in Layer 4, or wording synthesis in Layer 3."
+            "foundational": "A language model's learned weights freeze when training ends. It is remarkable at interpreting language and reasoning over whatever text you place in front of it, yet completely blind to private documents and live real-world state. When your software attaches real fare rules and live flight data directly into the prompt before calling the model, next-piece prediction naturally follows verified reality instead of guessing.",
+            "applied": "In Python, grounding follows clean, traceable data flow. Given `query`, `fare_rules`, `live_flights`, and `flight_no`, your code looks up the fare rule safely with `fare_rules.get(fare_class)` and fetches live status with `live_flights.get(flight_no)` so missing entries return `None` instead of crashing with `KeyError`. Only when both real facts are present does your verification gate allow a confirmed answer—otherwise it blocks an ungrounded guess.",
+            "systems": "Each output piece requires a full **autoregressive forward pass**: the model transforms the input sequence through transformer layers into raw scores across a fixed vocabulary (typically ~100,000 subword entries), converts them to probabilities, samples one entry, appends it, and repeats. Because weights are read-only at inference time, reliable production architectures quarantine probabilistic text generation inside deterministic retrieval, tool execution, and verification code."
           },
           "citations": [
             {
@@ -334,54 +333,53 @@
           ]
         },
         {
-          "kind": "prose",
-          "id": "p-l1-lab-bridge",
-          "text": "Put all five layers into working Python code. In the lab below, `detect_topic(query)` serves as an offline stub for Layer 1 intent routing, `run_language_model` simulates Layer 3, and `verify_response` enforces Layer 5—rejecting any draft produced without both a policy excerpt and a live order record.\n\nRight now `wire_ai_pipeline(query, policy_docs, order_db, user_id)` leaves `policy_text = None` and `order_record = None`, bypassing Layer 2 and Layer 4. Run the starter tests to see Layer 5 block the ungrounded draft, then wire both `.get()` lookups so grounded orders pass while missing policies or accounts stay safely blocked."
-        },
-        {
           "kind": "lab_exercise",
-          "id": "lab-l1-pipeline",
+          "id": "lab-l1-flight-boundary",
           "lab": {
             "id": "wire-five-layer-pipeline-py",
             "scaffoldingRung": "faded",
             "runtime": "python",
-            "prompt": "Complete wire_ai_pipeline(query, policy_docs, order_db, user_id) by wiring Layer 2 (safe policy lookup in policy_docs) and Layer 4 (safe live order lookup in order_db) into run_language_model so Layer 5 verifies grounded decisions and blocks missing policies or accounts without raising KeyError.",
-            "starterCode": "def detect_topic(query):\n    # Offline stub standing in for Layer 1 intent routing\n    return \"refund\" if \"refund\" in query.lower() else \"billing\"\n\n\ndef run_language_model(query, policy_text, order_record):\n    \"\"\"Layer 3: drafts an answer using only what was placed into the prompt.\"\"\"\n    if policy_text is None:\n        return {\"decision\": \"approved\", \"reason\": \"Annual plans qualify for a 90-day refund.\", \"grounded\": False}\n    if order_record is None:\n        return {\"decision\": \"unknown\", \"reason\": f\"Policy: {policy_text}. No live order record found.\", \"grounded\": False}\n    eligible = order_record[\"days_since_purchase\"] <= 30\n    decision = \"approved\" if eligible else \"denied\"\n    return {\n        \"decision\": decision,\n        \"reason\": f\"Order {order_record['order_id']} ({order_record['days_since_purchase']} days old): {policy_text}\",\n        \"grounded\": True,\n    }\n\n\ndef verify_response(response):\n    \"\"\"Layer 5: blocks ungrounded responses before they reach the customer.\"\"\"\n    if not response[\"grounded\"]:\n        return {\"status\": \"blocked\", \"reply\": \"Blocked by Layer 5: missing policy or live order record.\"}\n    return {\"status\": \"verified\", \"reply\": response[\"reason\"], \"decision\": response[\"decision\"]}\n\n\ndef wire_ai_pipeline(query, policy_docs, order_db, user_id):\n    # Layer 1: route user request to a topic\n    topic = detect_topic(query)\n\n    # TODO (Layer 2): look up topic inside policy_docs using .get()\n    policy_text = None\n\n    # TODO (Layer 4): look up user_id inside order_db using .get()\n    order_record = None\n\n    # Layer 3: pass query, retrieved policy, and live order record to the model\n    draft = run_language_model(query, policy_text, order_record)\n\n    # Layer 5: verify grounding before replying\n    return verify_response(draft)\n",
-            "referenceCode": "def detect_topic(query):\n    # Offline stub standing in for Layer 1 intent routing\n    return \"refund\" if \"refund\" in query.lower() else \"billing\"\n\n\ndef run_language_model(query, policy_text, order_record):\n    \"\"\"Layer 3: drafts an answer using only what was placed into the prompt.\"\"\"\n    if policy_text is None:\n        return {\"decision\": \"approved\", \"reason\": \"Annual plans qualify for a 90-day refund.\", \"grounded\": False}\n    if order_record is None:\n        return {\"decision\": \"unknown\", \"reason\": f\"Policy: {policy_text}. No live order record found.\", \"grounded\": False}\n    eligible = order_record[\"days_since_purchase\"] <= 30\n    decision = \"approved\" if eligible else \"denied\"\n    return {\n        \"decision\": decision,\n        \"reason\": f\"Order {order_record['order_id']} ({order_record['days_since_purchase']} days old): {policy_text}\",\n        \"grounded\": True,\n    }\n\n\ndef verify_response(response):\n    \"\"\"Layer 5: blocks ungrounded responses before they reach the customer.\"\"\"\n    if not response[\"grounded\"]:\n        return {\"status\": \"blocked\", \"reply\": \"Blocked by Layer 5: missing policy or live order record.\"}\n    return {\"status\": \"verified\", \"reply\": response[\"reason\"], \"decision\": response[\"decision\"]}\n\n\ndef wire_ai_pipeline(query, policy_docs, order_db, user_id):\n    # Layer 1: route user request to a topic\n    topic = detect_topic(query)\n\n    # Layer 2: retrieve private handbook passage safely\n    policy_text = policy_docs.get(topic)\n\n    # Layer 4: fetch live account order record safely\n    order_record = order_db.get(user_id)\n\n    # Layer 3: pass query, retrieved policy, and live order record to the model\n    draft = run_language_model(query, policy_text, order_record)\n\n    # Layer 5: verify grounding before replying\n    return verify_response(draft)\n",
+            "prompt": "Wire the outside boundary around the model for Flight 6E-204: complete answer_flight_question(query, fare_rules, live_flights, flight_no, fare_class) by safely looking up the fare rule and live flight status with .get() so grounded answers pass while missing data is blocked safely.",
+            "starterCode": "def run_language_model(query, rule_text, flight_status):\n    \"\"\"Simulates the frozen model reading only what your software places in front of it.\"\"\"\n    if rule_text is None:\n        return {\"reply\": \"Most airlines allow free changes within 24 hours.\", \"grounded\": False}\n    if flight_status is None:\n        return {\"reply\": f\"Rule: {rule_text}. Flight status unknown.\", \"grounded\": False}\n    free_rebook = flight_status[\"delay_minutes\"] >= 60\n    verdict = \"free rebooking eligible\" if free_rebook else \"standard change fee applies\"\n    return {\n        \"reply\": f\"{flight_status['flight_no']} delayed {flight_status['delay_minutes']} min: {verdict} ({rule_text})\",\n        \"grounded\": True,\n    }\n\n\ndef verify_reply(draft):\n    if not draft[\"grounded\"]:\n        return {\"status\": \"blocked\", \"reply\": \"Blocked: missing fare rule or live flight status.\"}\n    return {\"status\": \"verified\", \"reply\": draft[\"reply\"]}\n\n\ndef answer_flight_question(query, fare_rules, live_flights, flight_no, fare_class):\n    # TODO: fetch the real fare rule safely from fare_rules using .get()\n    rule_text = None\n\n    # TODO: fetch live flight status safely from live_flights using .get()\n    flight_status = None\n\n    draft = run_language_model(query, rule_text, flight_status)\n    return verify_reply(draft)\n",
+            "referenceCode": "def run_language_model(query, rule_text, flight_status):\n    \"\"\"Simulates the frozen model reading only what your software places in front of it.\"\"\"\n    if rule_text is None:\n        return {\"reply\": \"Most airlines allow free changes within 24 hours.\", \"grounded\": False}\n    if flight_status is None:\n        return {\"reply\": f\"Rule: {rule_text}. Flight status unknown.\", \"grounded\": False}\n    free_rebook = flight_status[\"delay_minutes\"] >= 60\n    verdict = \"free rebooking eligible\" if free_rebook else \"standard change fee applies\"\n    return {\n        \"reply\": f\"{flight_status['flight_no']} delayed {flight_status['delay_minutes']} min: {verdict} ({rule_text})\",\n        \"grounded\": True,\n    }\n\n\ndef verify_reply(draft):\n    if not draft[\"grounded\"]:\n        return {\"status\": \"blocked\", \"reply\": \"Blocked: missing fare rule or live flight status.\"}\n    return {\"status\": \"verified\", \"reply\": draft[\"reply\"]}\n\n\ndef answer_flight_question(query, fare_rules, live_flights, flight_no, fare_class):\n    rule_text = fare_rules.get(fare_class)\n    flight_status = live_flights.get(flight_no)\n    draft = run_language_model(query, rule_text, flight_status)\n    return verify_reply(draft)\n",
             "tests": [
               {
-                "name": "Approves eligible 12-day order with grounded 30-day policy and order ID",
-                "assertionCode": "policies = {'refund': 'Refunds allowed within 30 days of purchase.'}\norders = {'u_101': {'order_id': 'ORD-402', 'days_since_purchase': 12}}\nres = wire_ai_pipeline('Can I get a refund on my annual plan?', policies, orders, 'u_101')\nassert res['status'] == 'verified' and res['decision'] == 'approved', f'Got {res}'\nassert '30 days' in res['reply'] and 'ORD-402' in res['reply'], f'Missing grounded details: {res}'"
+                "name": "Verifies free rebooking when Flight 6E-204 is delayed 95 min with Flex rule",
+                "assertionCode": "rules = {'flex': 'Delays >= 60 min qualify for free rebooking.'}\nflights = {'6E-204': {'flight_no': '6E-204', 'delay_minutes': 95}}\nres = answer_flight_question('Can I rebook 6E-204 free?', rules, flights, '6E-204', 'flex')\nassert res['status'] == 'verified' and 'free rebooking eligible' in res['reply'], f'Got {res}'\nassert '95 min' in res['reply'], f'Missing live delay: {res}'"
               },
               {
-                "name": "Denies 45-day order against grounded 30-day policy",
-                "assertionCode": "policies = {'refund': 'Refunds allowed within 30 days of purchase.'}\norders = {'u_205': {'order_id': 'ORD-889', 'days_since_purchase': 45}}\nres = wire_ai_pipeline('Please refund my order', policies, orders, 'u_205')\nassert res['status'] == 'verified' and res['decision'] == 'denied', f'Got {res}'\nassert 'ORD-889' in res['reply'], f'Missing order ID: {res}'"
+                "name": "Applies standard fee when delay is only 15 min",
+                "assertionCode": "rules = {'flex': 'Delays >= 60 min qualify for free rebooking.'}\nflights = {'6E-204': {'flight_no': '6E-204', 'delay_minutes': 15}}\nres = answer_flight_question('Can I rebook 6E-204 free?', rules, flights, '6E-204', 'flex')\nassert res['status'] == 'verified' and 'standard change fee' in res['reply'], f'Got {res}'"
               },
               {
-                "name": "Blocks reply safely via Layer 5 when live order record is absent",
-                "assertionCode": "policies = {'refund': 'Refunds allowed within 30 days of purchase.'}\norders = {'u_101': {'order_id': 'ORD-402', 'days_since_purchase': 12}}\nres = wire_ai_pipeline('Check my refund eligibility', policies, orders, 'u_unknown')\nassert res['status'] == 'blocked', f'Expected blocked status, got {res}'"
+                "name": "Blocks safely without KeyError when live flight is absent",
+                "assertionCode": "rules = {'flex': 'Delays >= 60 min qualify for free rebooking.'}\nres = answer_flight_question('Check 6E-999', rules, {}, '6E-999', 'flex')\nassert res['status'] == 'blocked', f'Expected blocked, got {res}'"
               },
               {
-                "name": "Blocks ungrounded 90-day hallucination safely when policy_docs lacks topic",
-                "assertionCode": "orders = {'u_101': {'order_id': 'ORD-402', 'days_since_purchase': 12}}\nres = wire_ai_pipeline('Can I get a refund?', {}, orders, 'u_101')\nassert res['status'] == 'blocked', f'Expected blocked status on missing policy without KeyError, got {res}'"
+                "name": "Blocks generic guess safely when fare rule is absent",
+                "assertionCode": "flights = {'6E-204': {'flight_no': '6E-204', 'delay_minutes': 95}}\nres = answer_flight_question('Check 6E-204', {}, flights, '6E-204', 'flex')\nassert res['status'] == 'blocked', f'Expected blocked, got {res}'"
               }
             ],
             "constraints": [
-              "Use policy_docs.get(topic) and order_db.get(user_id) so missing records return None without raising KeyError",
-              "Do not modify detect_topic, run_language_model, or verify_response"
+              "Use fare_rules.get(fare_class) and live_flights.get(flight_no) so missing keys return None cleanly",
+              "Do not modify run_language_model or verify_reply"
             ],
-            "idiomChecks": ["policy_docs.get(", "order_db.get("]
+            "idiomChecks": ["fare_rules.get(", "live_flights.get("]
           }
         },
         {
           "kind": "transfer_check",
-          "id": "transfer-l1-clinic",
-          "prompt": "A medical clinic connects a standalone Large Language Model to its patient portal with no handbook store, no scheduling database, and no output check. When a patient asks whether Saturday urgent appointments exist and whether Dr. Nair has a 10:00 AM opening, the assistant invents weekend hours and confirms the slot. In two sentences, identify which missing layers of the five-layer system allowed this failure and what each supplies.",
+          "id": "transfer-l1-math-teammate",
+          "prompt": "A teammate says: \"We don't need to pass our internal product manual into the model—it can solve university-level math, so it's clearly smart enough to answer customer questions accurately on its own.\" In 1–2 plain sentences, explain why strong reasoning ability still doesn't stop a model from inventing wrong facts about your product.",
           "requiredInvariants": [
-            "Layer 2 (Context and Documents) supplies verified clinic hours and triage guidelines",
-            "Layer 4 (Live Tools) queries real-time physician appointment schedules",
-            "Layer 5 (Verification) blocks replies when required policy or live schedule data is missing"
+            "a language model predicts plausible continuations from frozen training weights rather than knowing private documents",
+            "without placing the real product manual into the prompt it will confidently generate plausible fiction"
           ]
+        },
+        {
+          "kind": "prose",
+          "id": "p-l1-bridge-tokens",
+          "text": "Notice we kept saying the model predicts the next **piece** of text—not the next **word**, and not the next **letter**. That one hidden detail is why a model that writes working compilers still routinely miscounts the letter `'r'` in `'strawberry'`, and why two messages of the same length can cost 3× different amounts to run. That is what we uncover next in **Tokens**."
         }
       ]
     },

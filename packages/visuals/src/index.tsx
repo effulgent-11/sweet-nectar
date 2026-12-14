@@ -11,6 +11,10 @@ import {
   TraditionalVsAiRulesExplorer,
 } from './AiSystemMapAndStepper';
 import {
+  LlmPredictionLoopExplorer,
+  ModelBoundaryExplorer,
+} from './LlmFirstPrinciplesExplorers';
+import {
   BpeTokenizerExplorer,
   EncodingGoldilocksExplorer,
 } from './BpeTokenizerExplorer';
@@ -32,6 +36,10 @@ export {
   AiSystemMapAndStepper,
   computeSoftmaxProbs,
 } from './AiSystemMapAndStepper';
+export {
+  LlmPredictionLoopExplorer,
+  ModelBoundaryExplorer,
+} from './LlmFirstPrinciplesExplorers';
 export {
   EncodingGoldilocksExplorer,
   BpeTokenizerExplorer,
@@ -55,6 +63,14 @@ export function VisualSceneRenderer({
   highlightedToken = null,
   onStateChange,
 }: VisualSceneRendererProps) {
+  if (scene.config.mode === 'llm_prediction_loop') {
+    return <LlmPredictionLoopExplorer title={scene.title} onStateChange={onStateChange} />;
+  }
+
+  if (scene.config.mode === 'model_boundary_flight') {
+    return <ModelBoundaryExplorer title={scene.title} onStateChange={onStateChange} />;
+  }
+
   if (scene.config.mode === 'traditional_vs_ai_rules') {
     return <TraditionalVsAiRulesExplorer title={scene.title} onStateChange={onStateChange} />;
   }

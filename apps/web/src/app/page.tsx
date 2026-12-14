@@ -66,15 +66,12 @@ export default function HomePage() {
         <section className="sn-home-hero" aria-label="Sweet Nectar overview">
           <div className="sn-home-brand-mark">
             <img src={emblemSrc} alt="" width={40} height={40} className="sn-home-emblem" />
-            <span className="sn-eyebrow" style={{ marginBottom: 0 }}>
+            <h1 className="sn-home-title" style={{ margin: 0, fontSize: 'clamp(28px, 3.6vw, 38px)' }}>
               Sweet Nectar
-            </span>
+            </h1>
           </div>
-
-          <h1 className="sn-home-title">Learn complex systems from first principles.</h1>
-          <p className="sn-home-lead">
-            Lucid, book-grade writing paired with interactive visual instruments, deterministic Python
-            labs, spaced recall, and one-on-one guidance from Nandini.
+          <p className="sn-home-lead" style={{ marginTop: 10 }}>
+            Choose a course below, or paste a topic to start studying.
           </p>
 
           <form className="sn-universal-bar" onSubmit={handleUniversalSubmit}>
@@ -82,7 +79,7 @@ export default function HomePage() {
               type="text"
               value={studyQuery}
               onChange={(e) => setStudyQuery(e.target.value)}
-              placeholder="Paste a topic, paper, link, or notes to start a course…"
+              placeholder="Paste a topic, paper, link, or notes…"
               aria-label="Study topic or material"
             />
             <button type="submit" className="sn-btn-primary">
@@ -94,14 +91,14 @@ export default function HomePage() {
 
         <section className="sn-continue-strip" aria-label="Resume studying">
           <div>
-            <span className="sn-resume-meta">Continue Studying</span>
+            <span className="sn-resume-meta">Continue</span>
             <h2 className="sn-continue-title">{activeLesson.title}</h2>
             <p className="sn-continue-sub">
               {activeCourse.id === PYTHON_COURSE.id
-                ? 'Python First Principles · Module 01'
+                ? 'Python · Module 01'
                 : activeCourse.id === AI_ENGINEERING_MODULE_03.id
-                  ? 'AI Engineering · Module 03 (Memory & Retrieval)'
-                  : 'AI Engineering · Module 01 (How Large Language Models & AI Systems Work)'}{' '}
+                  ? 'AI Engineering · Module 03'
+                  : 'AI Engineering · Module 01'}{' '}
               · {activeLesson.estimatedMinutes} min
             </p>
           </div>
@@ -111,10 +108,7 @@ export default function HomePage() {
               id="continue-studying-link"
               className="sn-btn-primary"
             >
-              Resume Lesson →
-            </Link>
-            <Link href="/curriculum" className="sn-btn-secondary">
-              Curriculum
+              Resume →
             </Link>
           </div>
         </section>
@@ -126,7 +120,7 @@ export default function HomePage() {
                 Quick Recall · 2 min
               </span>
               <span style={{ color: 'var(--ink-heading)', fontSize: 15, fontWeight: 600 }}>
-                {dueConceptObj.title} is ready for a fresh check before memory fades.
+                {dueConceptObj.title} is ready for a quick check.
               </span>
               {warmupOpen && dueConceptObj.reviewSeeds[0] && (
                 <div style={{ marginTop: 12, fontSize: 14.5, color: 'var(--ink-primary)' }}>
@@ -162,35 +156,26 @@ export default function HomePage() {
 
         <div className="sn-section-header">
           <h2>Courses</h2>
-          <span className="sn-section-subtitle">Ground-up curricula · Zero passive videos</span>
         </div>
 
         <div className="sn-courses-grid">
           <article className="sn-course-card is-featured">
             <div>
               <div className="sn-course-card-top">
-                <span className="sn-badge-live">Live · Modules 01 &amp; 03</span>
+                <span className="sn-badge-live">Live</span>
                 <span className="sn-metric-label sn-mono">
-                  {AI_ENGINEERING_CURRICULUM_10.length} modules ·{' '}
-                  {AI_ENGINEERING_CURRICULUM_10.reduce((sum, m) => sum + m.lessons.length, 0)} lessons
+                  {AI_ENGINEERING_CURRICULUM_10.length} modules
                 </span>
               </div>
               <h3 className="sn-course-title">AI Engineering</h3>
               <p className="sn-course-desc">
-                Build from the five-layer AI pipeline, subword tokens, next-token prediction,
-                training stages, and finite self-attention through retrieval, evaluation, tools,
-                agents, and security.
+                How language models work, tokens, probability, attention, retrieval, evaluation,
+                tools, and production systems.
               </p>
             </div>
             <div className="sn-course-foot">
-              <Link
-                href={`/learn/${AI_ENGINEERING_COURSE.id}/${AI_ENGINEERING_COURSE.lessons[0]!.id}`}
-                className="sn-btn-primary"
-              >
-                Start Lesson 1.1 →
-              </Link>
-              <Link href="/curriculum" className="sn-btn-ghost">
-                All 10 Modules
+              <Link href="/curriculum" className="sn-btn-primary">
+                Open Course →
               </Link>
             </div>
           </article>
@@ -198,13 +183,13 @@ export default function HomePage() {
           <article className="sn-course-card">
             <div>
               <div className="sn-course-card-top">
-                <span className="sn-badge-live">Live · Module 01</span>
-                <span className="sn-metric-label">Programming Language</span>
+                <span className="sn-badge-live">Live</span>
+                <span className="sn-metric-label sn-mono">Module 01</span>
               </div>
-              <h3 className="sn-course-title">Python First Principles</h3>
+              <h3 className="sn-course-title">Python</h3>
               <p className="sn-course-desc">
-                Step directly through Python stack frames and heap bindings, repair subtle mutability
-                traps, and map idioms cleanly from languages you already know.
+                Object model, stack frames, heap references, and how Python executes your code under
+                the hood.
               </p>
             </div>
             <div className="sn-course-foot">
@@ -212,7 +197,7 @@ export default function HomePage() {
                 href={`/learn/${PYTHON_COURSE.id}/${PYTHON_COURSE.lessons[0]!.id}`}
                 className="sn-btn-secondary"
               >
-                Open Lesson 1.1 →
+                Open Course →
               </Link>
             </div>
           </article>

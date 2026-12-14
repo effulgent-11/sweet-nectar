@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
 import { themes, type ThemeId } from '@nectar/design-tokens';
 import { TUTOR_IDENTITY } from '@nectar/ai-engine';
 import { useLearner } from '@/lib/learner-store';
@@ -42,13 +41,10 @@ export function AppShell({
   workspaceMode = false,
   children,
 }: AppShellProps) {
-  const pathname = usePathname();
   const { state, setTheme } = useLearner();
 
   const emblemSrc =
     state.theme === 'midnight' ? '/brand/hummingbird-dark.webp' : '/brand/hummingbird-light.webp';
-
-  const isCurriculum = pathname === '/map' || pathname === '/curriculum';
 
   return (
     <div className={workspaceMode ? 'sn-app-frame is-workspace' : 'sn-app-frame'}>
@@ -108,18 +104,6 @@ export function AppShell({
         </div>
 
         <div className="sn-topbar-right">
-          <nav className="sn-top-links" aria-label="Primary navigation">
-            <Link
-              href="/"
-              className={`sn-top-link sn-top-link-home ${pathname === '/' ? 'is-active' : ''}`}
-            >
-              Home
-            </Link>
-            <Link href="/curriculum" className={`sn-top-link ${isCurriculum ? 'is-active' : ''}`}>
-              Curriculum
-            </Link>
-          </nav>
-
           <div className="sn-theme-dots" role="group" aria-label="Theme palette">
             {THEME_SWATCHES.map((t) => (
               <button
