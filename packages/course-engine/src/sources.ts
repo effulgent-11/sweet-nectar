@@ -100,14 +100,22 @@ export async function fetchSourceText(url: string, fetchImpl: typeof fetch = fet
 /** Fetches every source with a URL that the store does not hold yet. Returns ids that could not be opened. */
 export async function fillSourceStore(sources: BookSource[], store: SourceTextStore, today: string, fetchImpl: typeof fetch = fetch) {
   const failed: { id: string; reason: string }[] = [];
+  const byUrl = new Map<string, string>(); // one download per URL, however many ids share it
   for (const s of sources) {
     if (await store.get(s.id)) continue;
+    const seen = s.url ? byUrl.get(s.url) : undefined;
+    if (seen !== undefined) {
+      await store.put({ id: s.id, text: seen, fetchedOn: today });
+      continue;
+    }
     if (!s.url) {
       failed.push({ id: s.id, reason: 'no URL; save its text by hand' });
       continue;
     }
     try {
-      await store.put({ id: s.id, text: await fetchSourceText(s.url, fetchImpl), fetchedOn: today });
+      const text = await fetchSourceText(s.url, fetchImpl);
+      byUrl.set(s.url, text);
+      await store.put({ id: s.id, text, fetchedOn: today });
     } catch (e) {
       failed.push({ id: s.id, reason: (e as Error).message });
     }

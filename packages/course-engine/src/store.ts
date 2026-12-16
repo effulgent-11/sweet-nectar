@@ -1,6 +1,6 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { BookSchema, BookSourcesSchema, ChapterSchema, type Book, type BookSource, type Chapter } from '@nectar/schema';
+import { BookSchema, ChapterSchema, parseSourcesFile, type Book, type BookSource, type Chapter } from '@nectar/schema';
 import type { LedgerEntry } from './budget';
 import { DirSourceStore, type SourceTextStore } from './sources';
 import type { VerificationReport } from './verify';
@@ -59,7 +59,7 @@ export class FileCourseStore implements CourseStore {
   }
   async sources(bookId: string) {
     const raw = await this.readJson(path.join(this.dir(bookId), 'sources.json'));
-    return raw ? BookSourcesSchema.parse(raw) : [];
+    return raw ? parseSourcesFile(raw) : [];
   }
   sourceText(bookId: string) {
     return new DirSourceStore(path.join(this.dir(bookId), 'source-text'));

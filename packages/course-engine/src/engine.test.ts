@@ -290,3 +290,25 @@ describe('curriculum gates', () => {
     expect(checkPlan(b, { ...DEFAULT_CAPS, maxChaptersPerCourse: 1 }).map((f) => f.code)).toContain('PLAN_TOO_LARGE');
   });
 });
+
+describe('sources file', () => {
+  it('reads a sources@1 file as one source per id and downloads each URL once', async () => {
+    const { parseSourcesFile } = await import('@nectar/schema');
+    const { fillSourceStore } = await import('./sources');
+    const list = parseSourcesFile({
+      format: 'sweet-nectar/sources@1',
+      book: 'ai-engineering',
+      sources: [{ url: 'https://example.com/a', title: 'A', kind: 'official-docs', readOn: '2026-12-16', usedIn: ['2.1'], ids: ['a', 'a2'] }],
+    });
+    expect(list.map((s) => s.id)).toEqual(['a', 'a2']);
+    let calls = 0;
+    const fakeFetch = (async () => {
+      calls++;
+      return new Response('<html><body><p>Hello &amp; welcome</p><script>x()</script></body></html>', { headers: { 'content-type': 'text/html' } });
+    }) as unknown as typeof fetch;
+    const store = new MemorySourceStore();
+    expect(await fillSourceStore(list, store, '2026-12-16', fakeFetch)).toEqual([]);
+    expect(calls).toBe(1);
+    expect((await store.get('a2'))!.text).toBe('Hello & welcome');
+  });
+});

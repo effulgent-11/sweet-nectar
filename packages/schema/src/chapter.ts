@@ -396,3 +396,40 @@ export const BookSourceSchema = ChapterSourceSchema.omit({ supports: true }).ext
 });
 export const BookSourcesSchema = z.array(BookSourceSchema);
 export type BookSource = z.infer<typeof BookSourceSchema>;
+
+/** `courses/<book>/sources.json` as the course thread writes it: one entry per URL, with every id it goes by. */
+export const SourcesFileSchema = z.object({
+  format: z.literal('sweet-nectar/sources@1'),
+  book: Id,
+  sources: z.array(
+    z.object({
+      url: z.string().url(),
+      title: Text,
+      kind: SourceKindSchema,
+      readOn: IsoDay,
+      usedIn: z.array(ChapterNumber).default([]),
+      ids: z.array(z.string().min(1)).min(1),
+      tier: z.union([z.literal(1), z.literal(2), z.literal(3)]).optional(),
+      publisher: z.string().optional(),
+      read: z.string().optional(),
+    }).passthrough()
+  ),
+});
+
+/** Reads either a plain BookSource list or a sources@1 file, as one BookSource per id. */
+export function parseSourcesFile(raw: unknown): BookSource[] {
+  if (Array.isArray(raw)) return BookSourcesSchema.parse(raw);
+  const f = SourcesFileSchema.parse(raw);
+  return f.sources.flatMap((s) =>
+    s.ids.map((id) => ({
+      id,
+      title: s.title,
+      url: s.url,
+      kind: s.kind,
+      readOn: s.readOn,
+      read: s.read ?? `used in ${s.usedIn.join(', ') || 'this book'}`,
+      tier: s.tier,
+      publisher: s.publisher,
+    }))
+  );
+}
