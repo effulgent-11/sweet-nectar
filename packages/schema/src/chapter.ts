@@ -198,8 +198,9 @@ export const BlockSchema = z.discriminatedUnion('type', [
     steps: z.array(Text).min(2).max(8),
     highlight: z.number().int().min(-1).default(-1),
     caption: z.string().optional(),
+    cites: Cites,
   }),
-  z.object({ type: z.literal('formula'), text: Text, label: z.string().optional() }),
+  z.object({ type: z.literal('formula'), text: Text, label: z.string().optional(), cites: Cites }),
   z.object({
     type: z.literal('code'),
     lang: z.string().min(1),
@@ -209,10 +210,11 @@ export const BlockSchema = z.discriminatedUnion('type', [
     output: z.string().optional(),
     /** Set false for fragments that cannot run on their own (shell, partial snippets). */
     run: z.boolean().optional(),
+    cites: Cites,
   }),
   z.object({ type: z.literal('callout'), title: Text, text: Text, cites: Cites }),
   z.object({ type: z.literal('check') }).merge(
-    z.object({ id: z.string().min(1), question: Text, options: z.array(CheckOptionSchema).min(3).max(4) })
+    z.object({ id: z.string().min(1), question: Text, options: z.array(CheckOptionSchema).min(3).max(4), cites: Cites })
   ),
 ]);
 export type Block = z.infer<typeof BlockSchema>;

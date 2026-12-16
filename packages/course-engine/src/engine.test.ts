@@ -148,8 +148,8 @@ describe('deterministic chapter checks', () => {
 
   it('runs code blocks in the sandbox and compares their output', async () => {
     const c = clone();
-    c.sections[1]!.blocks.push({ type: 'code', lang: 'python', code: 'print(round(0.46 ** 2, 4))', output: '0.2116' });
-    c.sections[2]!.blocks.push({ type: 'code', lang: 'python', code: 'print(1 + 1)', output: '3' });
+    c.sections[1]!.blocks.push({ type: 'code', lang: 'python', code: 'print(round(0.46 ** 2, 4))', output: '0.2116', cites: [] });
+    c.sections[2]!.blocks.push({ type: 'code', lang: 'python', code: 'print(1 + 1)', output: '3', cites: [] });
     const store = new MemorySourceStore();
     c.sections[0]!.blocks[0] = { type: 'p', text: (c.sections[0]!.blocks[0] as { text: string }).text, cites: [{ source: 'jm-slp3-7', locator: '7.4', quote: 'the model is always right about temperature' }] };
     await store.put({ id: 'jm-slp3-7', text: SOURCE_TEXT, fetchedOn: '2026-12-16' });
@@ -310,5 +310,15 @@ describe('sources file', () => {
     expect(await fillSourceStore(list, store, '2026-12-16', fakeFetch)).toEqual([]);
     expect(calls).toBe(1);
     expect((await store.get('a2'))!.text).toBe('Hello & welcome');
+  });
+});
+
+describe('cites on any block', () => {
+  it('counts a source cited only on a code block as used', () => {
+    const c = clone();
+    c.sources.push({ id: 'sdk-docs', title: 'SDK docs', kind: 'official-docs', readOn: '2026-12-16', read: 'all', supports: 'the request shape' });
+    c.sections[1]!.blocks.push({ type: 'code', lang: 'python', code: 'client.messages.create()', run: false, cites: ['sdk-docs'] });
+    const f = lintChapter(c).findings;
+    expect(f.map((x) => x.code)).not.toContain('SOURCE_UNUSED');
   });
 });
