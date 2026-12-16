@@ -1,0 +1,13 @@
+{
+  "name": "@nectar/widget-math",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "description": "The exact maths behind chapter@1 figure widgets, shared by the book player and the verifier so a figure and its check can never disagree.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  }
+}

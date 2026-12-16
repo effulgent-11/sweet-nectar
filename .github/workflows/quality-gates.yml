@@ -22,5 +22,7 @@ jobs:
         run: pnpm test
       - name: Course DSL + Layer 0 Cognitive & Code Execution Gates
         run: pnpm gate:course
+      - name: Book Chapter Gate (schema, citations, widget maths, sandboxed code runs)
+        run: pnpm gate:chapters
       - name: Production Web App Build
         run: pnpm build

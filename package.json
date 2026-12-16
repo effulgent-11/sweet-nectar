@@ -2,7 +2,7 @@
   "name": "sweet-nectar",
   "version": "0.2.0",
   "private": true,
-  "description": "AI-native interactive learning OS — shared kernel, bespoke visual engines, WASM sandboxes, and self-governing quality gates.",
+  "description": "AI-native interactive learning OS \u2014 shared kernel, bespoke visual engines, WASM sandboxes, and self-governing quality gates.",
   "packageManager": "pnpm@12.21.0",
   "scripts": {
     "dev": "pnpm --filter @nectar/web dev",
@@ -11,7 +11,9 @@
     "typecheck": "pnpm -r typecheck",
     "gate:course": "pnpm --filter @nectar/quality-gates gate:course",
     "gate:visual": "pnpm --filter @nectar/quality-gates gate:visual",
-    "gate:all": "pnpm typecheck && pnpm test && pnpm gate:course"
+    "gate:all": "pnpm typecheck && pnpm test && pnpm gate:course && pnpm gate:chapters",
+    "gate:chapters": "pnpm --filter @nectar/course-engine gate:chapters",
+    "engine": "pnpm --filter @nectar/course-engine engine"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",

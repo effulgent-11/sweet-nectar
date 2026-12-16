@@ -16,7 +16,7 @@ export interface GateReport {
   checksExecuted: string[];
 }
 
-const BANNED_CLICHES: RegExp[] = [
+export const BANNED_CLICHES: RegExp[] = [
   /in today'?s (fast-paced|rapidly evolving) (world|landscape|era)/i,
   /\blet'?s dive (right )?in\b/i,
   /\bunlock the power of\b/i,

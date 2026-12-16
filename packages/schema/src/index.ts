@@ -233,3 +233,5 @@ export type Course = z.infer<typeof CourseSchema>;
 export type Lesson = z.infer<typeof LessonSchema>;
 export type LessonBlock = z.infer<typeof LessonBlockSchema>;
 export type ExhibitionScorecard = z.infer<typeof ExhibitionScorecardSchema>;
+
+export * from './chapter';
