@@ -105,3 +105,4 @@ export function runBrowserJsOrAudit(lab: LabExercise, code: string): SandboxRunR
     stdout: '',
   };
 }
+export * from './browser-python';

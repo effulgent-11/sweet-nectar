@@ -10,6 +10,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@nectar/schema": "workspace:*"
+    "@nectar/schema": "workspace:*",
+    "pyodide": "314.0.8"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5"
   }
 }

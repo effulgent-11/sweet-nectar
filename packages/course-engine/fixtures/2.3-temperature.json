@@ -1,0 +1,136 @@
+{
+  "format": "sweet-nectar/chapter@1",
+  "book": "ai-engineering",
+  "number": "2.3",
+  "module": 2,
+  "title": "Temperature",
+  "headline": "Why the same prompt gives different answers",
+  "objective": "Predict how a temperature setting changes the output and choose one for a task",
+  "minutes": 10,
+  "prerequisites": ["2.2"],
+  "opener": {
+    "lead": "Ask a model the same question twice and you will often get two different answers. This is not a fault, and the model did not change its mind. It comes from one choice in how models write, and one setting that controls it.",
+    "body": ["By the end of this chapter you will be able to predict what that setting does and pick a value for a task. You need one idea from chapter 2.2: a model writes by predicting what comes next."],
+    "hook": {
+      "question": "What is your best guess for why the two answers differ?",
+      "options": ["It learned something between the two tries", "It picks its words with some randomness", "The two requests went to different models", "It misread the question the second time"],
+      "best": 1,
+      "resolution": "A model gives different answers to the same question mainly because it picks each token with weighted randomness. Temperature sets how much room that randomness gets."
+    }
+  },
+  "sections": [
+    {
+      "id": "dice",
+      "nav": "Weighted dice",
+      "title": "A model writes by rolling weighted dice",
+      "blocks": [
+        { "type": "p", "text": "A language model writes one **token** at a time. A token is roughly a word, or a piece of one. To write the next token, the model does not jump straight to a choice. It first gives every token it knows a probability: how likely that token is to come next, given everything written so far. The full set of these probabilities is called a **probability distribution**.", "cites": ["jm-slp3-7"] },
+        { "type": "p", "text": "Take the prompt `The best pet is a`. A model might rate `dog` as most likely, `cat` next, and `dragon` as a long shot. Figure 1 shows five candidates. A real model rates tens of thousands of tokens at once. These five, and their numbers, are made up for teaching." },
+        { "type": "p", "text": "Then comes the step most people do not expect. The model picks one token at random, and each token's chance of being picked equals its probability. This is called **sampling**. The favourite wins most often, but not every time.", "cites": ["jm-slp3-7"] },
+        { "type": "figure", "id": "fig-roll", "title": "Roll the dice a few times",
+          "widget": { "kind": "distribution", "prompt": "The best pet is a", "tokens": ["dog", "cat", "rabbit", "fish", "dragon"], "probabilities": [0.46, 0.30, 0.12, 0.08, 0.04], "controls": ["roll"] },
+          "caption": "The bars are the model's probabilities. The highlighted bar is the token that was picked on the last roll." },
+        { "type": "p", "text": "This is the whole reason two runs can differ. The first token might be `dog` in one run and `cat` in another. From then on, the two answers continue from different starting points and drift further apart with every token." }
+      ],
+      "inShort": "The model rates every possible next token, then picks one at random according to those ratings."
+    },
+    {
+      "id": "temperature",
+      "nav": "Reshaping the odds",
+      "title": "Temperature reshapes the odds",
+      "blocks": [
+        { "type": "p", "text": "If sampling were the whole story, you would have no say in how varied the output is. **Temperature** is the control. It is a number you set when you call the model, and it reshapes the probabilities just before the dice are rolled.", "cites": ["jm-slp3-7"] },
+        { "type": "flow", "title": "Where temperature sits", "steps": ["prompt", "Model", "A score per token", "Divide by temperature", "Probabilities", "Sample", "next token"], "highlight": 3, "caption": "Everything before the highlighted step is the model's own judgement. Temperature only changes what happens after it." },
+        { "type": "p", "text": "Inside the model, each token starts with a raw score. The scores are then turned into probabilities. Temperature acts in between: every score is divided by the temperature first.", "cites": ["jm-slp3-7"] },
+        { "type": "formula", "text": "probability(token) = exp(score / T) ÷ sum of exp(score / T) over all tokens", "label": "Probability of a token equals e to the power of its score divided by T, divided by the sum of the same quantity over all tokens" },
+        { "type": "list", "items": [
+          "**Below 1**, dividing by a small number stretches the gaps between the scores. The favourite pulls further ahead. Close to 0, the top token is chosen almost every time.",
+          "**At 1**, nothing changes. The probabilities are used exactly as the model produced them.",
+          "**Above 1**, the gaps shrink. The probabilities move toward level, so unlikely tokens are picked more often."
+        ], "cites": ["jm-slp3-7"] },
+        { "type": "figure", "id": "fig-temp", "title": "Move the temperature and generate",
+          "widget": { "kind": "distribution", "prompt": "The best pet is a", "tokens": ["dog", "cat", "rabbit", "fish", "dragon"], "probabilities": [0.46, 0.30, 0.12, 0.08, 0.04], "controls": ["temperature", "generate"], "start": { "temperature": 1.0 } },
+          "caption": "Try this: find a setting where dog wins at least 19 times out of 20, then one where dragon shows up at least twice." },
+        { "type": "p", "text": "Notice what never changes: the order. `dog` is the favourite at every temperature. Temperature changes how big the lead is, not who is leading." },
+        { "type": "check", "id": "quick1", "question": "You raise the temperature from 0.5 to 1.5. Which of these stays the same?", "options": [
+          { "text": "The probability of the top token", "feedback": "It falls. Raising the temperature shrinks the favourite's lead." },
+          { "text": "The order of the tokens, from most to least likely", "correct": true, "feedback": "Right. Temperature changes the size of the gaps, never the ranking." },
+          { "text": "How often unlikely tokens are picked", "feedback": "That rises, because their probabilities go up." },
+          { "text": "How varied the output is", "feedback": "Variety increases as the probabilities flatten." } ] }
+      ],
+      "inShort": "Low temperature sharpens the probabilities toward the favourite. High temperature flattens them. The order of the tokens stays the same."
+    },
+    {
+      "id": "choosing",
+      "nav": "Choosing a setting",
+      "title": "Choosing a temperature for a task",
+      "blocks": [
+        { "type": "p", "text": "One question settles most cases: do you want the same output every time, or do you want variety?" },
+        { "type": "table", "id": "tab-start", "title": "Starting points", "columns": ["Task", "What you want", "Setting"], "rows": [
+          ["Pull the total out of an invoice", "The same answer every time", "Low, near 0"],
+          ["Write a product description", "Natural wording with a little variety", "Middle of the range"],
+          ["Brainstorm twenty product names", "Many different ideas", "Toward the high end"] ],
+          "caption": "These are rules of thumb, not measurements. Test with your own prompts. The allowed range differs between providers, so check the documentation for the model you use." },
+        { "type": "p", "text": "Here is how that plays out. Suppose a support assistant gives a customer one refund policy on Monday and a different one on Tuesday, from the same question. The first thing to check is the temperature. Lowering it makes the assistant repeat its most likely answer. It does not make that answer correct, which is the subject of the next section." },
+        { "type": "check", "id": "quick2", "question": "A teammate says: \"Set the temperature to 0 and the model will stop getting facts wrong.\" What is the flaw?", "options": [
+          { "text": "Low temperature makes the model slower, so it has less time to think", "feedback": "Temperature has nothing to do with speed. It only affects how the next token is picked." },
+          { "text": "There is no flaw. A low temperature makes answers accurate", "feedback": "It makes answers consistent. If the top choice is a mistake, a low temperature repeats it.", "misconception": "m2" },
+          { "text": "Temperature changes how the model picks from its scores, not the scores. A wrong top choice is now wrong every time", "correct": true, "feedback": "Exactly. Consistent is not the same as correct." },
+          { "text": "The model ignores the temperature for factual questions", "feedback": "The setting applies to every token, whatever the question is about." } ] }
+      ],
+      "inShort": "Low for repeatable work, higher for variety. Start from a rule of thumb, then test."
+    }
+  ],
+  "mistakes": [
+    { "id": "m1", "claim": "\"A higher temperature makes the model more creative.\"", "whyTempting": "Higher settings do produce more surprising text, which looks like creativity.", "truth": "It makes the output more varied. The model's knowledge and its scores are identical at every temperature. A high setting just gives the less likely options more chances." },
+    { "id": "m2", "claim": "\"Temperature 0 makes the model accurate.\"", "whyTempting": "Low settings make answers stable, and stable answers feel trustworthy.", "truth": "It makes the model consistent. If the model's top choice is wrong, a low temperature repeats that wrong answer every time. Fixing a wrong answer takes a better prompt or better source material." },
+    { "id": "m3", "claim": "\"A high temperature makes the model ignore the prompt.\"", "whyTempting": "Very high settings produce text that wanders off topic.", "truth": "The prompt is still read in full. With flat probabilities the long shots win often, and each odd token becomes part of the text the model continues from. That is why very high settings drift into nonsense." }
+  ],
+  "explainBack": {
+    "prompt": "A teammate asks you: \"Does a higher temperature make the model know more creative things?\" Answer in two or three sentences.",
+    "modelAnswer": "No. The model's scores for each next token stay the same. Temperature only reshapes those scores into flatter or sharper probabilities, and then the model picks one at random. Flatter probabilities mean less likely tokens get picked more often, so the output varies more.",
+    "mustInclude": ["the model's scores do not change", "temperature reshapes the probabilities", "the pick is random, so flatter means more variety"]
+  },
+  "finalCheck": [
+    { "id": "final1", "question": "A legal team wants each contract clause labelled \"standard\" or \"unusual\", and the label must not change between runs. Which setting fits?", "options": [
+      { "text": "Temperature close to 0", "correct": true, "feedback": "Yes. A low temperature puts nearly all the probability on the top token, so the label barely varies." },
+      { "text": "Temperature in the middle of the range", "feedback": "The model would still sample from a spread, so the same clause could get different labels." },
+      { "text": "Temperature at the high end", "feedback": "That flattens the probabilities, which is the opposite of repeatable." },
+      { "text": "It makes no difference for labels", "feedback": "A label is written token by token like any other text, so temperature applies." } ] },
+    { "id": "final2", "question": "A slogan tool keeps producing nearly the same slogan on every run. The team wants more options. What should they change first?", "options": [
+      { "text": "Lower the temperature further", "feedback": "That would make the output even more repetitive." },
+      { "text": "Nothing. The prompt fixes the slogan", "feedback": "The prompt sets the probabilities. Which token gets picked from them is still up to sampling." },
+      { "text": "Raise the temperature, so less likely wordings get picked more often", "correct": true, "feedback": "Right. Flatter probabilities give other wordings a real chance." },
+      { "text": "Ask the same question more times at the same setting", "feedback": "At a very low temperature, more runs give more copies of the same answer." } ] },
+    { "id": "final3", "question": "You run a prompt 20 times at temperature 1.0. \"cat\" appears 6 times, even though \"dog\" has the higher probability. Is something wrong?", "options": [
+      { "text": "Yes. At 1.0 the top token should always win", "feedback": "Only a temperature near 0 makes the top token win almost every time." },
+      { "text": "Yes. The temperature must really have been higher", "feedback": "No need. At 1.0, cat has a 30% chance, and 6 out of 20 is 30%." },
+      { "text": "No. The model takes turns between its top two tokens", "feedback": "There is no turn-taking. Each pick is an independent random draw." },
+      { "text": "No. Sampling picks each token in proportion to its probability, and cat's is 30%", "correct": true, "feedback": "Exactly. Six out of twenty is just what a 30% chance looks like." } ] }
+  ],
+  "summary": {
+    "points": [
+      "The model gives every possible next token a probability, then samples one.",
+      "Temperature reshapes those probabilities. It does not change what the model knows.",
+      "Low temperature gives consistent output. High temperature gives varied output, and eventually nonsense."
+    ],
+    "keyTerms": [
+      { "term": "Token", "definition": "The unit a model reads and writes: roughly a word or a piece of one." },
+      { "term": "Probability distribution", "definition": "The model's probability for every token that could come next." },
+      { "term": "Sampling", "definition": "Picking the next token at random, in proportion to its probability." },
+      { "term": "Temperature", "definition": "A setting that sharpens or flattens the probabilities before sampling." }
+    ],
+    "next": { "number": "2.4", "title": "Top-k and top-p sampling", "teaser": "Temperature reshapes every bar at once. How could you stop the model from ever picking `dragon` and still keep some variety? That is what top-k and top-p do." }
+  },
+  "sources": [
+    { "id": "jm-slp3-7", "title": "Jurafsky and Martin, Speech and Language Processing, 3rd edition draft, chapter 7", "url": "https://web.stanford.edu/~jurafsky/slp3/7.pdf", "kind": "textbook", "readOn": "2026-12-15", "read": "The section on sampling and temperature sampling, word for word", "supports": "The model produces a probability distribution over next tokens and samples from it; dividing the scores by a temperature below 1 favours the top token, and above 1 flattens the distribution." }
+  ],
+  "invented": [
+    "The five tokens and their probabilities in Figures 1 and 2 are made up for teaching.",
+    "The support assistant and the task table are illustrations, not measurements."
+  ],
+  "reviewSeeds": [
+    { "id": "r1", "scenario": "A data-extraction job returns a different date format on some runs. Which setting do you check first, and what will changing it not fix?", "expectedInvariants": ["lower temperature makes output consistent", "it does not make a wrong answer right"] },
+    { "id": "r2", "scenario": "Explain why lowering the temperature never changes which token is the model's favourite.", "expectedInvariants": ["temperature rescales all scores by the same factor", "the ranking is preserved"] }
+  ]
+}

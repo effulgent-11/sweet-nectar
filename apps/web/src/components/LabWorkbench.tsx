@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { runBrowserJsOrAudit, type LabExercise, type SandboxRunResult } from '@nectar/sandbox';
+import { runBrowserJsOrAudit, runPythonInBrowser, type LabExercise, type SandboxRunResult } from '@nectar/sandbox';
 
 const RUNG_LABELS: Record<LabExercise['scaffoldingRung'], string> = {
   worked: 'Worked Example',
@@ -34,12 +34,8 @@ export function LabWorkbench({ lab, onResultChange, onAskNandini }: LabWorkbench
     try {
       let runRes: SandboxRunResult;
       if (lab.runtime === 'python') {
-        const resp = await fetch('/api/sandbox', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ lab, code: sourceToRun }),
-        });
-        runRes = (await resp.json()) as SandboxRunResult;
+        // Runs in the learner's browser (Pyodide in a Web Worker); nothing is sent to a server.
+        runRes = await runPythonInBrowser(lab, sourceToRun);
       } else {
         runRes = runBrowserJsOrAudit(lab, sourceToRun);
       }

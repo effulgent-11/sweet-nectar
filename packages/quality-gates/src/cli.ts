@@ -9,7 +9,9 @@ function collectJsonFiles(dir: string): string[] {
   const results: string[] = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
-    if (entry.isDirectory()) {
+    if (entry.isDirectory() && ['chapters', 'drafts', 'reports', 'source-text'].includes(entry.name)) {
+      continue;
+    } else if (entry.isDirectory()) {
       results.push(...collectJsonFiles(full));
     } else if (entry.isFile() && entry.name.endsWith('.json') && !entry.name.startsWith('bad-')) {
       results.push(full);
@@ -33,6 +35,9 @@ let failedCount = 0;
 for (const fullPath of files) {
   const label = path.relative(process.cwd(), fullPath);
   const raw = JSON.parse(fs.readFileSync(fullPath, 'utf-8'));
+  // Book-format files (chapter@1, book@1, sources, ledgers) are checked by the chapter gate
+  // in @nectar/course-engine (`pnpm gate:chapters`), not by the lesson-course linter.
+  if (Array.isArray(raw) || (typeof raw?.format === 'string' && raw.format.startsWith('sweet-nectar/'))) continue;
   const report = lintCourse(raw);
   if (report.passed) {
     console.log(`PASS  ${label} (${report.checksExecuted.length} gates verified)`);

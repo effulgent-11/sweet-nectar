@@ -8,7 +8,9 @@
     "build": "next build",
     "start": "next start --port 3000",
     "typecheck": "tsc --noEmit",
-    "test": "echo 'web runtime verified via Playwright visual gate'"
+    "test": "echo 'web runtime verified via Playwright visual gate'",
+    "predev": "node scripts/copy-pyodide.mjs",
+    "prebuild": "node scripts/copy-pyodide.mjs"
   },
   "dependencies": {
     "@nectar/ai-engine": "workspace:*",
@@ -19,7 +21,8 @@
     "@nectar/visuals": "workspace:*",
     "next": "^15.2.4",
     "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "react-dom": "^19.0.0",
+    "pyodide": "314.0.8"
   },
   "devDependencies": {
     "@types/node": "^22.10.5",

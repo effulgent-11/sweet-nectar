@@ -18,3 +18,6 @@ pnpm gate:all   # Strict TypeScript + Dual APCA/WCAG Contrast Proof + BKT/FSRS K
 - `packages/kernel` — Shared Learning OS Brain (BKT Mastery, FSRS-6 Memory Scheduler, Multi-Path DAG Router)
 - `packages/ai-engine` — **Nandini** Personal Tutor State Machine (4-rung Hint Ladder, Anti-Spoiler, Curiosity Detours, Contrastive Transfer)
 - `packages/quality-gates` — Executable `course-lint` CLI, live Python/JS/TS/SQL/HTML assertion runner, and 4-Critic Red-Team Rubrics
+- `packages/course-engine` — Writes and verifies book chapters (`sweet-nectar/chapter@1`): sources, curriculum gate, just-in-time writer, independent verification, hard cost caps (see `docs/course-engine.md`, ADR-003)
+- `packages/widget-math` — The maths behind chapter figures, shared by the player and the verifier
+- `packages/sandbox` — Browser Python (Pyodide in a Web Worker) and locked-down Node runners for verification; no code runs on the web server

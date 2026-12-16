@@ -1,0 +1,26 @@
+{
+  "name": "@nectar/course-engine",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "description": "Generates and verifies sweet-nectar/chapter@1 chapters: sources, curriculum, just-in-time chapter writing, an independent verification pass, and hard cost caps.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "engine": "tsx src/cli.ts",
+    "gate:chapters": "tsx src/cli.ts gate ../../courses"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "@nectar/quality-gates": "workspace:*",
+    "@nectar/sandbox": "workspace:*",
+    "@nectar/schema": "workspace:*",
+    "@nectar/widget-math": "workspace:*",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5"
+  }
+}
